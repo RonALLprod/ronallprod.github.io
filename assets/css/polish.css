@@ -3,15 +3,15 @@ html,body{overscroll-behavior-y:none}
 #main,.side,.lib,.list{overscroll-behavior:contain}
 button,a,summary{touch-action:manipulation}
 h1,h2,h3,.row .t b,.card b,.tile b{text-wrap:balance}
-:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid rgba(var(--rgb,255,255,255),.9);outline-offset:3px}
 .scrim,.scrim.on,.main,.side,.main .top,.main.sc .top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .scrim{background:rgba(0,0,0,.74)!important}
 .side{background-color:rgba(10,10,12,.7)!important}
 .mini{transition:border-color .45s ease,box-shadow .45s ease}
 .mini .tk img{transition:box-shadow .45s ease,scale .45s cubic-bezier(.16,1,.3,1)}
-.app.live .mini{border-color:rgba(255,255,255,.2)!important;box-shadow:0 12px 34px rgba(0,0,0,.38),0 0 22px rgba(255,255,255,.045)!important}
-.app.live .mini .tk img{box-shadow:0 0 22px rgba(255,255,255,.24),0 6px 18px rgba(0,0,0,.6);scale:1.035}
-.app.live .mini .bar i{box-shadow:0 0 9px #fff,0 0 20px rgba(255,255,255,.45)}
+.app.live .mini{border-color:rgba(var(--rgb,255,255,255),.2)!important;box-shadow:0 12px 34px rgba(0,0,0,.38),0 0 22px rgba(var(--rgb,255,255,255),.045)!important}
+.app.live .mini .tk img{box-shadow:0 0 22px rgba(var(--rgb,255,255,255),.24),0 6px 18px rgba(0,0,0,.6);scale:1.035}
+.app.live .mini .bar i{box-shadow:0 0 9px var(--ink,#fff),0 0 20px rgba(var(--rgb,255,255,255),.45)}
 .btn,.chip,.row,.lic,.card,.tile,.tabs button,.snav button,.cartb,.ib,.play,.ctl button{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:translate .3s cubic-bezier(.16,1,.3,1),scale .2s cubic-bezier(.16,1,.3,1),background-color .22s,border-color .22s,box-shadow .3s}
 .btn:active,.chip:active,.lic:active,.cartb:active,.ib:active,.ctl button:active,.tabs button:active{scale:.97;transition-duration:.08s}
 .play:active{scale:.94;transition-duration:.08s}
@@ -91,19 +91,19 @@ body.text-selecting .marq div {
 @supports (animation-timeline:scroll()){
   .top{position:relative}
   .top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
-    background:linear-gradient(90deg,transparent,#fff 12%,#fff);box-shadow:0 0 8px rgba(255,255,255,.55);
+    background:linear-gradient(90deg,transparent,var(--ink,#fff) 12%,var(--ink,#fff));box-shadow:0 0 8px rgba(var(--rgb,255,255,255),.55);
     transform-origin:left;scale:0 1;animation:ronProg linear both;animation-timeline:scroll(nearest)}
   @keyframes ronProg{to{scale:1 1}}
 }
 
 .sec-h{display:flex;align-items:center;gap:14px}
-.sec-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.16),transparent)}
+.sec-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--rgb,255,255,255),.16),transparent)}
 
 .buy{position:relative}
 .buy:before{content:"";position:absolute;left:20px;right:20px;top:0;height:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+  background:linear-gradient(90deg,transparent,rgba(var(--rgb,255,255,255),.55),transparent)}
 
-.app.live .sk .rng::-webkit-slider-runnable-track{box-shadow:0 0 14px rgba(255,255,255,.22)}
+.app.live .sk .rng::-webkit-slider-runnable-track{box-shadow:0 0 14px rgba(var(--rgb,255,255,255),.22)}
 
 @media(max-width:899px){.buy:before{display:none}}
 @media not all{.top:after{display:none}}
