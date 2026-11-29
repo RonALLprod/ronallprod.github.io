@@ -2176,6 +2176,37 @@ html,body{touch-action:auto}
     fog: 1.2,
     tag: []
   }];
+  // ===== TEMAS POR BEAT =====
+  // Parámetros (todos opcionales; lo que no se pone usa el valor por defecto de _0xTD):
+  //  c/c2 color principal y de acento · fog niebla · spd velocidad niebla · turb turbulencia · fx,fy flujo de la niebla (fy<0 sube)
+  //  bs reacción al bajo · core luz central · shaft rayos · ring onda en el bajo · shake sacudida/zoom con el bajo · flash destello con el bajo
+  //  grain grano · scan scanlines · flick parpadeo+temblor de película · dust rayones y motas · bars barras de cine · vhs bandas/tracking VHS
+  //  rain lluvia · ember chispas que suben · ghost doble imagen · drift deriva psicodélica · hue cambio de tono · roll giro lento
+  //  vig viñeta · sat saturación · gain exposición · ab aberración cromática · sep tono sepia
+  const _0xTD = {spd: 1, turb: 1.5, bs: 1, core: 1, shaft: 1, ring: 0, shake: 0, grain: 0, scan: 0, flick: 0, vig: 0.9, sat: 1, drift: 0, ab: 0, bars: 0, vhs: 0, rain: 0, ember: 0, ghost: 0, dust: 0, gain: 1, flash: 0, hue: 0, roll: 0, fx: 0, fy: 0, sep: 0};
+  const _0xTH = {
+    "DRILL": {c: [0.95, 0.03, 0.05], c2: [1, 0.25, 0.1], fog: 1.1, spd: 1.4, turb: 1.8, bs: 1.5, core: 0.9, shaft: 1.2, ring: 0.9, shake: 0.9, flash: 0.35, ember: 0.5, scan: 0.12, grain: 0.04, vig: 1.05, sat: 1.2, gain: 0.95, ab: 0.012},
+    "BAD BAD": {c: [0.58, 0.2, 0.95], c2: [1, 0.35, 0.75], fog: 1.6, spd: 0.45, turb: 2.4, bs: 0.7, core: 0.8, shaft: 0.6, drift: 1, ghost: 1, roll: 0.08, sat: 1.25, grain: 0.03, vig: 0.8, ab: 0.01, ring: 0.15},
+    "ES ÉPICO": {c: [0.7, 0, 0.02], c2: [1, 0.28, 0], fog: 1.6, spd: 1.7, turb: 2.2, fy: -0.28, bs: 1.8, core: 0.8, shaft: 1.6, ring: 0.8, shake: 1.4, flash: 0.6, ember: 1, flick: 0.15, grain: 0.06, vig: 1.3, sat: 1.2, gain: 0.9, ab: 0.02},
+    "FANTOM": {c: [0.15, 0.4, 1], c2: [0.5, 0.85, 1], fog: 1.4, spd: 0.7, turb: 2, fy: -0.06, bs: 0.9, shaft: 1.2, ghost: 0.6, roll: 0.05, ember: 0.35, drift: 0.3, sat: 1.1, vig: 0.95, grain: 0.02, ab: 0.015},
+    "JAY BASSED": {c: [0.9, 0, 0.08], c2: [1, 0.35, 0.3], fog: 1.2, spd: 1.8, turb: 2.6, bs: 2, core: 0.8, shaft: 0.8, ring: 0.5, shake: 1.3, flash: 0.9, scan: 0.25, vhs: 0.35, grain: 0.08, vig: 1.15, sat: 1.25, gain: 0.95, ab: 0.03},
+    "SAD": {c: [0.25, 0.4, 0.75], c2: [0.5, 0.6, 0.85], fog: 1.4, spd: 0.35, turb: 1.2, bs: 0.45, core: 0.6, shaft: 0.5, rain: 1, drift: 0.15, sat: 0.55, vig: 1.1, grain: 0.035, gain: 0.85, ab: 0.004},
+    "VHS": {c: [0.9, 0.25, 0.35], c2: [0.2, 0.85, 1], fog: 1.2, bs: 0.9, core: 0.9, vhs: 1, scan: 0.35, grain: 0.07, flick: 0.06, dust: 0.3, sat: 1.25, vig: 0.95, ab: 0.02},
+    "CINEMA VINTAGE": {c: [1, 0.72, 0.35], c2: [1, 0.9, 0.6], fog: 1.1, spd: 0.5, turb: 1.3, bs: 0.6, core: 0.9, shaft: 1.4, flick: 0.8, grain: 0.09, dust: 1, bars: 1, vig: 1.25, sat: 0.6, sep: 0.55, ab: 0.004}
+  };
+  const _0xTHbuf = new Float32Array(31);
+  let _0xTHhit = 0;
+  _0x29200c.forEach(_0xb => {
+    const _0xo = _0xTH[_0xb.n];
+    if (_0xo) {
+      _0xTHhit++;
+      if (_0xo.c) _0xb.c = _0xo.c;
+      if (_0xo.fog != null) _0xb.fog = _0xo.fog;
+    }
+    const _0xv = Object.assign({}, _0xTD, _0xo || {});
+    const _0xc2 = _0xv.c2 || _0xb.c;
+    _0xb.tv = new Float32Array([_0xv.spd, _0xv.turb, _0xv.bs, _0xv.core, _0xv.shaft, _0xv.ring, _0xv.shake, _0xv.grain, _0xv.scan, _0xv.flick, _0xv.vig, _0xv.sat, _0xv.drift, _0xv.ab, _0xv.bars, _0xv.vhs, _0xv.rain, _0xv.ember, _0xv.ghost, _0xv.dust, _0xv.gain, _0xv.flash, _0xv.hue, _0xv.roll, _0xv.fx, _0xv.fy, _0xv.sep, 0, _0xc2[0], _0xc2[1], _0xc2[2]]);
+  });
   const _0x381584 = ["BAZAR", "TRUMPET PONTO", "NAVIDAD ÁGUILA ROJA", "PLO PLO PLO", "KING", "NOS ENVIDIAN", "TÚ NO METES CABRA", "PA' Q LA PASES BIEN", "LLEGAMOS A LA DISCO", "FREE FIRE"];
   const _0x3a6e14 = ["BAM BAM BILAN", "FANTOM", "CLICK CLACK", "GUASCA", "A LAS 2 de la mañana", "ASEREJÉ", "ICE SPYZ", "MOONLIGHT", "Alors", "Cambio de Pareja", "VHS", "JAPAN", "SAD", "AMOR COMO EL NUESTRO"];
   const _0x4e7d65 = ["GUZENG", "ES ÉPICO", "GTA SA", "DRILL", "NO PARES SIGUE QUE SIGUE", "MANO BROWN", "UN CAFECITO", "BACHATEO", "PEPPA PIG", "MONACO", "JAY BASSED", "BAD BAD", "ESTOY ENVEJECIENDO", "DRIVE BY", "KILL SHIT", "YOUNG WIGGA", "MI GENTE", "CINEMA VINTAGE", "PERRATEO"];
@@ -3029,7 +3060,7 @@ html,body{touch-action:auto}
   });
   const _0x2289ce = _0x4baaa8.getContext("webgl");
   const _0x22334e = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-  const _0x468fe8 = "precision highp float;uniform vec2 R;uniform float T,bass,high,pos,fA,fB,pz,sg,sat,lite;uniform vec3 cA,cB;\nfloat h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}\nfloat fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){if(i==4&&lite>.5)break;v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}\nvec3 scene(vec2 uv,float m){\n vec3 col=mix(cA,cB,m);float fg=mix(fA,fB,m);\n vec2 q=uv*1.6;float w=fbm(q+vec2(T*.04,-T*.03));\n float f=fbm(q+w*1.5+vec2(-T*.05,T*.02));\n vec2 lp=vec2(sin(T*.2)*.12,.05+bass*.05);\n float d=length((uv-lp)*vec2(1.,1.15));\n float core=.012/(d*d+.004)*(.5+bass*1.8);\n float halo=exp(-d*4.8)*(.3+bass*1.0);\n float shaft=pow(max(0.,1.-abs(uv.x-lp.x)*2.5),3.)*smoothstep(-1.,.2,uv.y)*.07*(.5+high*2.);\n float fogm=(.12+f*.8*fg);\n return col*(halo*fogm*1.6+shaft*f)+mix(col,vec3(1.),.6)*core*.33;}\nvoid main(){\n vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;\n float t=fract(pos),m=smoothstep(0.,1.,t),tr=sin(t*3.14159);\n uv+=vec2(sin(uv.y*6.+T)*.02,cos(uv.x*5.-T)*.02)*tr+uv*tr*.25;\n uv.x+=(h(vec2(floor(uv.y*30.),floor(T*20.)))-.5)*.03*step(.5,sg)*sg;\n float ab=.005+high*.01+tr*.03+sg*.02;vec2 dir=normalize(uv+1e-4);\n vec3 c;if(lite>.5){c=scene(uv,m);}else{c.r=scene(uv+dir*ab,m).r;c.g=scene(uv,m).g;c.b=scene(uv-dir*ab,m).b;}\n c+=tr*.05*h(uv*30.);\n c*=1.-smoothstep(.3,1.05,length(uv*vec2(.9,1.)))*.9;\n c=1.-exp(-c*2.1);\n c*=1.-pz*.65;c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,sat);\n c+=(h(gl_FragCoord.xy+fract(T)*100.)-.5)*.04;\n gl_FragColor=vec4(max(c,0.),1.);}";
+  const _0x468fe8 = "precision highp float;uniform vec2 R;uniform float T,bass,high,pos,fA,fB,pz,sg,sat,lite;uniform vec3 cA,cB,c2;uniform vec4 uA,uB,uC,uD,uE,uF,uG;\nfloat h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}\nfloat fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){if(i==4&&lite>.5)break;v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}\nvec3 hue(vec3 c,float a){float s=sin(a),k=cos(a);vec3 ax=vec3(.57735);return c*k+cross(ax,c)*s+ax*dot(ax,c)*(1.-k);}\nfloat parts(vec2 uv,float sp){float acc=0.;for(int i=0;i<3;i++){float fi=float(i);vec2 p=uv*(9.+fi*7.)+vec2(fi*13.1,0.);p.y-=T*sp*(.6+fi*.35);vec2 id=floor(p),g=fract(p)-.5;float r=h(id+fi*7.3);vec2 o=vec2(r-.5,fract(r*7.)-.5)*.6;o.x+=sin(T*1.3+r*20.)*.15;float dd=length(g-o);acc+=smoothstep(.09+.03*fi,.0,dd)*step(.68,fract(r*13.))*(.5+.5*sin(T*3.+r*30.));}return acc;}\nfloat rain(vec2 uv){float a=0.;for(int i=0;i<2;i++){float fi=float(i);vec2 p=vec2(uv.x*(38.+fi*28.),uv.y*(3.+fi*2.)+T*(2.+fi*1.2)+fi*5.);vec2 id=floor(p);float r=h(id+fi*3.1);float x=fract(p.x)-.5;float y=fract(p.y);a+=step(.82,r)*smoothstep(.09,.0,abs(x+(r-.5)*.4))*smoothstep(0.,.3,y)*smoothstep(1.,.3,y)*(.55-.2*fi);}return a;}\nvec3 scene(vec2 uv,float m,float bs){\n vec3 col=mix(cA,cB,m);float fg=mix(fA,fB,m);\n vec2 q=uv*1.6;vec2 fl=uF.xy*T;\n float w=fbm(q+vec2(T*.04,-T*.03)*uA.x+fl);\n float f=fbm(q+w*uA.y+vec2(-T*.05,T*.02)*uA.x+fl*.7);\n vec2 lp=vec2(sin(T*.2)*.12,.05+bs*.05);\n float d=length((uv-lp)*vec2(1.,1.15));\n float core=.012/(d*d+.004)*(.5+bs*1.8)*uA.w;\n float halo=exp(-d*4.8)*(.3+bs*1.0);\n float shaft=pow(max(0.,1.-abs(uv.x-lp.x)*2.5),3.)*smoothstep(-1.,.2,uv.y)*.07*(.5+high*2.)*uB.x;\n float rx=(d-(.1+bs*.3))*16.;float rg=exp(-rx*rx)*uB.y*bs;\n float fogm=(.12+f*.8*fg);\n return col*(halo*fogm*1.6)+c2*shaft*f+mix(col,vec3(1.),.6)*core*.33+mix(col,c2,.5)*rg*.55;}\nvoid main(){\n vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;vec2 uv0=uv;\n float t=fract(pos),m=smoothstep(0.,1.,t),tr=sin(t*3.14159);\n float bs=bass*uA.z;\n uv+=vec2(sin(uv.y*6.+T)*.02,cos(uv.x*5.-T)*.02)*tr+uv*tr*.25;\n if(uG.w!=0.){float a=sin(T*.3)*uG.w;float cs=cos(a),sn=sin(a);uv=mat2(cs,-sn,sn,cs)*uv;}\n uv+=vec2(sin(uv.y*3.+T*.7),cos(uv.x*2.5+T*.5))*.03*uD.x;\n float sk=uB.z*bs;\n uv=uv*(1.-sk*.05)+(vec2(h(vec2(floor(T*30.),1.)),h(vec2(floor(T*30.),2.)))-.5)*.03*sk;\n uv+=(vec2(h(vec2(floor(T*12.),3.)),h(vec2(floor(T*12.),4.)))-.5)*.006*uC.y;\n float vb=step(.93,h(vec2(floor(uv.y*18.),floor(T*7.))));\n uv.x+=vb*(h(vec2(floor(T*7.),floor(uv.y*18.)+3.))-.5)*.08*uD.w;\n uv.x+=(h(vec2(floor(uv.y*30.),floor(T*20.)))-.5)*.03*step(.5,sg)*sg;\n float ab=.005+high*.01+tr*.03+sg*.02+uD.y;vec2 dir=normalize(mix(normalize(uv+1e-4),vec2(1.,0.),clamp(uD.w,0.,1.)*.8));\n vec3 c;if(lite>.5){c=scene(uv,m,bs);}else{c.r=scene(uv+dir*ab,m,bs).r;c.g=scene(uv,m,bs).g;c.b=scene(uv-dir*ab,m,bs).b;}\n if(uE.z>0.){vec2 go=vec2(sin(T*.6),cos(T*.45))*.06*uE.z;c=mix(c,scene(uv+go,m,bs)*vec3(.9,1.,1.1),.4*min(uE.z,1.));}\n c+=tr*.05*h(uv*30.);\n if(uE.y>0.){c+=mix(c2,vec3(1.,.8,.4),.3)*parts(uv,.5+uA.x*.5)*uE.y*(.6+bs*.8);}\n if(uE.x>0.){c+=mix(c2,vec3(.7,.8,1.),.5)*rain(uv)*uE.x*.35;}\n c*=1.-smoothstep(.3,1.05,length(uv*vec2(.9,1.)))*uC.z;\n c*=1.+bs*uG.y*.5;\n c*=1.+(h(vec2(floor(T*24.),7.))-.5)*.3*uC.y+sin(T*3.)*.04*uC.y;\n c=1.-exp(-c*2.1*uG.x);\n c*=1.-pz*.65;\n float L=dot(c,vec3(.299,.587,.114));\n c=mix(vec3(L),c,sat*uC.w);\n c=mix(c,L*vec3(1.2,.95,.7)*1.1,uF.z);\n c=hue(c,uG.z+sin(T*.35)*uD.x*.9);\n c*=1.-uC.x*(.5+.5*sin(gl_FragCoord.y*2.4))*.5;\n float rb=fract(uv0.y*.7-T*.1);c+=uD.w*.05*smoothstep(.06,.0,abs(rb-.5));\n c+=(h(gl_FragCoord.xy+fract(T)*100.)-.5)*.04;\n c+=(h(gl_FragCoord.xy*.7+fract(T*1.7)*57.)-.5)*uB.w;\n float fr=floor(T*12.);float x0=(h(vec2(fr,9.))-.5)*R.x/R.y;\n float scr=smoothstep(.004,.0,abs(uv0.x-x0))*step(.72,h(vec2(fr,5.)));\n float spk=step(.9985,h(floor(gl_FragCoord.xy/2.)+fr*13.1));\n c+=(scr*.5+spk*.7)*uE.w;\n float bh=.5-.1*uD.z;c*=mix(1.,smoothstep(bh,bh-.01,abs(uv0.y)),step(.001,uD.z));\n gl_FragColor=vec4(max(c,0.),1.);}";
   function _0x47e8fa(_0x53ef59, _0x278b28) {
     const _0x30e440 = _0x2289ce.createShader(_0x53ef59);
     _0x2289ce.shaderSource(_0x30e440, _0x278b28);
@@ -3047,7 +3078,7 @@ html,body{touch-action:auto}
   _0x2289ce.enableVertexAttribArray(_0x11ee57);
   _0x2289ce.vertexAttribPointer(_0x11ee57, 2, _0x2289ce.FLOAT, false, 0, 0);
   const _0x1a433a = {};
-  ["R", "T", "bass", "high", "pos", "cA", "cB", "fA", "fB", "pz", "sg", "sat", "lite"].forEach(_0x4ffa48 => _0x1a433a[_0x4ffa48] = _0x2289ce.getUniformLocation(_0x3d580d, _0x4ffa48));
+  ["R", "T", "bass", "high", "pos", "cA", "cB", "fA", "fB", "pz", "sg", "sat", "lite", "c2", "uA", "uB", "uC", "uD", "uE", "uF", "uG"].forEach(_0x4ffa48 => _0x1a433a[_0x4ffa48] = _0x2289ce.getUniformLocation(_0x3d580d, _0x4ffa48));
   const _0x4b27c4 = _0x4543c0("stage");
   const _0x12c79e = matchMedia("(pointer:coarse)").matches;
   let _0x5bcd18 = 400;
@@ -3875,6 +3906,23 @@ html,body{touch-action:auto}
     _0x2289ce.uniform3fv(_0x1a433a.cB, _0x29200c[_0x3a8708].c);
     _0x2289ce.uniform1f(_0x1a433a.fA, _0x29200c[_0x49cdc2].fog);
     _0x2289ce.uniform1f(_0x1a433a.fB, _0x29200c[_0x3a8708].fog);
+    {
+      const _0xtf = _0x2c22c7 - Math.floor(_0x2c22c7);
+      const _0xtm = _0xtf * _0xtf * (3 - 2 * _0xtf);
+      const _0xta = _0x29200c[_0x49cdc2].tv;
+      const _0xtb = _0x29200c[_0x3a8708].tv;
+      for (let _0xk = 0; _0xk < 31; _0xk++) {
+        _0xTHbuf[_0xk] = _0xta[_0xk] + (_0xtb[_0xk] - _0xta[_0xk]) * _0xtm;
+      }
+      _0x2289ce.uniform3fv(_0x1a433a.c2, _0xTHbuf.subarray(28, 31));
+      _0x2289ce.uniform4fv(_0x1a433a.uA, _0xTHbuf.subarray(0, 4));
+      _0x2289ce.uniform4fv(_0x1a433a.uB, _0xTHbuf.subarray(4, 8));
+      _0x2289ce.uniform4fv(_0x1a433a.uC, _0xTHbuf.subarray(8, 12));
+      _0x2289ce.uniform4fv(_0x1a433a.uD, _0xTHbuf.subarray(12, 16));
+      _0x2289ce.uniform4fv(_0x1a433a.uE, _0xTHbuf.subarray(16, 20));
+      _0x2289ce.uniform4fv(_0x1a433a.uG, _0xTHbuf.subarray(20, 24));
+      _0x2289ce.uniform4fv(_0x1a433a.uF, _0xTHbuf.subarray(24, 28));
+    }
     _0x5ae403(_0x1ff535, _0x5364ca);
     _0x2289ce.uniform1f(_0x1a433a.sg, _0xe4d038);
     _0x2289ce.uniform1f(_0x1a433a.sat, _0x32ac8b);
