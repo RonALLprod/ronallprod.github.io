@@ -18,7 +18,19 @@
 /* ---------- base común de títulos con textura ---------- */
 #stage[data-th] #ttl{position:relative;text-shadow:none;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;transform-origin:0 100%;padding:.22em .08em .14em 0;margin:-.22em 0 -.14em}
 #stage[data-th] #ttl.out{opacity:0;transform:translateY(16px);filter:blur(1.5px)}
-#stage[data-th] .meta,#stage[data-th] #cnt{text-shadow:0 0 8px rgba(var(--rgb),.55),0 1px 8px rgba(0,0,0,.85)}
+#stage[data-th] .meta,#stage[data-th] #cnt{text-shadow:0 0 2px rgba(var(--rgb),.9),0 0 9px rgba(var(--rgb),.64),0 0 22px rgba(var(--rgb),.32),0 1px 10px rgba(0,0,0,.85)}
+
+/* ---------- BLOOM · núcleo caliente + halo medio + bruma ancha; respira con el beat (--bp) ---------- */
+#stage[data-th] #ttl{--bk:drop-shadow(0 0 .04em rgba(var(--tbh,255,255,255),.8)) drop-shadow(0 0 .18em rgba(var(--tb,255,255,255),calc(.55 + var(--bp,0)*.25))) drop-shadow(0 0 .55em rgba(var(--tb,255,255,255),calc(.34 + var(--bp,0)*.2)))}
+#stage[data-th="drill"]{--tb:255,40,50;--tbh:255,205,195}
+#stage[data-th="badbad"]{--tb:190,110,255;--tbh:255,225,255}
+#stage[data-th="epic"]{--tb:255,90,10;--tbh:255,230,170}
+#stage[data-th="fantom"]{--tb:90,170,255;--tbh:225,245,255}
+#stage[data-th="jay"]{--tb:255,30,70;--tbh:255,195,205}
+#stage[data-th="sad"]{--tb:110,145,215;--tbh:225,236,255}
+#stage[data-th="vhs"]{--tb:255,90,170;--tbh:255,255,255}
+#stage[data-th="cinema"]{--tb:255,190,100;--tbh:255,240,200}
+#stage[data-th="jamaica"]{--tb:255,213,30;--tbh:255,250,190}
 
 /* ================= DRILL · rojo metal, pega con el bajo ================= */
 #stage[data-th="drill"] #ttl{
@@ -27,7 +39,7 @@
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
     repeating-linear-gradient(104deg,#0000 0 9px,rgba(0,0,0,.34) 9px 10px,#0000 10px 23px),
     linear-gradient(180deg,#ffd8cf 0%,#ff3d33 34%,#c1001a 68%,#4d0009 100%);
-  filter:drop-shadow(0 .045em 0 #35000a) drop-shadow(0 0 .32em rgba(255,30,45,calc(.35 + var(--bp,0)*.5)));
+  filter:drop-shadow(0 .045em 0 #35000a) drop-shadow(0 0 .32em rgba(255,30,45,calc(.35 + var(--bp,0)*.5))) var(--bk);
   transform:scale(calc(1 + var(--bp,0)*.05)) translateX(calc(var(--bp,0)*-.012em));
 }
 #stage[data-th="drill"] .meta,#stage[data-th="drill"] #cnt{letter-spacing:.34em}
@@ -36,8 +48,8 @@
 
 /* ================= BAD BAD · chill drogado, iridiscente y líquido ================= */
 @keyframes th-irid{to{background-position:300% 50%}}
-@keyframes th-melt{0%,100%{transform:skewX(-2deg) translateY(0);filter:drop-shadow(.05em .02em 0 rgba(255,90,210,.55)) drop-shadow(-.05em -.02em 0 rgba(80,230,255,.5)) drop-shadow(0 0 .3em rgba(190,110,255,.55))}
-  50%{transform:skewX(2.5deg) translateY(2px);filter:drop-shadow(-.06em .03em 0 rgba(255,90,210,.5)) drop-shadow(.06em -.03em 0 rgba(80,230,255,.45)) drop-shadow(0 0 .5em rgba(190,110,255,.7))}}
+@keyframes th-melt{0%,100%{transform:skewX(-2deg) translateY(0);filter:drop-shadow(.05em .02em 0 rgba(255,90,210,.55)) drop-shadow(-.05em -.02em 0 rgba(80,230,255,.5)) drop-shadow(0 0 .3em rgba(190,110,255,.55)) var(--bk)}
+  50%{transform:skewX(2.5deg) translateY(2px);filter:drop-shadow(-.06em .03em 0 rgba(255,90,210,.5)) drop-shadow(.06em -.03em 0 rgba(80,230,255,.45)) drop-shadow(0 0 .5em rgba(190,110,255,.7)) var(--bk)}}
 #stage[data-th="badbad"] #ttl{
   font-family:"T Shrikhand",Impact,sans-serif;letter-spacing:.01em;line-height:1;
   background-image:linear-gradient(100deg,#ff9be8,#b48bff,#6be8ff,#ffb0f0,#b48bff,#ff9be8);background-size:300% 100%;
@@ -57,14 +69,14 @@
     linear-gradient(0deg,#4a0000 0%,#d10000 26%,#ff5a00 52%,#ffc24d 78%,#fff3c4 100%);
   background-size:140px 140px,100% 230%;background-position:0 0,0 100%;
   animation:th-lava 4.5s ease-in-out infinite alternate,th-fire 2.3s steps(1) infinite;
-  filter:url(#th-heat) drop-shadow(0 0 .22em rgba(255,60,0,.85)) drop-shadow(0 .04em .02em #1a0000);
+  filter:url(#th-heat) drop-shadow(0 0 .22em rgba(255,60,0,.85)) drop-shadow(0 .04em .02em #1a0000) var(--bk);
 }
 #stage[data-th="epic"] .meta{letter-spacing:.28em;animation:th-fire 3.1s steps(1) infinite}
 #stage[data-th="epic"] #rside button{border-color:rgba(var(--rgb),.5)}
 
 /* ================= FANTOM · etéreo, aparición fantasma ================= */
-@keyframes th-ghost{0%,100%{opacity:.96;transform:translateY(0);filter:blur(0) drop-shadow(0 0 .28em rgba(90,170,255,.85)) drop-shadow(0 0 .9em rgba(60,120,255,.4))}
-  50%{opacity:.72;transform:translateY(-3px);filter:blur(.7px) drop-shadow(0 0 .45em rgba(120,200,255,.95)) drop-shadow(0 0 1.2em rgba(60,120,255,.55))}}
+@keyframes th-ghost{0%,100%{opacity:.96;transform:translateY(0);filter:blur(0) drop-shadow(0 0 .28em rgba(90,170,255,.85)) drop-shadow(0 0 .9em rgba(60,120,255,.4)) var(--bk)}
+  50%{opacity:.72;transform:translateY(-3px);filter:blur(.7px) drop-shadow(0 0 .45em rgba(120,200,255,.95)) drop-shadow(0 0 1.2em rgba(60,120,255,.55)) var(--bk)}}
 @keyframes th-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 #stage[data-th="fantom"] #ttl{
   font-family:"T Italiana","Cormorant Garamond",serif;letter-spacing:.16em;line-height:1;
@@ -90,7 +102,7 @@
   background-image:
     repeating-linear-gradient(0deg,#0000 0 3px,rgba(0,0,0,.28) 3px 4px),
     linear-gradient(180deg,#fff 0%,#ff6a78 30%,#ff0f3d 62%,#8a0017 100%);
-  filter:drop-shadow(0 0 .22em rgba(255,20,60,calc(.45 + var(--bp,0)*.5))) drop-shadow(0 .05em 0 #2a0008);
+  filter:drop-shadow(0 0 .22em rgba(255,20,60,calc(.45 + var(--bp,0)*.5))) drop-shadow(0 .05em 0 #2a0008) var(--bk);
   animation:th-jit 3.4s steps(1) infinite;
 }
 #stage[data-th="jay"] #ttl::before,#stage[data-th="jay"] #ttl::after{content:attr(data-text);position:absolute;left:0;top:0;right:0;pointer-events:none;mix-blend-mode:screen}
@@ -102,9 +114,8 @@
 @keyframes th-sink{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(4px);opacity:.7}}
 #stage[data-th="sad"] #ttl{
   font-family:"T Cormorant","Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:300;text-transform:none;letter-spacing:.05em;line-height:1;
-  background-image:linear-gradient(180deg,#e9f0ff 0%,#a9bde6 45%,#5d77ad 100%);
-  -webkit-mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.18) 100%);mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.18) 100%);
-  filter:drop-shadow(0 0 .3em rgba(110,140,210,.55));
+  background-image:linear-gradient(180deg,#e9f0ff 0%,#a9bde6 45%,rgba(93,119,173,.32) 100%);
+  filter:drop-shadow(0 0 .3em rgba(110,140,210,.55)) var(--bk);
   animation:th-sink 7s ease-in-out infinite;
 }
 #stage[data-th="sad"] .meta,#stage[data-th="sad"] #cnt{letter-spacing:.38em;opacity:.8}
@@ -112,9 +123,9 @@
 #stage[data-th="sad"] .bot{--ease:cubic-bezier(.3,.6,.2,1)}
 
 /* ================= VHS · cinta, tracking y contador ================= */
-@keyframes th-vhs{0%,90%,100%{transform:translate(0);filter:drop-shadow(.045em 0 0 rgba(255,0,70,.85)) drop-shadow(-.045em 0 0 rgba(0,230,255,.85)) drop-shadow(0 0 .2em rgba(255,255,255,.35))}
-  91%{transform:translate(.03em,-.02em) skewX(-7deg);filter:drop-shadow(.12em 0 0 rgba(255,0,70,.9)) drop-shadow(-.12em 0 0 rgba(0,230,255,.9))}
-  93%{transform:translate(-.04em,.01em) skewX(5deg);filter:drop-shadow(.08em 0 0 rgba(255,0,70,.9)) drop-shadow(-.08em 0 0 rgba(0,230,255,.9))}
+@keyframes th-vhs{0%,90%,100%{transform:translate(0);filter:drop-shadow(.045em 0 0 rgba(255,0,70,.85)) drop-shadow(-.045em 0 0 rgba(0,230,255,.85)) drop-shadow(0 0 .2em rgba(255,255,255,.35)) var(--bk)}
+  91%{transform:translate(.03em,-.02em) skewX(-7deg);filter:drop-shadow(.12em 0 0 rgba(255,0,70,.9)) drop-shadow(-.12em 0 0 rgba(0,230,255,.9)) var(--bk)}
+  93%{transform:translate(-.04em,.01em) skewX(5deg);filter:drop-shadow(.08em 0 0 rgba(255,0,70,.9)) drop-shadow(-.08em 0 0 rgba(0,230,255,.9)) var(--bk)}
   95%{transform:translate(0) skewX(0)}}
 @keyframes th-blink{50%{opacity:0}}
 #stage[data-th="vhs"] #ttl{
@@ -123,7 +134,7 @@
   animation:th-vhs 4.2s steps(1) infinite;
 }
 #stage[data-th="vhs"] .meta,#stage[data-th="vhs"] #cnt{font-family:"T VT",monospace;font-size:1.5em;letter-spacing:.12em}
-#stage[data-th="vhs"] .brand b::after{content:"  ▶ PLAY";font-family:"T VT",monospace;font-size:1.25em;letter-spacing:.1em;color:rgb(var(--rgb));text-shadow:0 0 8px rgba(var(--rgb),.8)}
+#stage[data-th="vhs"] .brand b::after{content:"  ▶ PLAY";font-family:"T VT",monospace;font-size:1.25em;letter-spacing:.1em;color:rgb(var(--rgb));text-shadow:0 0 2px rgba(var(--rgb),.95),0 0 9px rgba(var(--rgb),.7),0 0 22px rgba(var(--rgb),.4)}
 #stage[data-th="vhs"] #cnt::before{content:"● REC  ";color:#ff2a4d;animation:th-blink 1.1s steps(1) infinite;text-shadow:0 0 8px rgba(255,40,80,.9)}
 #stage[data-th="vhs"] #rside button svg{filter:drop-shadow(.06em 0 0 rgba(255,0,70,.8)) drop-shadow(-.06em 0 0 rgba(0,230,255,.8))}
 
@@ -135,7 +146,7 @@
   background-image:
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/><feColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .02 0 0 0 .65 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
     linear-gradient(180deg,#fff4cf 0%,#f0cf7a 45%,#b5822f 78%,#6b4512 100%);
-  filter:drop-shadow(0 .035em 0 #3b2406) drop-shadow(0 0 .3em rgba(255,200,110,.38));
+  filter:drop-shadow(0 .035em 0 #3b2406) drop-shadow(0 0 .3em rgba(255,200,110,.38)) var(--bk);
   animation:th-projector 5.5s steps(1) infinite,th-kb 14s ease-in-out infinite alternate;
 }
 #stage[data-th="cinema"] .meta,#stage[data-th="cinema"] #cnt{letter-spacing:.3em;font-family:Georgia,"Times New Roman",serif;font-style:italic;text-transform:none}
@@ -154,56 +165,9 @@
 html[data-lq] #stage #ttl{filter:none!important;animation:none!important}
 
 /* ===================================================================
-   SEGUNDA TANDA · GTA SA · MONACO · LATINO · JAMAICA
+   SEGUNDA TANDA · JAMAICA
    =================================================================== */
-@font-face{font-family:"T Bowlby";src:url(../fonts/themes/bowlby-one-latin-400-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"T Bodoni";src:url(../fonts/themes/bodoni-moda-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"T Pacifico";src:url(../fonts/themes/pacifico-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Chango";src:url(../fonts/themes/chango-latin-400-normal.woff2) format("woff2");font-display:swap}
-
-/* ================= GTA SA · atardecer de Vice City / GTA 6 ================= */
-@keyframes th-sunset{0%{background-position:0 0}100%{background-position:0 100%}}
-@keyframes th-neon{0%,100%{filter:drop-shadow(0 .03em 0 rgba(55,0,85,.95)) drop-shadow(0 0 .28em rgba(255,70,140,.6)) drop-shadow(0 0 .8em rgba(150,60,255,.3))}
-  50%{filter:drop-shadow(0 .03em 0 rgba(55,0,85,.95)) drop-shadow(0 0 .38em rgba(255,110,60,.7)) drop-shadow(0 0 1em rgba(255,60,160,.4))}}
-#stage[data-th="gta"] #ttl{
-  font-family:"T Bowlby",Impact,sans-serif;letter-spacing:.012em;line-height:.95;
-  background-image:linear-gradient(180deg,#ffe27a 0%,#ff9a3c 26%,#ff3f7f 56%,#9d3dff 84%,#5a2bd6 100%);background-size:100% 190%;
-  -webkit-text-stroke:.022em rgba(255,255,255,.92);
-  animation:th-sunset 7s ease-in-out infinite alternate,th-neon 4s ease-in-out infinite;
-}
-#stage[data-th="gta"] .meta,#stage[data-th="gta"] #cnt{letter-spacing:.3em}
-#stage[data-th="gta"] .brand b::after{content:"  ★ LEONIDA";font-size:.78em;letter-spacing:.22em;color:rgb(var(--rgb));text-shadow:0 0 10px rgba(var(--rgb),.8)}
-#stage[data-th="gta"] #rside button{border-color:rgba(var(--rgb),.5);box-shadow:0 0 12px rgba(var(--rgb),.25)}
-
-/* ================= MONACO · negro y oro, lujo silencioso ================= */
-@keyframes th-foil{0%{background-position:170% 0}100%{background-position:-70% 0}}
-#stage[data-th="monaco"] #ttl{
-  font-family:"T Bodoni","Playfair Display",Georgia,serif;font-weight:500;letter-spacing:.22em;line-height:1.05;
-  background-image:linear-gradient(105deg,#8f6a2a 0%,#d4b062 26%,#fff6d6 46%,#f2d68c 54%,#b48a3c 74%,#7a5619 100%);background-size:260% 100%;
-  filter:drop-shadow(0 .02em 0 rgba(30,18,0,.85)) drop-shadow(0 0 .22em rgba(236,200,120,.3));
-  animation:th-foil 8s ease-in-out infinite;
-}
-#stage[data-th="monaco"] #ttl::after{content:"";display:block;height:1px;width:2.6em;margin-top:.4em;background:linear-gradient(90deg,#e8cc86,#0000);-webkit-text-fill-color:initial}
-#stage[data-th="monaco"] .meta,#stage[data-th="monaco"] #cnt{font-family:"T Bodoni",Georgia,serif;font-style:normal;letter-spacing:.34em;text-transform:uppercase;font-size:.86em}
-#stage[data-th="monaco"] .brand b{font-family:"T Bodoni",Georgia,serif;font-weight:500;letter-spacing:.3em}
-#stage[data-th="monaco"] #rside button{border-color:rgba(var(--rgb),.4);background:rgba(10,8,4,.55)}
-
-/* ============ LATINO · bachata, perreo y sample: calor, ritmo y color ============ */
-@keyframes th-sway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
-@keyframes th-hop{0%,100%{translate:0 0}50%{translate:0 -4px}}
-#stage[data-th="latin"] #ttl{
-  font-family:"T Pacifico",cursive;letter-spacing:.005em;line-height:1.08;text-transform:lowercase;
-  background-image:linear-gradient(180deg,#fff4ad 0%,#ffc934 30%,#ff7a1c 62%,#ff2e7c 100%);
-  filter:drop-shadow(.035em .05em 0 #85093f) drop-shadow(0 0 .3em rgba(255,150,40,.55));
-  transform:translateY(calc(var(--bp,0)*-.07em)) scale(calc(1 + var(--bp,0)*.05));
-  animation:th-sway 2.4s ease-in-out infinite;
-}
-#stage[data-th="latin"] #ttl::first-letter{text-transform:uppercase}
-#stage[data-th="latin"] .meta,#stage[data-th="latin"] #cnt{letter-spacing:.3em}
-#stage[data-th="latin"] #rside button{border-color:rgba(var(--rgb),.55);animation:th-hop 1.2s ease-in-out infinite}
-#stage[data-th="latin"] #rside .rbw:nth-child(2) button{animation-delay:-.3s}
-#stage[data-th="latin"] #rside .rbw:nth-child(3) button{animation-delay:-.6s}
-#stage[data-th="latin"] #rside .rbw:nth-child(4) button{animation-delay:-.9s}
 
 /* ================= JAMAICA · verde, amarillo y rojo ================= */
 @keyframes th-reggae{0%,100%{rotate:-1.1deg;translate:0 0}50%{rotate:1.1deg;translate:0 -2px}}
@@ -212,7 +176,7 @@ html[data-lq] #stage #ttl{filter:none!important;animation:none!important}
   background-image:
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .38 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
     linear-gradient(180deg,#2bc94d 0 34%,#ffd51c 34% 67%,#f0282d 67% 100%);
-  filter:drop-shadow(.03em .045em 0 #1b1200) drop-shadow(0 0 .22em rgba(255,210,30,.4));
+  filter:drop-shadow(.03em .045em 0 #1b1200) drop-shadow(0 0 .22em rgba(255,210,30,.4)) var(--bk);
   animation:th-reggae 3.2s ease-in-out infinite;
 }
 #stage[data-th="jamaica"] .meta,#stage[data-th="jamaica"] #cnt{letter-spacing:.28em}
@@ -222,7 +186,4 @@ html[data-lq] #stage #ttl{filter:none!important;animation:none!important}
 #stage[data-th="jamaica"] #rside .rbw:nth-child(3n) button{border-color:rgba(240,40,45,.8)}
 
 /* filtros de portada */
-#stage[data-th="gta"]{--cv:saturate(1.3) contrast(1.06)}
-#stage[data-th="monaco"]{--cv:sepia(.35) contrast(1.1) brightness(.95)}
-#stage[data-th="latin"]{--cv:saturate(1.4) contrast(1.06)}
 #stage[data-th="jamaica"]{--cv:saturate(1.2) contrast(1.05)}
