@@ -1457,7 +1457,7 @@ html,body{touch-action:auto}
     } catch (_0x2df2d7) {}
   }
   function _0x69b2f7(_0x513338) {
-    const _0x36f878 = _0x1a1d3e(_0x3b6904 + _0x513338);
+    const _0x36f878 = _0x1a1d3e(_0x3b6904 + _0xsecStep(_0x513338, _0x3b6904));
     _0x2f95d1(_0x36f878);
     if (document.hidden) {
       _0x38919a = _0x2dc4b5;
@@ -3091,8 +3091,31 @@ html,body{touch-action:auto}
       _0x2dc4b5 = Math.round(_0x2dc4b5);
     }, 140);
   }
+  function _0xsecPlan(_0xdir, _0xbase) {
+    if (_0xee41c === "all") {
+      return {d: _0xdir, leave: false};
+    }
+    const _0xcur = _0x1a1d3e(_0xbase);
+    if (!_0x47f319(_0x29200c[_0xcur].n)) {
+      return {d: _0xdir, leave: false};
+    }
+    for (let _0xi = _0xcur + _0xdir; _0xi >= 0 && _0xi < _0x3b8d95; _0xi += _0xdir) {
+      if (_0x47f319(_0x29200c[_0xi].n)) {
+        return {d: _0xi - _0xcur, leave: false};
+      }
+    }
+    return {d: _0xdir, leave: true};
+  }
+  function _0xsecStep(_0xdir, _0xbase) {
+    const _0xp = _0xsecPlan(_0xdir, _0xbase);
+    if (_0xp.leave && window.__ronSetTab) {
+      window.__ronSetTab("all");
+    }
+    return _0xp.d;
+  }
   function _0x185d9b(_0x527afc) {
-    _0x2dc4b5 = Math.round(_0x2dc4b5) + _0x527afc;
+    const _0xb = Math.round(_0x2dc4b5);
+    _0x2dc4b5 = _0xb + _0xsecStep(_0x527afc, _0xb);
   }
   function _0x2f95d1(_0x368321) {
     _0x2dc4b5 = _0x368321 + _0x3b8d95 * Math.round((_0x38919a - _0x368321) / _0x3b8d95);
@@ -3168,7 +3191,9 @@ html,body{touch-action:auto}
     }
     const _0x263546 = _0x2f43c7.touches[0].clientY;
     _0x3e6748((_0x2fc072 - _0x263546) * 0.012);
-    _0x2dc4b5 = Math.max(_0x40ab72 - 1.1, Math.min(_0x40ab72 + 1.1, _0x2dc4b5));
+    const _0xdd = _0x2dc4b5 >= _0x40ab72 ? 1 : -1;
+    const _0xlim = _0xsecPlan(_0xdd, _0x40ab72).d !== _0xdd ? 0.45 : 1.1;
+    _0x2dc4b5 = Math.max(_0x40ab72 - _0xlim, Math.min(_0x40ab72 + _0xlim, _0x2dc4b5));
     _0x2fc072 = _0x263546;
   }, {
     passive: true
@@ -3179,7 +3204,7 @@ html,body{touch-action:auto}
     }
     const _0x8d398a = _0x517186 - _0x2fc072;
     clearTimeout(_0x2d9afd);
-    _0x2dc4b5 = _0x40ab72 + (Math.abs(_0x8d398a) > 18 ? Math.sign(_0x8d398a) : 0);
+    _0x2dc4b5 = _0x40ab72 + (Math.abs(_0x8d398a) > 18 ? _0xsecStep(Math.sign(_0x8d398a), _0x40ab72) : 0);
   });
   addEventListener("keydown", _0x4a72fc => {
     if (_0x1d965e) {
@@ -4643,6 +4668,7 @@ html,body{touch-action:auto}
     _0x4543c0("tExp").onclick = () => _0x3c45be("exp");
     _0x4543c0("tNew").onclick = () => _0x3c45be("new");
     _0x4543c0("tLk").onclick = () => _0x3c45be("like");
+    window.__ronSetTab = _0x3c45be;
     _0x4543c0("ec").textContent = _0x381584.length;
     const _0x3eed6f = _0x4543c0("lkb");
     const _0x4fee79 = () => {};
