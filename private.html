@@ -2195,6 +2195,13 @@ html,body{touch-action:auto}
     "VHS": {c: [0.9, 0.25, 0.35], c2: [0.2, 0.85, 1], fog: 1.2, bs: 0.9, core: 0.9, vhs: 1, scan: 0.35, grain: 0.07, flick: 0.06, dust: 0.3, sat: 1.25, vig: 0.95, ab: 0.02},
     "CINEMA VINTAGE": {c: [1, 0.72, 0.35], c2: [1, 0.9, 0.6], fog: 1.1, spd: 0.5, turb: 1.3, bs: 0.6, core: 0.9, shaft: 1.4, flick: 0.8, grain: 0.09, dust: 1, bars: 1, vig: 1.25, sat: 0.6, sep: 0.55, ab: 0.004}
   };
+  // ----- tanda 2: GTA SA, MONACO, latino, jamaica -----
+  const _0xTHlat = {c: [1, 0.42, 0.12], c2: [1, 0.08, 0.5], fog: 1.3, spd: 1.3, turb: 2.1, bs: 1.3, core: 1.2, shaft: 1.4, ring: 0.6, shake: 0.3, flash: 0.25, grain: 0.03, vig: 0.85, sat: 1.4, drift: 0.15, roll: 0.06, ab: 0.012, gain: 1.05};
+  const _0xTHjam = {c: [0.15, 0.78, 0.25], c2: [1, 0.82, 0.05], fog: 1.3, spd: 0.9, turb: 1.8, bs: 1, core: 1, shaft: 1.5, ring: 0.3, grain: 0.05, dust: 0.15, vig: 0.9, sat: 1.3, ab: 0.006, roll: 0.04};
+  _0xTH["GTA SA"] = {c: [1, 0.36, 0.62], c2: [0.15, 0.9, 1], fog: 1.3, spd: 0.8, turb: 1.7, bs: 1.1, core: 1.1, shaft: 1.4, ring: 0.35, shake: 0.15, scan: 0.1, grain: 0.035, vig: 0.95, sat: 1.3, drift: 0.12, ab: 0.014, fy: -0.02};
+  _0xTH["MONACO"] = {c: [0.92, 0.74, 0.42], c2: [1, 0.92, 0.7], fog: 1, spd: 0.3, turb: 1.2, bs: 0.55, core: 0.8, shaft: 1.6, grain: 0.03, vig: 1.15, sat: 0.85, sep: 0.12, ab: 0.003, gain: 0.95};
+  ["BACHATEO", "NO PARES SIGUE QUE SIGUE", "PERRATEO", "Rsample GUITAR", "RSAMPLE BEATT"].forEach(_0xk => { _0xTH[_0xk] = _0xTHlat; });
+  ["WORLD OF MUSIC", "BAM BAM BILAN"].forEach(_0xk => { _0xTH[_0xk] = _0xTHjam; });
   // ----- colores de interfaz por tema (tinta = lo que antes era blanco) -----
   const _0xUD = {k: "", ink: [255, 255, 255], ink2: [232, 230, 227], w: [255, 244, 226], bloom: [255, 255, 255], grade: [255, 255, 255], ga: 0, rx: 0};
   const _0xUIT = {
@@ -2208,6 +2215,13 @@ html,body{touch-action:auto}
     "CINEMA VINTAGE": {k: "cinema", ink: [255, 228, 164], ink2: [238, 214, 174], w: [255, 218, 154], bloom: [255, 192, 94], grade: [255, 172, 72], ga: 0.42}
   };
   const _0xthFam = {drill: '"T Anton"', badbad: '"T Shrikhand"', epic: '"T Pirata"', fantom: '"T Italiana"', jay: '"T Shoulders"', sad: '"T Cormorant"', vhs: '"T VT"', cinema: '"T Limelight"'};
+  const _0xUIlat = {k: "latin", ink: [255, 172, 48], ink2: [255, 228, 176], w: [255, 160, 60], bloom: [255, 92, 120], grade: [255, 110, 50], ga: 0.3, rx: 1};
+  const _0xUIjam = {k: "jamaica", ink: [255, 214, 40], ink2: [226, 240, 176], w: [255, 220, 70], bloom: [150, 215, 60], grade: [120, 190, 40], ga: 0.3};
+  _0xUIT["GTA SA"] = {k: "gta", ink: [255, 110, 168], ink2: [255, 214, 180], w: [255, 140, 120], bloom: [255, 96, 150], grade: [255, 90, 150], ga: 0.36};
+  _0xUIT["MONACO"] = {k: "monaco", ink: [232, 198, 124], ink2: [238, 226, 204], w: [255, 226, 160], bloom: [255, 214, 140], grade: [200, 160, 90], ga: 0.3};
+  ["BACHATEO", "NO PARES SIGUE QUE SIGUE", "PERRATEO", "Rsample GUITAR", "RSAMPLE BEATT"].forEach(_0xk => { _0xUIT[_0xk] = _0xUIlat; });
+  ["WORLD OF MUSIC", "BAM BAM BILAN"].forEach(_0xk => { _0xUIT[_0xk] = _0xUIjam; });
+  Object.assign(_0xthFam, {gta: '"T Bowlby"', monaco: '"T Bodoni"', latin: '"T Pacifico"', jamaica: '"T Chango"'});
   _0x29200c.forEach(_0xb => {
     const _0xo = Object.assign({}, _0xUD, _0xUIT[_0xb.n] || {});
     _0xb.thk = _0xo.k;
@@ -2832,11 +2846,26 @@ html,body{touch-action:auto}
     _0x11a729.style.fontSize = "calc(var(--u)*" + (_0x304150 * 15).toFixed(2) + ")";
     for (let _0x1715b4 = 0; _0x1715b4 < 8 && _0x304150 > 0.4; _0x1715b4++) {
       const _0x19621c = parseFloat(getComputedStyle(_0x11a729).fontSize) || 1;
-      if (_0x11a729.scrollHeight / (_0x19621c * 0.88) <= 2.2) {
+      const _0xlh = parseFloat(getComputedStyle(_0x11a729).lineHeight) / _0x19621c || 0.88;
+      if (_0x11a729.scrollHeight / (_0x19621c * _0xlh) <= 2.2) {
         break;
       }
       _0x304150 -= 0.06;
       _0x11a729.style.fontSize = "calc(var(--u)*" + (_0x304150 * 15).toFixed(2) + ")";
+    }
+    if (document.getElementById("stage").dataset.th) {
+      for (let _0xg = 0; _0xg < 8 && _0x304150 < 1; _0xg++) {
+        const _0xnext = Math.min(1, _0x304150 + 0.06);
+        _0x11a729.style.fontSize = "calc(var(--u)*" + (_0xnext * 15).toFixed(2) + ")";
+        const _0xfs = parseFloat(getComputedStyle(_0x11a729).fontSize) || 1;
+        const _0xl2 = parseFloat(getComputedStyle(_0x11a729).lineHeight) / _0xfs || 0.88;
+        if (_0x11a729.scrollHeight / (_0xfs * _0xl2) <= 2.2) {
+          _0x304150 = _0xnext;
+        } else {
+          _0x11a729.style.fontSize = "calc(var(--u)*" + (_0x304150 * 15).toFixed(2) + ")";
+          break;
+        }
+      }
     }
   }
   const _0x344079 = [["ttl", -1, 0], ["meta", 1, 1], ["inb", -1, 1], ["cnt", -1, 2], ["dots", 1, 3]];
