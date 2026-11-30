@@ -77,13 +77,13 @@
   background-image:var(--mat);background-blend-mode:var(--matb,normal);background-size:var(--mats,auto);background-position:var(--matp,0 0);
 }
 #stage[data-th] #ttl::before,#stage:not([data-th]) #ttl::before{
-  z-index:2;filter:blur(.075em) saturate(1.32) brightness(1.42);
+  z-index:2;filter:var(--flow,) blur(.075em) saturate(1.32) brightness(1.42);
   opacity:.80;mix-blend-mode:screen;
 }
 #stage[data-th] #ttl::after,#stage:not([data-th]) #ttl::after{
   z-index:1;will-change:transform;
   /* bisel + sombra inferior teñida con el color del propio material */
-  filter:var(--ca,none) drop-shadow(-.006em -.008em 0 rgba(255,255,255,.5)) drop-shadow(.01em .02em 0 rgba(0,0,0,.72)) drop-shadow(0 .035em .05em rgba(0,0,0,.55)) drop-shadow(0 .055em 0 var(--depth,rgba(0,0,0,0))) drop-shadow(0 .11em .09em var(--depth,rgba(0,0,0,0)));
+  filter:var(--flow,) var(--ca,none) drop-shadow(-.006em -.008em 0 rgba(255,255,255,.5)) drop-shadow(.01em .02em 0 rgba(0,0,0,.72)) drop-shadow(0 .035em .05em rgba(0,0,0,.55)) drop-shadow(0 .055em 0 var(--depth,rgba(0,0,0,0))) drop-shadow(0 .11em .09em var(--depth,rgba(0,0,0,0)));
 }
 /* Sombra interior inferior: gradiente oscuro de abajo hacia arriba, recortado dentro de las letras. */
 #stage:not([data-th]) #ttl::after,
@@ -139,7 +139,7 @@
   font-family:"T Danger","Impact",sans-serif;letter-spacing:.03em;line-height:.95;padding-left:.12em;
   transform:scale(calc(1 + var(--bp,0)*.04));
 }
-#stage[data-th="epic"] #ttl::before{z-index:2;filter:blur(.08em) saturate(1.8) brightness(1.56);opacity:.88;mix-blend-mode:screen}
+#stage[data-th="epic"] #ttl::before{z-index:2;filter:var(--flow,) blur(.08em) saturate(1.8) brightness(1.56);opacity:.88;mix-blend-mode:screen}
 #stage[data-th="epic"] #ttl::after{animation:th-lava 9s linear infinite,th-ember 2.6s steps(1) infinite}
 #stage[data-th="epic"] .meta{letter-spacing:.28em}
 
@@ -177,7 +177,7 @@
   font-family:"T Cloister",Georgia,serif;letter-spacing:.03em;line-height:.95;
   transform:scale(calc(1 + var(--bp,0)*.04));
 }
-#stage[data-th="jay"] #ttl::before{filter:blur(.11em) saturate(1.2) brightness(1.26);opacity:.67}
+#stage[data-th="jay"] #ttl::before{filter:var(--flow,) blur(.11em) saturate(1.2) brightness(1.26);opacity:.67}
 #stage[data-th="jay"] #ttl::after{animation:th-gloss 6s ease-in-out infinite}
 #stage[data-th="jay"] .meta,#stage[data-th="jay"] #cnt{letter-spacing:.3em}
 
@@ -194,7 +194,7 @@
   font-family:"T Costa",Georgia,serif;text-transform:lowercase;letter-spacing:.06em;line-height:1;
   font-size:calc(var(--u)*23)!important;animation:th-sink 7s ease-in-out infinite;
 }
-#stage[data-th="sad"] #ttl::before{filter:blur(.185em) brightness(1.16);opacity:.67}
+#stage[data-th="sad"] #ttl::before{filter:var(--flow,) blur(.185em) brightness(1.16);opacity:.67}
 #stage[data-th="sad"] #ttl::after{animation:th-rain 2.4s linear infinite}
 #stage[data-th="sad"] .meta,#stage[data-th="sad"] #cnt{letter-spacing:.38em;opacity:.85}
 #stage[data-th="sad"] #rside button{opacity:.8}
@@ -245,7 +245,7 @@ html[data-lq] #stage #ttl,html[data-lq] #stage #ttl::before,html[data-lq] #stage
   font-weight:400;
 }
 html[data-lq] #stage:not([data-th]) #ttl::before{
-  z-index:2;filter:blur(.065em) saturate(1.25) brightness(1.40);
+  z-index:2;filter:var(--flow,) blur(.065em) saturate(1.25) brightness(1.40);
   opacity:.76;mix-blend-mode:screen;
 }
 
@@ -313,7 +313,7 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
   background-size:100% 100%,100% 100%;
   background-position:center;
   /* Bloom blanco real: solo nace de las altas luces recortadas en el glifo. */
-  filter:
+  filter:var(--flow,) 
     blur(.038em) brightness(1.78)
     drop-shadow(0 0 .025em rgba(255,255,255,.98))
     drop-shadow(0 0 .052em rgba(255,255,255,.76));
@@ -337,7 +337,7 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
   background-blend-mode:multiply,var(--matb);
   background-size:100% 100%,var(--mats);
   background-position:0 0,center;
-  filter:
+  filter:var(--flow,) 
     drop-shadow(0 .010em 0 rgba(255,255,255,.98))
     drop-shadow(0 .024em 0 rgba(24,43,53,.98))
     drop-shadow(0 .040em .004em rgba(7,18,25,.98))
@@ -358,9 +358,17 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
   #stage[data-th="aurora"] #ttl{letter-spacing:-.055em}
 }
 html[data-lq] #stage[data-th="aurora"] #ttl::before{
-  filter:
+  filter:var(--flow,) 
     blur(.030em) brightness(1.62)
     drop-shadow(0 0 .020em rgba(255,255,255,.94))
     drop-shadow(0 0 .040em rgba(255,255,255,.62));
   opacity:.88;
 }
+
+
+/* ---------- flujo de distorsión suave en todos los títulos ----------
+   Un solo filtro SVG (turbulencia lenta + desplazamiento) aplicado igual a la letra (::after) y al bloom (::before):
+   misma caja y mismo ruido => se deforman idénticos y no se descuadran. El JS lo mueve a ~20 fps. */
+#stage{--flow:url(#th-flow)}
+html[data-lq] #stage{--flow: }
+@media (prefers-reduced-motion:reduce){#stage{--flow: }}
