@@ -366,5 +366,9 @@ html[data-lq] #stage[data-th="aurora"] #ttl::before{
 }
 
 
-/* El enlace al filtro SVG #th-flow se declara en private.html,
-   porque el SVG está en ese documento y no dentro de esta hoja externa. */
+/* ---------- flujo de distorsión suave en todos los títulos ----------
+   Un solo filtro SVG (turbulencia lenta + desplazamiento) aplicado igual a la letra (::after) y al bloom (::before):
+   misma caja y mismo ruido => se deforman idénticos y no se descuadran. El JS lo mueve a ~20 fps. */
+#stage{--flow:url(#th-flow)}
+html[data-nofl] #stage{--flow: }
+@media (prefers-reduced-motion:reduce){#stage{--flow: }}
