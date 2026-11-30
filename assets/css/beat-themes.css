@@ -240,7 +240,6 @@
 /* movimiento reducido / calidad baja: se conserva todo el look, solo se apagan las animaciones */
 @media (prefers-reduced-motion:reduce){#stage[data-th] #ttl,#stage[data-th] #ttl::after,#stage[data-th] #rside button{animation:none!important}}
 html[data-lq] #stage #ttl,html[data-lq] #stage #ttl::before,html[data-lq] #stage #ttl::after{animation:none!important}
-html[data-lq] #stage[data-th] #ttl::before,
 #stage .brand b,#enter #lb,#gate h2,#ipanel h2,#cpanel h2,#aviso h2{
   font-family:"T Kosmos",Kosmos,sans-serif!important;
   font-weight:400;
