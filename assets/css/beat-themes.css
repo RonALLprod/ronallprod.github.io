@@ -251,21 +251,36 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
 }
 
 
-/* ================= AURORA CHROME · metal líquido recto =================
-   Material de cromo pulido con reflejos fríos, bisel fino y bloom multicapa.
-   Sin arco, rotación, skew ni deformación del título. */
+/* ================= AURORA CHROME · cromo líquido 3D =================
+   Cara metálica multicapa, bisel de alto contraste y extrusión corta.
+   Los reflejos se recortan dentro del glifo: no existe halo de fondo. */
 #stage[data-th="aurora"]{
-  --hz:204,226,239;
-  --depth:rgba(9,22,32,.98);
+  --hz:210,229,239;
+  --depth:rgba(3,12,19,.94);
   --mat:
-    radial-gradient(ellipse 38% 55% at 16% 16%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.52) 9%,transparent 24%),
-    radial-gradient(ellipse 42% 50% at 77% 67%,rgba(170,218,238,.60) 0%,transparent 27%),
-    linear-gradient(112deg,transparent 0%,rgba(255,255,255,.92) 14%,rgba(42,65,79,.55) 19%,transparent 25%,transparent 43%,rgba(255,255,255,.98) 48%,rgba(255,255,255,.2) 52%,transparent 57%,transparent 75%,rgba(255,255,255,.82) 80%,transparent 86%),
-    linear-gradient(180deg,#f9feff 0%,#617d8c 6%,#fbffff 13%,#9fb5c1 24%,#233a49 34%,#e2f0f5 43%,#ffffff 50%,#405b6b 61%,#effaff 73%,#637e8c 84%,#1a303e 94%,#ffffff 100%);
-  --matb:screen,screen,screen,normal;
-  --mats:100% 100%,100% 100%,100% 100%,100% 100%;
-  /* Sin halo cromático detrás del texto: el brillo se pinta sobre el metal. */
-  --ca:drop-shadow(0 0 0 rgba(0,0,0,0));
+    radial-gradient(ellipse 34% 48% at 18% 12%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.52) 12%,transparent 32%),
+    linear-gradient(108deg,
+      transparent 0%,transparent 10%,
+      rgba(255,255,255,.82) 13%,rgba(255,255,255,.18) 16%,transparent 20%,
+      transparent 40%,rgba(255,255,255,.68) 44%,
+      rgba(255,255,255,.98) 47%,rgba(255,255,255,.22) 50%,transparent 54%,
+      transparent 72%,rgba(255,255,255,.78) 76%,transparent 81%),
+    linear-gradient(180deg,
+      #faffff 0%,#9aadb7 4%,#ffffff 7%,
+      #263b47 13%,#dce8ed 19%,#718995 24%,
+      #101f28 30%,#effaff 36%,#ffffff 40%,
+      #405965 47%,#e8f3f7 53%,#182b35 60%,
+      #f8ffff 68%,#718994 75%,#1b303b 82%,
+      #f8ffff 89%,#526b77 95%,#edf7fb 100%);
+  --matb:screen,screen,normal;
+  --mats:100% 100%,100% 100%,100% 100%;
+  /* Extrusión de metal oscuro: sombras cortas, duras y escalonadas, no un glow. */
+  --ca:
+    drop-shadow(0 .008em 0 rgba(255,255,255,.92))
+    drop-shadow(0 .018em 0 rgba(28,48,58,.98))
+    drop-shadow(0 .030em 0 rgba(7,19,26,.98))
+    drop-shadow(0 .045em .008em rgba(0,0,0,.86))
+    drop-shadow(0 .075em .028em rgba(0,0,0,.64));
 }
 #stage[data-th="aurora"] #ttl{
   font-family:"AURORA PRO",sans-serif;
@@ -274,54 +289,70 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
   animation:none!important;
   text-shadow:none!important;
 }
-/* Capa superior de reflejo especular blanco: recortada dentro de las letras,
-   como un pase de highlights de Photoshop. Radio muy corto para que no forme
-   una nube detrás del título. */
+/* Reflejo blanco especular en la cara superior y aristas. El desenfoque es
+   mínimo y queda limitado al contorno de las letras, como un highlight pass. */
 #stage[data-th="aurora"] #ttl::before{
   z-index:2;
   background-image:
     linear-gradient(180deg,
       rgba(255,255,255,.98) 0%,
-      rgba(255,255,255,.68) 8%,
-      rgba(255,255,255,.16) 20%,
-      transparent 36%,
+      rgba(255,255,255,.82) 3%,
+      rgba(255,255,255,.34) 8%,
+      transparent 15%,
+      transparent 34%,
+      rgba(255,255,255,.12) 42%,
+      transparent 49%,
       transparent 100%),
-    linear-gradient(112deg,
-      transparent 0%,
+    linear-gradient(108deg,
+      transparent 0%,transparent 11%,
+      rgba(255,255,255,.22) 13%,
+      rgba(255,255,255,.96) 14%,
+      rgba(255,255,255,.30) 15%,
       transparent 18%,
-      rgba(255,255,255,.88) 21%,
-      rgba(255,255,255,.14) 23%,
-      transparent 27%,
-      transparent 47%,
-      rgba(255,255,255,.96) 50%,
-      rgba(255,255,255,.12) 52%,
-      transparent 56%,
+      transparent 42%,
+      rgba(255,255,255,.18) 45%,
+      rgba(255,255,255,.98) 47%,
+      rgba(255,255,255,.20) 49%,
+      transparent 53%,
       transparent 100%);
   background-blend-mode:screen,screen;
   background-size:100% 100%,100% 100%;
   background-position:center;
-  filter:blur(.028em) brightness(1.55);
-  opacity:.90;mix-blend-mode:screen;
+  filter:blur(.014em) brightness(1.62);
+  opacity:.92;mix-blend-mode:screen;
 }
 #stage[data-th="aurora"] #ttl::after{
   z-index:1;
   background-image:
-    linear-gradient(180deg,rgba(255,255,255,.08) 0%,transparent 34%,rgba(4,16,25,.25) 58%,transparent 100%),
+    linear-gradient(180deg,
+      rgba(255,255,255,.46) 0%,
+      rgba(255,255,255,.12) 5%,
+      transparent 13%,
+      rgba(0,0,0,.16) 28%,
+      transparent 39%,
+      rgba(255,255,255,.10) 48%,
+      rgba(0,0,0,.24) 62%,
+      transparent 72%,
+      rgba(255,255,255,.18) 82%,
+      rgba(0,0,0,.22) 100%),
     var(--mat);
   background-blend-mode:multiply,var(--matb);
   background-size:100% 100%,var(--mats);
   background-position:0 0,center;
-  -webkit-text-stroke:.012em rgba(20,39,50,.88);
+  -webkit-text-stroke:.018em rgba(13,28,37,.96);
   paint-order:stroke fill;
   text-shadow:
-    0 -.014em 0 rgba(255,255,255,.98),
-    0 .012em 0 rgba(10,23,32,.92),
-    0 .035em .03em rgba(0,0,0,.72);
+    0 -.018em 0 rgba(255,255,255,.98),
+    0 -.006em 0 rgba(218,239,247,.96),
+    0 .008em 0 rgba(32,52,62,.98),
+    0 .020em 0 rgba(11,25,33,.98),
+    0 .034em 0 rgba(3,12,18,.96),
+    0 .050em .018em rgba(0,0,0,.84);
 }
 @media(max-width:520px){
   #stage[data-th="aurora"] #ttl{letter-spacing:-.055em}
 }
 html[data-lq] #stage[data-th="aurora"] #ttl::before{
-  filter:blur(.022em) brightness(1.42);
-  opacity:.82;
+  filter:blur(.012em) brightness(1.48);
+  opacity:.84;
 }
