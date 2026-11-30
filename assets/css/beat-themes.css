@@ -274,13 +274,8 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
       #f8ffff 89%,#526b77 95%,#edf7fb 100%);
   --matb:screen,screen,normal;
   --mats:100% 100%,100% 100%,100% 100%;
-  /* Extrusión de metal oscuro: sombras cortas, duras y escalonadas, no un glow. */
-  --ca:
-    drop-shadow(0 .008em 0 rgba(255,255,255,.92))
-    drop-shadow(0 .018em 0 rgba(28,48,58,.98))
-    drop-shadow(0 .030em 0 rgba(7,19,26,.98))
-    drop-shadow(0 .045em .008em rgba(0,0,0,.86))
-    drop-shadow(0 .075em .028em rgba(0,0,0,.64));
+  /* La extrusión se resuelve en una pila corta para evitar filtros redundantes. */
+  --ca:none;
 }
 #stage[data-th="aurora"] #ttl{
   font-family:"AURORA PRO",sans-serif;
@@ -339,7 +334,11 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
   background-blend-mode:multiply,var(--matb);
   background-size:100% 100%,var(--mats);
   background-position:0 0,center;
-  -webkit-text-stroke:.018em rgba(13,28,37,.96);
+  filter:
+    drop-shadow(0 .010em 0 rgba(255,255,255,.96))
+    drop-shadow(0 .026em 0 rgba(18,34,43,.98))
+    drop-shadow(0 .054em .022em rgba(0,0,0,.82));
+  -webkit-text-stroke:.022em rgba(13,28,37,.98);
   paint-order:stroke fill;
   text-shadow:
     0 -.018em 0 rgba(255,255,255,.98),
