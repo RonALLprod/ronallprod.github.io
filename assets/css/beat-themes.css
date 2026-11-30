@@ -24,20 +24,27 @@
 
 /* ---------- texturas reutilizables (SVG inline, se rasterizan una vez) ---------- */
 #stage{
-  /* plata grisácea: sombra abajo y luz suave arriba, compartida por todos salvo ES ÉPICO */
-  --dimg:linear-gradient(0deg,#686a72 0%,#878990 34%,#b8bac2 68%,#e6e7eb 100%);
   /* grano de película: gris con contraste, pensado para blend overlay / soft-light */
   --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='170'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='2.6' intercept='-.8'/><feFuncG type='linear' slope='2.6' intercept='-.8'/><feFuncB type='linear' slope='2.6' intercept='-.8'/></feComponentTransfer></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* desgaste: máscara de alfa que "come" la letra (pintura descascarada) */
   --erode:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='560'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.022 .035' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 -2.05'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* grietas incandescentes (alfa alto en las líneas de la turbulencia) */
-  --cracks:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='n'><feTurbulence type='turbulence' baseFrequency='.016 .016' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 -55 6.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --cracks:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='n'><feTurbulence type='turbulence' baseFrequency='.016 .016' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .08 0 0 0 0 .08 0 0 0 -55 6.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* polvo y arañazos de película */
   --dust:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='1' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 16 -10.2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* neblina: nubes grandes y suaves que derivan por dentro de la letra */
   --mist:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.007 .011' numOctaves='3' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .27 0 0 0 0 .35 0 0 0 0 .47 0 0 0 2.4 -.55'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* lluvia: vetas verticales que caen */
   --rain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.16 .005' numOctaves='2' seed='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .22 0 0 0 0 .32 0 0 0 0 .52 0 0 0 9 -3.9'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- títulos sin tema: acabado plata, conservando la fuente original de la página ---------- */
+#stage:not([data-th]) #ttl{
+  color:transparent;-webkit-text-fill-color:transparent;
+  background-image:linear-gradient(0deg,#696b73 0%,#92949c 34%,#c2c4ca 68%,#f0f1f3 100%);
+  -webkit-background-clip:text;background-clip:text;
+  font-family:Impact,'Arial Narrow Bold','Helvetica Neue',Arial,sans-serif;
+  text-shadow:0 .025em .03em rgba(0,0,0,.42),0 0 .14em rgba(255,255,255,.08);
 }
 
 /* ---------- base común ---------- */
@@ -67,8 +74,8 @@
 /* ================= DRILL · cartel callejero, hormigón y pintura descascarada ================= */
 #stage[data-th="drill"]{
   --hz:255,90,70;--cv:contrast(1.12) saturate(.9) brightness(.96);
-  --mat:var(--grain),var(--dimg);
-  --matb:overlay,normal;--mats:440px,100% 100%;
+  --mat:var(--grain),radial-gradient(130% 100% at 28% 0%,#f6f1e7 0%,#cfc8bb 42%,#8c867b 78%,#4d4943 100%);
+  --matb:overlay,normal;
   --ca:drop-shadow(-.013em 0 0 rgba(255,60,50,.5)) drop-shadow(.013em 0 0 rgba(50,190,255,.42));
 }
 #stage[data-th="drill"] #ttl{
@@ -84,8 +91,8 @@
 @keyframes th-foil{to{background-position:300% 50%,0 0}}
 #stage[data-th="badbad"]{
   --hz:255,225,255;--cv:saturate(1.1) hue-rotate(-6deg) brightness(.98);
-  --mat:var(--grain),linear-gradient(100deg,#0000 38%,rgba(255,255,255,.9) 47%,#0000 56%),var(--dimg);
-  --matb:soft-light,normal,normal;--mats:440px,300% 100%,100% 100%;
+  --mat:var(--grain),linear-gradient(100deg,#0000 38%,rgba(255,255,255,.9) 47%,#0000 56%),linear-gradient(115deg,#ffe0f0 0%,#c0a8ff 16%,#8fe4ff 32%,#f6ffd6 46%,#ffb6e4 62%,#a8b6ff 80%,#ffe0f0 100%);
+  --matb:soft-light,normal,normal;--mats:440px,300% 100%,260% 100%;
   --ca:drop-shadow(-.01em 0 0 rgba(0,230,255,.4)) drop-shadow(.01em 0 0 rgba(255,70,200,.4));
 }
 #stage[data-th="badbad"] #ttl{font-family:"T Lostar","Arial Black",sans-serif;letter-spacing:.015em;line-height:1}
@@ -97,7 +104,7 @@
 @keyframes th-ember{0%,100%{opacity:1}46%{opacity:.94}50%{opacity:1}74%{opacity:.9}}
 #stage[data-th="epic"]{
   --hz:255,40,15;--cv:contrast(1.16) saturate(1.1) brightness(.95);
-  --mat:var(--cracks),var(--grain),linear-gradient(0deg,#f34a4a 0%,#e51d28 20%,#c31120 43%,#970b17 66%,#57040e 84%,#260208 100%);
+  --mat:var(--cracks),var(--grain),linear-gradient(0deg,#f3263b 0%,#ed1028 20%,#c9001d 43%,#920013 66%,#51000b 84%,#210005 100%);
   --matb:screen,soft-light,normal;--mats:520px,440px,100% 100%;
   --ca:drop-shadow(-.008em 0 0 rgba(255,40,20,.4));
 }
@@ -105,7 +112,7 @@
   font-family:"T Danger","Impact",sans-serif;letter-spacing:.03em;line-height:.95;padding-left:.12em;
   transform:scale(calc(1 + var(--bp,0)*.04));
 }
-#stage[data-th="epic"] #ttl::before{filter:blur(.07em) saturate(1.45) brightness(1.42);opacity:.76;mix-blend-mode:screen}
+#stage[data-th="epic"] #ttl::before{z-index:2;filter:blur(.07em) saturate(1.55) brightness(1.48);opacity:.82;mix-blend-mode:screen}
 #stage[data-th="epic"] #ttl::after{animation:th-lava 9s linear infinite,th-ember 2.6s steps(1) infinite}
 #stage[data-th="epic"] .meta{letter-spacing:.28em}
 
@@ -115,13 +122,13 @@
 @keyframes th-mist{to{background-position:480px 0,0 0,0 0}}
 #stage[data-th="fantom"]{
   --hz:190,214,226;--cv:saturate(.8) contrast(1.05) brightness(.97);
-  --mat:var(--mist),var(--grain),var(--dimg);
+  --mat:var(--mist),var(--grain),linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(214,228,232,.82) 52%,rgba(150,176,190,.38) 100%);
   --matb:normal,soft-light,normal;--mats:480px,440px,100% 100%;
   --ca:drop-shadow(-.012em 0 0 rgba(120,200,255,.4)) drop-shadow(.012em 0 0 rgba(255,190,150,.3));
 }
 #stage[data-th="fantom"] #ttl{
   font-family:"T Cloister",Georgia,serif;text-transform:lowercase;letter-spacing:.05em;line-height:1;
-  text-shadow:.04em .035em .045em rgba(200,222,232,.18),0 0 .48em rgba(190,214,226,.14);
+  text-shadow:.07em .05em .07em rgba(200,222,232,.22),0 0 .9em rgba(190,214,226,.2);
   animation:th-float 5.2s ease-in-out infinite;
 }
 #stage[data-th="fantom"] #ttl::after{animation:th-ghost 5.2s ease-in-out infinite,th-mist 26s linear infinite}
@@ -134,7 +141,7 @@
 @keyframes th-gloss{to{background-position:300% 0,0 0,0 0}}
 #stage[data-th="jay"]{
   --hz:255,45,70;--cv:contrast(1.12) saturate(.9);
-  --mat:linear-gradient(105deg,#0000 42%,rgba(255,255,255,.92) 50%,#0000 58%),var(--grain),var(--dimg);
+  --mat:linear-gradient(105deg,#0000 42%,rgba(255,255,255,.92) 50%,#0000 58%),var(--grain),linear-gradient(180deg,#ffffff 0%,#d6dae4 15%,#7b8296 31%,#14151c 46%,#07070a 52%,#555c70 62%,#e9ecf4 80%,#8a90a4 100%);
   --matb:normal,soft-light,normal;--mats:300% 100%,440px,100% 100%;
   --ca:drop-shadow(.012em 0 0 rgba(255,40,70,.6)) drop-shadow(-.012em 0 0 rgba(40,200,255,.38));
 }
@@ -142,7 +149,7 @@
   font-family:"T Cloister",Georgia,serif;letter-spacing:.03em;line-height:.95;
   transform:scale(calc(1 + var(--bp,0)*.04));
 }
-#stage[data-th="jay"] #ttl::before{filter:blur(.065em) saturate(1.15) brightness(1.32);opacity:.62;mix-blend-mode:screen}
+#stage[data-th="jay"] #ttl::before{z-index:2;filter:blur(.065em) saturate(1.15) brightness(1.32);opacity:.62;mix-blend-mode:screen}
 #stage[data-th="jay"] #ttl::after{animation:th-gloss 6s ease-in-out infinite}
 #stage[data-th="jay"] .meta,#stage[data-th="jay"] #cnt{letter-spacing:.3em}
 
@@ -151,7 +158,7 @@
 @keyframes th-rain{to{background-position:0 400px,0 0,0 0}}
 #stage[data-th="sad"]{
   --hz:150,170,200;--cv:saturate(.5) brightness(.9) contrast(1.05);
-  --mat:var(--rain),var(--grain),var(--dimg);
+  --mat:var(--rain),var(--grain),linear-gradient(180deg,rgba(238,243,248,.94) 0%,rgba(176,190,206,.62) 55%,rgba(120,138,160,.2) 100%);
   --matb:normal,soft-light,normal;--mats:200px 400px,440px,100% 100%;
   --ca:drop-shadow(-.01em 0 0 rgba(110,170,255,.38)) drop-shadow(.01em 0 0 rgba(255,170,130,.28));
 }
@@ -159,7 +166,7 @@
   font-family:"T Costa",Georgia,serif;text-transform:lowercase;letter-spacing:.06em;line-height:1;
   font-size:calc(var(--u)*23)!important;animation:th-sink 7s ease-in-out infinite;
 }
-#stage[data-th="sad"] #ttl::before{filter:blur(.065em) brightness(1.28);opacity:.62;mix-blend-mode:screen}
+#stage[data-th="sad"] #ttl::before{z-index:2;filter:blur(.065em) brightness(1.28);opacity:.62;mix-blend-mode:screen}
 #stage[data-th="sad"] #ttl::after{animation:th-rain 2.4s linear infinite}
 #stage[data-th="sad"] .meta,#stage[data-th="sad"] #cnt{letter-spacing:.38em;opacity:.85}
 #stage[data-th="sad"] #rside button{opacity:.8}
@@ -168,7 +175,7 @@
 @keyframes th-track{to{background-position:0 0,300% 0,0 0,0 0}}
 #stage[data-th="vhs"]{
   --hz:200,215,255;--cv:contrast(1.08) saturate(1.05);
-  --mat:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 2px,#0000 2px 7px),linear-gradient(100deg,#0000 42%,rgba(255,255,255,.9) 50%,#0000 58%),var(--grain),var(--dimg);
+  --mat:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 2px,#0000 2px 7px),linear-gradient(100deg,#0000 42%,rgba(255,255,255,.9) 50%,#0000 58%),var(--grain),linear-gradient(180deg,#ffffff 0%,#e8f0ff 13%,#8ea8d8 29%,#1d2b4f 46%,#0b1122 51%,#7f98ca 56%,#dce7ff 72%,#ffffff 82%,#a0b3da 100%);
   --matb:normal,normal,soft-light,normal;--mats:auto,300% 100%,440px,100% 100%;
   --ca:drop-shadow(-.012em 0 0 rgba(255,80,110,.5)) drop-shadow(.012em 0 0 rgba(80,200,255,.5));
 }
@@ -180,7 +187,7 @@
 @keyframes th-flick{0%,100%{opacity:1}6%{opacity:.9}8%{opacity:1}53%{opacity:.94}55%{opacity:1}82%{opacity:.88}84%{opacity:1}}
 #stage[data-th="cinema"]{
   --hz:255,170,100;--cv:sepia(.35) contrast(1.1) saturate(.85);
-  --mat:var(--dust),repeating-linear-gradient(90deg,#0000 0 61px,rgba(0,0,0,.2) 61px 62px,#0000 62px 151px),var(--grain),var(--dimg);
+  --mat:var(--dust),repeating-linear-gradient(90deg,#0000 0 61px,rgba(0,0,0,.2) 61px 62px,#0000 62px 151px),var(--grain),linear-gradient(180deg,#f8f0de 0%,#e8d9b8 58%,#c2ab80 100%);
   --matb:multiply,multiply,overlay,normal;--mats:640px,auto,440px,100% 100%;
   --ca:drop-shadow(-.014em 0 0 rgba(0,150,170,.55)) drop-shadow(.014em 0 0 rgba(255,120,40,.5));
 }
@@ -192,7 +199,7 @@
 @keyframes th-sun{to{background-position:300% 0,0 0,0 0,0 0}}
 #stage[data-th="jamaica"]{
   --hz:255,205,60;--cv:saturate(1.08) contrast(1.06) brightness(.97);
-  --mat:linear-gradient(100deg,#0000 40%,rgba(255,255,255,.6) 50%,#0000 60%),var(--dust),var(--grain),var(--dimg);
+  --mat:linear-gradient(100deg,#0000 40%,rgba(255,255,255,.6) 50%,#0000 60%),var(--dust),var(--grain),linear-gradient(180deg,#14a047 0%,#37c14b 29%,#ffd21f 34%,#ffe45c 50%,#ffd21f 63%,#e8262d 68%,#b3141f 100%);
   --matb:normal,multiply,overlay,normal;--mats:300% 100%,640px,440px,100% 100%;
   --ca:drop-shadow(-.01em 0 0 rgba(0,200,160,.32)) drop-shadow(.01em 0 0 rgba(255,100,60,.32));
 }
@@ -200,10 +207,9 @@
 #stage[data-th="jamaica"] #ttl::after{animation:th-sun 7s ease-in-out infinite}
 #stage[data-th="jamaica"] .meta,#stage[data-th="jamaica"] #cnt{letter-spacing:.28em}
 
-#stage[data-th]:not([data-th="epic"]) #ttl{font-family:"T Lostar","Arial Black",sans-serif;letter-spacing:.015em;line-height:1}
 #stage{--fg:var(--ink2,#e8e6e3);--dim:rgba(var(--rgb2,232,230,227),.38)}
 
 /* movimiento reducido / calidad baja: se conserva todo el look, solo se apagan las animaciones */
 @media (prefers-reduced-motion:reduce){#stage[data-th] #ttl,#stage[data-th] #ttl::after,#stage[data-th] #rside button{animation:none!important}}
 html[data-lq] #stage #ttl,html[data-lq] #stage #ttl::before,html[data-lq] #stage #ttl::after{animation:none!important}
-html[data-lq] #stage[data-th] #ttl::before{filter:blur(.05em) brightness(1.28)}
+html[data-lq] #stage[data-th] #ttl::before{z-index:2;filter:blur(.05em) brightness(1.28);mix-blend-mode:screen}
