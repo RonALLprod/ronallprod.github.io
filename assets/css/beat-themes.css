@@ -370,5 +370,5 @@ html[data-lq] #stage[data-th="aurora"] #ttl::before{
    Un solo filtro SVG (turbulencia lenta + desplazamiento) aplicado igual a la letra (::after) y al bloom (::before):
    misma caja y mismo ruido => se deforman idénticos y no se descuadran. El JS lo mueve a ~20 fps. */
 #stage{--flow:url(#th-flow)}
-html[data-lq] #stage{--flow: }
+html[data-lq] #stage,html[data-nofl] #stage{--flow: }
 @media (prefers-reduced-motion:reduce){#stage{--flow: }}
