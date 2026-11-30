@@ -1,6 +1,7 @@
 @font-face{font-family:Kosmos;src:url(../fonts/kosmos.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Acidic;src:url(../fonts/acidic.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Lostar";src:url(../fonts/themes/lostar.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"T Kosmos";src:url(../fonts/themes/planet-kosmos.woff2) format("woff2");font-display:swap}
 :root{
   --bg:#000;--ink:#f6f6f3;--mute:rgba(246,246,243,.68);--dim:rgba(246,246,243,.42);
   --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.22);
@@ -672,3 +673,7 @@ html.rm .view.enter .st,html.rm .swap .l{animation:none!important}
   .bc-b h3{font-size:clamp(13px,3.8vw,17px)}
   .bc-pr{font-size:18px}
 }
+
+
+/* Brand wordmark: Planet Kosmos, independent from generic display titles. */
+html body .brand b{font-family:"T Kosmos",Kosmos,"Helvetica Neue",Arial,sans-serif}
