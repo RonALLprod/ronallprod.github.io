@@ -313,8 +313,12 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
   background-blend-mode:screen,screen;
   background-size:100% 100%,100% 100%;
   background-position:center;
-  filter:blur(.014em) brightness(1.62);
-  opacity:.92;mix-blend-mode:screen;
+  /* Bloom blanco real: solo nace de las altas luces recortadas en el glifo. */
+  filter:
+    blur(.038em) brightness(1.78)
+    drop-shadow(0 0 .025em rgba(255,255,255,.98))
+    drop-shadow(0 0 .052em rgba(255,255,255,.76));
+  opacity:.96;mix-blend-mode:screen;
 }
 #stage[data-th="aurora"] #ttl::after{
   z-index:1;
@@ -335,23 +339,29 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
   background-size:100% 100%,var(--mats);
   background-position:0 0,center;
   filter:
-    drop-shadow(0 .010em 0 rgba(255,255,255,.96))
-    drop-shadow(0 .026em 0 rgba(18,34,43,.98))
-    drop-shadow(0 .054em .022em rgba(0,0,0,.82));
+    drop-shadow(0 .010em 0 rgba(255,255,255,.98))
+    drop-shadow(0 .024em 0 rgba(24,43,53,.98))
+    drop-shadow(0 .040em .004em rgba(7,18,25,.98))
+    drop-shadow(0 .062em .014em rgba(0,0,0,.88))
+    drop-shadow(0 .082em .030em rgba(0,0,0,.62));
   -webkit-text-stroke:.022em rgba(13,28,37,.98);
   paint-order:stroke fill;
   text-shadow:
-    0 -.018em 0 rgba(255,255,255,.98),
-    0 -.006em 0 rgba(218,239,247,.96),
-    0 .008em 0 rgba(32,52,62,.98),
-    0 .020em 0 rgba(11,25,33,.98),
-    0 .034em 0 rgba(3,12,18,.96),
-    0 .050em .018em rgba(0,0,0,.84);
+    0 -.022em 0 rgba(255,255,255,1),
+    0 -.010em 0 rgba(218,239,247,.98),
+    0 .006em 0 rgba(54,75,85,.98),
+    0 .018em 0 rgba(19,37,47,.99),
+    0 .032em 0 rgba(7,18,25,.99),
+    0 .050em 0 rgba(3,12,18,.96),
+    0 .072em .022em rgba(0,0,0,.82);
 }
 @media(max-width:520px){
   #stage[data-th="aurora"] #ttl{letter-spacing:-.055em}
 }
 html[data-lq] #stage[data-th="aurora"] #ttl::before{
-  filter:blur(.012em) brightness(1.48);
-  opacity:.84;
+  filter:
+    blur(.030em) brightness(1.62)
+    drop-shadow(0 0 .020em rgba(255,255,255,.94))
+    drop-shadow(0 0 .040em rgba(255,255,255,.62));
+  opacity:.88;
 }
