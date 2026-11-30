@@ -47,6 +47,7 @@
 #stage:not([data-th]){
   --hz:232,232,236;
   --depth:rgba(67,68,74,.98);
+  --inner-shade:rgba(48,49,55,.88);
   --mat:var(--mono-mist),var(--grain),linear-gradient(180deg,#f5f5f6 0%,#d4d4d7 52%,#898a90 100%);
   --matb:normal,soft-light,normal;
   --mats:480px,760px,100% 100%;
@@ -61,8 +62,8 @@
   transform-origin:0 100%;padding:.22em .1em .14em .04em;margin:-.22em 0 -.14em;
 }
 #stage:not([data-th]) #ttl{
-  font-family:"T Cloister",Georgia,serif;
-  text-transform:lowercase;letter-spacing:.05em;line-height:1;
+  font-family:"T Lostar","Arial Black",sans-serif;
+  letter-spacing:.015em;line-height:1;
   text-shadow:.05em .04em .055em rgba(225,225,230,.18),0 0 .58em rgba(220,220,226,.18);
   animation:th-float 5.2s ease-in-out infinite;
 }
@@ -82,6 +83,14 @@
   z-index:1;will-change:transform;
   /* bisel + sombra inferior teñida con el color del propio material */
   filter:var(--ca,none) drop-shadow(-.006em -.008em 0 rgba(255,255,255,.5)) drop-shadow(.01em .02em 0 rgba(0,0,0,.72)) drop-shadow(0 .035em .05em rgba(0,0,0,.55)) drop-shadow(0 .055em 0 var(--depth,rgba(0,0,0,0))) drop-shadow(0 .11em .09em var(--depth,rgba(0,0,0,0)));
+}
+/* Sombra interior inferior: gradiente oscuro de abajo hacia arriba, recortado dentro de las letras. */
+#stage:not([data-th]) #ttl::after,
+#stage[data-th="epic"] #ttl::after{
+  background-image:linear-gradient(0deg,var(--inner-shade) 0%,rgba(0,0,0,0) 74%),var(--mat);
+  background-blend-mode:multiply,var(--matb,normal);
+  background-size:100% 100%,var(--mats,auto);
+  background-position:0 0,var(--matp,0 0);
 }
 #stage[data-th] .meta,#stage[data-th] #cnt{
   text-shadow:0 0 2px rgba(var(--rgb),.9),0 0 9px rgba(var(--rgb),.5),0 0 22px rgba(var(--rgb),.22),0 1px 10px rgba(0,0,0,.85);
@@ -119,7 +128,7 @@
 @keyframes th-lava{to{background-position:520px 520px,0 0,0 0}}
 @keyframes th-ember{0%,100%{opacity:1}46%{opacity:.94}50%{opacity:1}74%{opacity:.9}}
 #stage[data-th="epic"]{
-  --hz:255,0,0;--depth:rgba(64,0,0,.98);--cv:contrast(1.16) saturate(1.1) brightness(.95);
+  --hz:255,0,0;--depth:rgba(64,0,0,.98);--inner-shade:rgba(65,0,0,.9);--cv:contrast(1.16) saturate(1.1) brightness(.95);
   /* Rojo infernal puro: sin canales verde/azul que desplacen el material hacia rosa. */
   --mat:var(--cracks),var(--redgrain),linear-gradient(0deg,#ff0000 0%,#ed0000 18%,#c60000 40%,#9d0000 62%,#710000 82%,#340000 100%);
   --matb:screen,soft-light,normal;--mats:520px,620px,100% 100%;
