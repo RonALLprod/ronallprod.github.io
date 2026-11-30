@@ -15,6 +15,7 @@
 @font-face{font-family:"T Costa";src:url(../fonts/themes/costa-rica.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Typewriter";src:url(../fonts/themes/moms-typewriter.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Kosmos";src:url(../fonts/themes/planet-kosmos.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"AURORA PRO";src:url(../fonts/themes/aurora-pro.woff2) format("woff2");font-display:swap}
 
 /* ---------- capas globales de color (muy suaves) ---------- */
 #grade{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color;background:rgb(var(--gr,255,255,255));opacity:var(--ga,0)}
@@ -247,4 +248,59 @@ html[data-lq] #stage[data-th] #ttl::before,
 html[data-lq] #stage:not([data-th]) #ttl::before{
   z-index:2;filter:blur(.065em) saturate(1.25) brightness(1.40);
   opacity:.76;mix-blend-mode:screen;
+}
+
+
+/* ================= AURORA CHROME · metal líquido recto =================
+   Material de cromo pulido con reflejos fríos, bisel fino y bloom multicapa.
+   Sin arco, rotación, skew ni deformación del título. */
+#stage[data-th="aurora"]{
+  --hz:204,226,239;
+  --depth:rgba(9,22,32,.98);
+  --mat:
+    radial-gradient(ellipse 38% 55% at 16% 16%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.52) 9%,transparent 24%),
+    radial-gradient(ellipse 42% 50% at 77% 67%,rgba(170,218,238,.60) 0%,transparent 27%),
+    linear-gradient(112deg,transparent 0%,rgba(255,255,255,.92) 14%,rgba(42,65,79,.55) 19%,transparent 25%,transparent 43%,rgba(255,255,255,.98) 48%,rgba(255,255,255,.2) 52%,transparent 57%,transparent 75%,rgba(255,255,255,.82) 80%,transparent 86%),
+    linear-gradient(180deg,#f9feff 0%,#617d8c 6%,#fbffff 13%,#9fb5c1 24%,#233a49 34%,#e2f0f5 43%,#ffffff 50%,#405b6b 61%,#effaff 73%,#637e8c 84%,#1a303e 94%,#ffffff 100%);
+  --matb:screen,screen,screen,normal;
+  --mats:100% 100%,100% 100%,100% 100%,100% 100%;
+  --ca:
+    drop-shadow(0 0 .012em rgba(255,255,255,.98))
+    drop-shadow(0 0 .075em rgba(207,239,251,.98))
+    drop-shadow(0 0 .17em rgba(126,197,229,.78))
+    drop-shadow(0 0 .28em rgba(70,145,190,.42));
+}
+#stage[data-th="aurora"] #ttl{
+  font-family:"AURORA PRO",sans-serif;
+  font-weight:400;letter-spacing:-.045em;line-height:.98;
+  transform:none!important;transform-origin:center center;
+  animation:none!important;
+  text-shadow:0 0 .08em rgba(206,238,250,.42),0 0 .18em rgba(116,190,225,.28);
+}
+#stage[data-th="aurora"] #ttl::before{
+  z-index:2;
+  filter:blur(.20em) saturate(1.8) brightness(2.08);
+  opacity:.84;mix-blend-mode:screen;
+}
+#stage[data-th="aurora"] #ttl::after{
+  z-index:1;
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,.08) 0%,transparent 34%,rgba(4,16,25,.25) 58%,transparent 100%),
+    var(--mat);
+  background-blend-mode:multiply,var(--matb);
+  background-size:100% 100%,var(--mats);
+  background-position:0 0,center;
+  -webkit-text-stroke:.012em rgba(20,39,50,.88);
+  paint-order:stroke fill;
+  text-shadow:
+    0 -.014em 0 rgba(255,255,255,.98),
+    0 .012em 0 rgba(10,23,32,.92),
+    0 .035em .03em rgba(0,0,0,.72);
+}
+@media(max-width:520px){
+  #stage[data-th="aurora"] #ttl{letter-spacing:-.055em}
+}
+html[data-lq] #stage[data-th="aurora"] #ttl::before{
+  filter:blur(.15em) saturate(1.65) brightness(1.85);
+  opacity:.78;
 }
