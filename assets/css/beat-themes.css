@@ -264,23 +264,44 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
     linear-gradient(180deg,#f9feff 0%,#617d8c 6%,#fbffff 13%,#9fb5c1 24%,#233a49 34%,#e2f0f5 43%,#ffffff 50%,#405b6b 61%,#effaff 73%,#637e8c 84%,#1a303e 94%,#ffffff 100%);
   --matb:screen,screen,screen,normal;
   --mats:100% 100%,100% 100%,100% 100%,100% 100%;
-  --ca:
-    drop-shadow(0 0 .012em rgba(255,255,255,.98))
-    drop-shadow(0 0 .075em rgba(207,239,251,.98))
-    drop-shadow(0 0 .17em rgba(126,197,229,.78))
-    drop-shadow(0 0 .28em rgba(70,145,190,.42));
+  /* Sin halo cromático detrás del texto: el brillo se pinta sobre el metal. */
+  --ca:none;
 }
 #stage[data-th="aurora"] #ttl{
   font-family:"AURORA PRO",sans-serif;
   font-weight:400;letter-spacing:-.045em;line-height:.98;
   transform:none!important;transform-origin:center center;
   animation:none!important;
-  text-shadow:0 0 .08em rgba(206,238,250,.42),0 0 .18em rgba(116,190,225,.28);
+  text-shadow:none!important;
 }
+/* Capa superior de reflejo especular blanco: recortada dentro de las letras,
+   como un pase de highlights de Photoshop. Radio muy corto para que no forme
+   una nube detrás del título. */
 #stage[data-th="aurora"] #ttl::before{
   z-index:2;
-  filter:blur(.20em) saturate(1.8) brightness(2.08);
-  opacity:.84;mix-blend-mode:screen;
+  background-image:
+    linear-gradient(180deg,
+      rgba(255,255,255,.98) 0%,
+      rgba(255,255,255,.68) 8%,
+      rgba(255,255,255,.16) 20%,
+      transparent 36%,
+      transparent 100%),
+    linear-gradient(112deg,
+      transparent 0%,
+      transparent 18%,
+      rgba(255,255,255,.88) 21%,
+      rgba(255,255,255,.14) 23%,
+      transparent 27%,
+      transparent 47%,
+      rgba(255,255,255,.96) 50%,
+      rgba(255,255,255,.12) 52%,
+      transparent 56%,
+      transparent 100%);
+  background-blend-mode:screen,screen;
+  background-size:100% 100%,100% 100%;
+  background-position:center;
+  filter:blur(.028em) brightness(1.55);
+  opacity:.90;mix-blend-mode:screen;
 }
 #stage[data-th="aurora"] #ttl::after{
   z-index:1;
@@ -301,6 +322,6 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
   #stage[data-th="aurora"] #ttl{letter-spacing:-.055em}
 }
 html[data-lq] #stage[data-th="aurora"] #ttl::before{
-  filter:blur(.15em) saturate(1.65) brightness(1.85);
-  opacity:.78;
+  filter:blur(.022em) brightness(1.42);
+  opacity:.82;
 }
