@@ -265,7 +265,7 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
   --matb:screen,screen,screen,normal;
   --mats:100% 100%,100% 100%,100% 100%,100% 100%;
   /* Sin halo cromático detrás del texto: el brillo se pinta sobre el metal. */
-  --ca:none;
+  --ca:drop-shadow(0 0 0 rgba(0,0,0,0));
 }
 #stage[data-th="aurora"] #ttl{
   font-family:"AURORA PRO",sans-serif;
