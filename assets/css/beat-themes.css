@@ -36,18 +36,21 @@
   --dust:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='1' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 16 -10.2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* neblina: nubes grandes y suaves que derivan por dentro de la letra */
   --mist:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.007 .011' numOctaves='3' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .27 0 0 0 0 .35 0 0 0 0 .47 0 0 0 2.4 -.55'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  /* neblina monocromática para los títulos genéricos */
+  --mono-mist:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.007 .011' numOctaves='3' seed='5' stitchTiles='stitch'/><feColorMatrix values='.333 .333 .333 0 0 .333 .333 .333 0 0 .333 .333 .333 0 0 0 0 0 2.4 -.55'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* lluvia: vetas verticales que caen */
   --rain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.16 .005' numOctaves='2' seed='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .22 0 0 0 0 .32 0 0 0 0 .52 0 0 0 9 -3.9'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
 
-/* ---------- títulos genéricos: acabado plata texturizado ---------- */
-/* Solo beats sin tema: misma familia Lostar de BAD BAD, con grano y plata suave. */
+/* ---------- títulos genéricos: Fantom monocromático ---------- */
+/* Niebla, profundidad y movimiento sutil de FANTOM, usando solo plata, gris y blanco. */
 #stage:not([data-th]){
-  --hz:255,255,255;
-  --mat:var(--grain),linear-gradient(0deg,#92949b 0%,#aeb0b7 28%,#d0d2d8 65%,#f4f4f6 100%);
-  --matb:overlay,normal;
-  --mats:760px,100% 100%;
-  --ca:drop-shadow(-.006em -.008em 0 rgba(255,255,255,.42)) drop-shadow(.01em .02em 0 rgba(0,0,0,.48)) drop-shadow(0 .03em .04em rgba(0,0,0,.3));
+  --hz:232,232,236;
+  --depth:rgba(67,68,74,.98);
+  --mat:var(--mono-mist),var(--grain),linear-gradient(180deg,#f5f5f6 0%,#d4d4d7 52%,#898a90 100%);
+  --matb:normal,soft-light,normal;
+  --mats:480px,760px,100% 100%;
+  --ca:drop-shadow(-.006em -.008em 0 rgba(255,255,255,.46)) drop-shadow(.01em .02em 0 rgba(0,0,0,.42));
 }
 
 /* ---------- base común ---------- */
@@ -58,8 +61,10 @@
   transform-origin:0 100%;padding:.22em .1em .14em .04em;margin:-.22em 0 -.14em;
 }
 #stage:not([data-th]) #ttl{
-  font-family:"T Lostar","Arial Black",sans-serif;
-  letter-spacing:.015em;line-height:1;
+  font-family:"T Cloister",Georgia,serif;
+  text-transform:lowercase;letter-spacing:.05em;line-height:1;
+  text-shadow:.05em .04em .055em rgba(225,225,230,.18),0 0 .58em rgba(220,220,226,.18);
+  animation:th-float 5.2s ease-in-out infinite;
 }
 #stage[data-th] #ttl.out,#stage:not([data-th]) #ttl.out{opacity:0;transform:translateY(16px)}
 #stage[data-th] #ttl::before,#stage[data-th] #ttl::after,
@@ -75,8 +80,8 @@
 }
 #stage[data-th] #ttl::after,#stage:not([data-th]) #ttl::after{
   z-index:1;will-change:transform;
-  /* bisel: luz arriba-izquierda, sombra abajo-derecha, sombra de contacto */
-  filter:var(--ca,none) drop-shadow(-.006em -.008em 0 rgba(255,255,255,.5)) drop-shadow(.01em .02em 0 rgba(0,0,0,.72)) drop-shadow(0 .035em .05em rgba(0,0,0,.55));
+  /* bisel + sombra inferior teñida con el color del propio material */
+  filter:var(--ca,none) drop-shadow(-.006em -.008em 0 rgba(255,255,255,.5)) drop-shadow(.01em .02em 0 rgba(0,0,0,.72)) drop-shadow(0 .035em .05em rgba(0,0,0,.55)) drop-shadow(0 .055em 0 var(--depth,rgba(0,0,0,.82))) drop-shadow(0 .11em .09em var(--depth,rgba(0,0,0,.72)));
 }
 #stage[data-th] .meta,#stage[data-th] #cnt{
   text-shadow:0 0 2px rgba(var(--rgb),.9),0 0 9px rgba(var(--rgb),.5),0 0 22px rgba(var(--rgb),.22),0 1px 10px rgba(0,0,0,.85);
@@ -114,7 +119,7 @@
 @keyframes th-lava{to{background-position:520px 520px,0 0,0 0}}
 @keyframes th-ember{0%,100%{opacity:1}46%{opacity:.94}50%{opacity:1}74%{opacity:.9}}
 #stage[data-th="epic"]{
-  --hz:255,0,0;--cv:contrast(1.16) saturate(1.1) brightness(.95);
+  --hz:255,0,0;--depth:rgba(64,0,0,.98);--cv:contrast(1.16) saturate(1.1) brightness(.95);
   /* Rojo infernal puro: sin canales verde/azul que desplacen el material hacia rosa. */
   --mat:var(--cracks),var(--redgrain),linear-gradient(0deg,#ff0000 0%,#ed0000 18%,#c60000 40%,#9d0000 62%,#710000 82%,#340000 100%);
   --matb:screen,soft-light,normal;--mats:520px,620px,100% 100%;
@@ -132,6 +137,7 @@
 @keyframes th-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes th-ghost{0%,100%{opacity:1}50%{opacity:.8}}
 @keyframes th-mist{to{background-position:480px 0,0 0,0 0}}
+#stage:not([data-th]) #ttl::after{animation:th-ghost 5.2s ease-in-out infinite,th-mist 26s linear infinite}
 #stage[data-th="fantom"]{
   --hz:190,214,226;--cv:saturate(.8) contrast(1.05) brightness(.97);
   --mat:var(--mist),var(--grain),linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(214,228,232,.82) 52%,rgba(150,176,190,.38) 100%);
@@ -226,7 +232,7 @@
 html[data-lq] #stage #ttl,html[data-lq] #stage #ttl::before,html[data-lq] #stage #ttl::after{animation:none!important}
 html[data-lq] #stage[data-th] #ttl::before,
 #stage .brand b,#enter #lb,#gate h2,#ipanel h2,#cpanel h2,#aviso h2{
-  font-family:"T Lostar","Arial Black",sans-serif!important;
+  font-family:"T Kosmos",Kosmos,sans-serif!important;
   font-weight:400;
 }
 html[data-lq] #stage:not([data-th]) #ttl::before{
