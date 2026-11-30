@@ -81,7 +81,7 @@
 #stage[data-th] #ttl::after,#stage:not([data-th]) #ttl::after{
   z-index:1;will-change:transform;
   /* bisel + sombra inferior teñida con el color del propio material */
-  filter:var(--ca,none) drop-shadow(-.006em -.008em 0 rgba(255,255,255,.5)) drop-shadow(.01em .02em 0 rgba(0,0,0,.72)) drop-shadow(0 .035em .05em rgba(0,0,0,.55)) drop-shadow(0 .055em 0 var(--depth,rgba(0,0,0,.82))) drop-shadow(0 .11em .09em var(--depth,rgba(0,0,0,.72)));
+  filter:var(--ca,none) drop-shadow(-.006em -.008em 0 rgba(255,255,255,.5)) drop-shadow(.01em .02em 0 rgba(0,0,0,.72)) drop-shadow(0 .035em .05em rgba(0,0,0,.55)) drop-shadow(0 .055em 0 var(--depth,rgba(0,0,0,0))) drop-shadow(0 .11em .09em var(--depth,rgba(0,0,0,0)));
 }
 #stage[data-th] .meta,#stage[data-th] #cnt{
   text-shadow:0 0 2px rgba(var(--rgb),.9),0 0 9px rgba(var(--rgb),.5),0 0 22px rgba(var(--rgb),.22),0 1px 10px rgba(0,0,0,.85);
