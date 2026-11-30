@@ -29,7 +29,7 @@
   /* desgaste: máscara de alfa que "come" la letra (pintura descascarada) */
   --erode:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='560'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.022 .035' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 -2.05'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* grietas incandescentes (alfa alto en las líneas de la turbulencia) */
-  --cracks:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='n'><feTurbulence type='turbulence' baseFrequency='.016 .016' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .08 0 0 0 0 .08 0 0 0 -55 6.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --cracks:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='n'><feTurbulence type='turbulence' baseFrequency='.016 .016' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 -55 6.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* polvo y arañazos de película */
   --dust:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='1' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 16 -10.2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* neblina: nubes grandes y suaves que derivan por dentro de la letra */
@@ -38,32 +38,41 @@
   --rain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.16 .005' numOctaves='2' seed='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .22 0 0 0 0 .32 0 0 0 0 .52 0 0 0 9 -3.9'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
 
-/* ---------- títulos sin tema: acabado plata, conservando la fuente original de la página ---------- */
-#stage:not([data-th]) #ttl{
-  color:transparent;-webkit-text-fill-color:transparent;
-  background-image:linear-gradient(0deg,#696b73 0%,#92949c 34%,#c2c4ca 68%,#f0f1f3 100%);
-  -webkit-background-clip:text;background-clip:text;
-  font-family:Impact,'Arial Narrow Bold','Helvetica Neue',Arial,sans-serif;
-  text-shadow:0 .025em .03em rgba(0,0,0,.42),0 0 .14em rgba(255,255,255,.08);
+/* ---------- títulos genéricos: acabado plata texturizado ---------- */
+/* Solo beats sin tema: misma familia Lostar de BAD BAD, con grano y plata suave. */
+#stage:not([data-th]){
+  --hz:255,255,255;
+  --mat:var(--grain),linear-gradient(0deg,#92949b 0%,#aeb0b7 28%,#d0d2d8 65%,#f4f4f6 100%);
+  --matb:overlay,normal;
+  --mats:440px,100% 100%;
+  --ca:drop-shadow(-.006em -.008em 0 rgba(255,255,255,.42)) drop-shadow(.01em .02em 0 rgba(0,0,0,.48)) drop-shadow(0 .03em .04em rgba(0,0,0,.3));
 }
 
 /* ---------- base común ---------- */
-#stage[data-th] #ttl{
+#stage[data-th] #ttl,
+#stage:not([data-th]) #ttl{
   position:relative;background:none;color:transparent;-webkit-text-fill-color:transparent;
-  text-shadow:0 0 .48em rgba(var(--hz,255,255,255),.14),0 0 .16em rgba(255,255,255,.08);   /* halación más apretada */
+  text-shadow:0 0 .62em rgba(var(--hz,255,255,255),.18),0 0 .2em rgba(255,255,255,.12);
   transform-origin:0 100%;padding:.22em .1em .14em .04em;margin:-.22em 0 -.14em;
 }
-#stage[data-th] #ttl.out{opacity:0;transform:translateY(16px)}
-#stage[data-th] #ttl::before,#stage[data-th] #ttl::after{
+#stage:not([data-th]) #ttl{
+  font-family:"T Lostar","Arial Black",sans-serif;
+  letter-spacing:.015em;line-height:1;
+}
+#stage[data-th] #ttl.out,#stage:not([data-th]) #ttl.out{opacity:0;transform:translateY(16px)}
+#stage[data-th] #ttl::before,#stage[data-th] #ttl::after,
+#stage:not([data-th]) #ttl::before,#stage:not([data-th]) #ttl::after{
   content:attr(data-text);position:absolute;left:0;top:0;right:0;padding:inherit;box-sizing:border-box;pointer-events:none;
   color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;
   -webkit-background-clip:text;background-clip:text;
   background-image:var(--mat);background-blend-mode:var(--matb,normal);background-size:var(--mats,auto);background-position:var(--matp,0 0);
 }
-#stage[data-th] #ttl::before{z-index:2;filter:blur(.065em) saturate(1.25) brightness(1.38);opacity:.68;mix-blend-mode:screen}
-#stage[data-th] #ttl::after{
-  z-index:1;
-  will-change:transform;
+#stage[data-th] #ttl::before,#stage:not([data-th]) #ttl::before{
+  z-index:2;filter:blur(.085em) saturate(1.32) brightness(1.48);
+  opacity:.84;mix-blend-mode:screen;
+}
+#stage[data-th] #ttl::after,#stage:not([data-th]) #ttl::after{
+  z-index:1;will-change:transform;
   /* bisel: luz arriba-izquierda, sombra abajo-derecha, sombra de contacto */
   filter:var(--ca,none) drop-shadow(-.006em -.008em 0 rgba(255,255,255,.5)) drop-shadow(.01em .02em 0 rgba(0,0,0,.72)) drop-shadow(0 .035em .05em rgba(0,0,0,.55));
 }
@@ -104,7 +113,7 @@
 @keyframes th-ember{0%,100%{opacity:1}46%{opacity:.94}50%{opacity:1}74%{opacity:.9}}
 #stage[data-th="epic"]{
   --hz:255,40,15;--cv:contrast(1.16) saturate(1.1) brightness(.95);
-  --mat:var(--cracks),var(--grain),linear-gradient(0deg,#f3263b 0%,#ed1028 20%,#c9001d 43%,#920013 66%,#51000b 84%,#210005 100%);
+  --mat:var(--cracks),var(--grain),linear-gradient(0deg,#ff3548 0%,#ff1735 18%,#ed0029 40%,#c00022 62%,#850018 82%,#47000d 100%);
   --matb:screen,soft-light,normal;--mats:520px,440px,100% 100%;
   --ca:drop-shadow(-.008em 0 0 rgba(255,40,20,.4));
 }
@@ -112,7 +121,7 @@
   font-family:"T Danger","Impact",sans-serif;letter-spacing:.03em;line-height:.95;padding-left:.12em;
   transform:scale(calc(1 + var(--bp,0)*.04));
 }
-#stage[data-th="epic"] #ttl::before{z-index:2;filter:blur(.07em) saturate(1.55) brightness(1.48);opacity:.82;mix-blend-mode:screen}
+#stage[data-th="epic"] #ttl::before{z-index:2;filter:blur(.09em) saturate(1.8) brightness(1.62);opacity:.92;mix-blend-mode:screen}
 #stage[data-th="epic"] #ttl::after{animation:th-lava 9s linear infinite,th-ember 2.6s steps(1) infinite}
 #stage[data-th="epic"] .meta{letter-spacing:.28em}
 
@@ -128,7 +137,7 @@
 }
 #stage[data-th="fantom"] #ttl{
   font-family:"T Cloister",Georgia,serif;text-transform:lowercase;letter-spacing:.05em;line-height:1;
-  text-shadow:.07em .05em .07em rgba(200,222,232,.22),0 0 .9em rgba(190,214,226,.2);
+  text-shadow:.05em .04em .055em rgba(200,222,232,.2),0 0 .58em rgba(190,214,226,.2);
   animation:th-float 5.2s ease-in-out infinite;
 }
 #stage[data-th="fantom"] #ttl::after{animation:th-ghost 5.2s ease-in-out infinite,th-mist 26s linear infinite}
@@ -149,7 +158,7 @@
   font-family:"T Cloister",Georgia,serif;letter-spacing:.03em;line-height:.95;
   transform:scale(calc(1 + var(--bp,0)*.04));
 }
-#stage[data-th="jay"] #ttl::before{z-index:2;filter:blur(.065em) saturate(1.15) brightness(1.32);opacity:.62;mix-blend-mode:screen}
+#stage[data-th="jay"] #ttl::before{filter:blur(.12em) saturate(1.2) brightness(1.3);opacity:.7}
 #stage[data-th="jay"] #ttl::after{animation:th-gloss 6s ease-in-out infinite}
 #stage[data-th="jay"] .meta,#stage[data-th="jay"] #cnt{letter-spacing:.3em}
 
@@ -166,7 +175,7 @@
   font-family:"T Costa",Georgia,serif;text-transform:lowercase;letter-spacing:.06em;line-height:1;
   font-size:calc(var(--u)*23)!important;animation:th-sink 7s ease-in-out infinite;
 }
-#stage[data-th="sad"] #ttl::before{z-index:2;filter:blur(.065em) brightness(1.28);opacity:.62;mix-blend-mode:screen}
+#stage[data-th="sad"] #ttl::before{filter:blur(.2em) brightness(1.2);opacity:.7}
 #stage[data-th="sad"] #ttl::after{animation:th-rain 2.4s linear infinite}
 #stage[data-th="sad"] .meta,#stage[data-th="sad"] #cnt{letter-spacing:.38em;opacity:.85}
 #stage[data-th="sad"] #rside button{opacity:.8}
@@ -212,4 +221,8 @@
 /* movimiento reducido / calidad baja: se conserva todo el look, solo se apagan las animaciones */
 @media (prefers-reduced-motion:reduce){#stage[data-th] #ttl,#stage[data-th] #ttl::after,#stage[data-th] #rside button{animation:none!important}}
 html[data-lq] #stage #ttl,html[data-lq] #stage #ttl::before,html[data-lq] #stage #ttl::after{animation:none!important}
-html[data-lq] #stage[data-th] #ttl::before{z-index:2;filter:blur(.05em) brightness(1.28);mix-blend-mode:screen}
+html[data-lq] #stage[data-th] #ttl::before,
+html[data-lq] #stage:not([data-th]) #ttl::before{
+  z-index:2;filter:blur(.07em) saturate(1.25) brightness(1.42);
+  opacity:.78;mix-blend-mode:screen;
+}
