@@ -1,12 +1,12 @@
-/* RONALL PROD · TEMAS POR BEAT · el JS pone data-th="<clave>" en #stage y mezcla los colores
-   (--rgb tinta, --rgb2 texto suave, --rgbw destello, --bloomc bloom, --gr/--ga etapa de color)
+/* RONALL PROD · TEMAS POR BEAT — estética de postproceso (capas tipo Photoshop)
+   El JS pone data-th="<clave>" en #stage.
 
-   ARQUITECTURA DEL TÍTULO (pensada para no dar tirones):
-   · #ttl            -> letra transparente + BLOOM como text-shadow estático (se pinta una vez)
-   · #ttl::after     -> la letra con su gradiente/textura, en su propia capa (will-change)
-                        las animaciones solo repintan esta capa pequeña, nunca el bloom
-   · #ttl::before    -> solo JAY BASSED (glitch RGB)
-   Sin filtros animados, sin feTurbulence, sin blur en la entrada. */
+   CADA TÍTULO ES UN MATERIAL, NO UN COLOR + SOMBRA:
+   · ::after  = la letra con su material (gradiente multi-tono + grano en overlay + bisel + aberración cromática sutil)
+   · ::before = copia desenfocada del MISMO material = bloom. Su color sale del material (no de un color fijo),
+                así brilla donde el material es claro, como un "Gaussian blur + screen" de Photoshop
+   · #ttl     = solo una bruma ancha muy suave (halación)
+   Todo estático: el bloom se pinta una vez y las animaciones solo tocan una capa pequeña. */
 
 @font-face{font-family:"T Danger Slanted";src:url(../fonts/themes/another-danger-slanted.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Danger";src:url(../fonts/themes/another-danger.woff2) format("woff2");font-display:swap}
@@ -17,202 +17,172 @@
 @font-face{font-family:"T Typewriter";src:url(../fonts/themes/moms-typewriter.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Kosmos";src:url(../fonts/themes/planet-kosmos.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Pixel";src:url(../fonts/themes/minecrafter-alt.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"T VT";src:url(../fonts/themes/vt323-latin-400-normal.woff2) format("woff2");font-display:swap}
 
-/* ---------- capas globales de color ---------- */
+/* ---------- capas globales de color (muy suaves) ---------- */
 #grade{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color;background:rgb(var(--gr,255,255,255));opacity:var(--ga,0)}
 #bloom::after{content:"";position:absolute;inset:0;background:rgb(var(--bloomc,255,255,255));mix-blend-mode:multiply}
 .cs path{fill:var(--ink,#fff)}
 #stage .ui h1{transition:opacity .5s,transform .8s var(--ease)}
 
-/* ---------- base común de los títulos temáticos ---------- */
+/* ---------- texturas reutilizables (SVG inline, se rasterizan una vez) ---------- */
+#stage{
+  /* grano de película: gris con contraste, pensado para blend overlay / soft-light */
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='170'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='2.6' intercept='-.8'/><feFuncG type='linear' slope='2.6' intercept='-.8'/><feFuncB type='linear' slope='2.6' intercept='-.8'/></feComponentTransfer></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  /* desgaste: máscara de alfa que "come" la letra (pintura descascarada) */
+  --erode:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.05 .08' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 -2.05'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  /* grietas incandescentes (alfa alto en las líneas de la turbulencia) */
+  --cracks:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='turbulence' baseFrequency='.035 .035' numOctaves='4' seed='3'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .5 0 0 0 0 .1 0 0 0 -55 6.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  /* polvo y arañazos de película */
+  --dust:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='11'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 16 -10.2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- base común ---------- */
 #stage[data-th] #ttl{
   position:relative;background:none;color:transparent;-webkit-text-fill-color:transparent;
-  /* BLOOM: núcleo caliente + halo + bruma ancha (la letra opaca de ::after tapa el centro) */
-  text-shadow:
-    0 0 .05em rgba(var(--tbh,255,255,255),.85),
-    0 0 .16em rgba(var(--tb,255,255,255),.95),
-    0 0 .42em rgba(var(--tb,255,255,255),.78),
-    0 0 .95em rgba(var(--tb,255,255,255),.5),
-    0 0 1.7em rgba(var(--tb,255,255,255),.28);
+  text-shadow:0 0 .9em rgba(var(--hz,255,255,255),.16),0 0 .28em rgba(255,255,255,.1);   /* bruma ancha: halación */
   transform-origin:0 100%;padding:.22em .1em .14em .04em;margin:-.22em 0 -.14em;
 }
 #stage[data-th] #ttl.out{opacity:0;transform:translateY(16px)}
-#stage[data-th] #ttl::after{
+#stage[data-th] #ttl::before,#stage[data-th] #ttl::after{
   content:attr(data-text);position:absolute;left:0;top:0;right:0;padding:inherit;box-sizing:border-box;pointer-events:none;
   color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;
-  -webkit-background-clip:text;background-clip:text;will-change:transform;
+  -webkit-background-clip:text;background-clip:text;
+  background-image:var(--mat);background-blend-mode:var(--matb,normal);background-size:var(--mats,auto);background-position:var(--matp,0 0);
+}
+#stage[data-th] #ttl::before{filter:blur(.11em) saturate(1.3) brightness(1.35);opacity:.78}
+#stage[data-th] #ttl::after{
+  will-change:transform;
+  /* bisel: luz arriba-izquierda, sombra abajo-derecha, sombra de contacto */
+  filter:var(--ca,none) drop-shadow(-.006em -.008em 0 rgba(255,255,255,.5)) drop-shadow(.01em .02em 0 rgba(0,0,0,.72)) drop-shadow(0 .035em .05em rgba(0,0,0,.55));
 }
 #stage[data-th] .meta,#stage[data-th] #cnt{
-  text-shadow:0 0 2px rgba(var(--rgb),.9),0 0 9px rgba(var(--rgb),.64),0 0 22px rgba(var(--rgb),.32),0 1px 10px rgba(0,0,0,.85);
+  text-shadow:0 0 2px rgba(var(--rgb),.9),0 0 9px rgba(var(--rgb),.5),0 0 22px rgba(var(--rgb),.22),0 1px 10px rgba(0,0,0,.85);
 }
 
-/* ================= DRILL · rojo metal, agresivo ================= */
-#stage[data-th="drill"]{--tb:255,40,50;--tbh:255,205,195;--cv:contrast(1.1) saturate(1.1)}
+/* ================= DRILL · cartel callejero, hormigón y pintura descascarada ================= */
+#stage[data-th="drill"]{
+  --hz:255,90,70;--cv:contrast(1.12) saturate(.9) brightness(.96);
+  --mat:var(--grain),radial-gradient(130% 100% at 28% 0%,#f6f1e7 0%,#cfc8bb 42%,#8c867b 78%,#4d4943 100%);
+  --matb:overlay,normal;
+  --ca:drop-shadow(-.013em 0 0 rgba(255,60,50,.5)) drop-shadow(.013em 0 0 rgba(50,190,255,.42));
+}
 #stage[data-th="drill"] #ttl{
   font-family:"T Danger Slanted",Impact,sans-serif;letter-spacing:.02em;line-height:.95;padding-left:.14em;
   transform:scale(calc(1 + var(--bp,0)*.05)) translateX(calc(var(--bp,0)*-.012em));
 }
-#stage[data-th="drill"] #ttl::after{
-  background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
-    repeating-linear-gradient(104deg,#0000 0 9px,rgba(0,0,0,.3) 9px 10px,#0000 10px 23px),
-    linear-gradient(180deg,#ffe3dc 0%,#ff4a3d 34%,#c1001a 68%,#5a000c 100%);
-  filter:drop-shadow(0 .04em 0 #35000a);
-}
+#stage[data-th="drill"] #ttl::after{-webkit-mask-image:var(--erode);mask-image:var(--erode);-webkit-mask-size:260px;mask-size:260px}
 #stage[data-th="drill"] .meta,#stage[data-th="drill"] #cnt{letter-spacing:.34em}
 #stage[data-th="drill"] #rside button{transform:scale(calc(1 + var(--bp,0)*.07));transition:transform .08s linear,box-shadow .2s,border-color .3s}
-#stage[data-th="drill"] .bot::before{content:"";position:absolute;left:calc(var(--u)*6);right:calc(var(--u)*6);bottom:calc(var(--u)*6 + 12.1em);height:2px;background:linear-gradient(90deg,rgb(var(--rgb)),#0000 70%);transform-origin:0 50%;transform:scaleX(calc(.15 + var(--bp,0)*.85));opacity:.85;filter:drop-shadow(0 0 6px rgb(var(--rgb)))}
+#stage[data-th="drill"] .bot::before{content:"";position:absolute;left:calc(var(--u)*6);right:calc(var(--u)*6);bottom:calc(var(--u)*6 + 12.1em);height:2px;background:linear-gradient(90deg,rgba(var(--rgb),.9),#0000 70%);transform-origin:0 50%;transform:scaleX(calc(.15 + var(--bp,0)*.85));opacity:.7}
 
-/* ================= BAD BAD · chill, iridiscente y líquido ================= */
-@keyframes th-irid{to{background-position:300% 50%}}
-@keyframes th-melt{0%,100%{transform:skewX(-2deg) translateY(0)}50%{transform:skewX(2.5deg) translateY(2px)}}
-#stage[data-th="badbad"]{--tb:190,110,255;--tbh:255,225,255;--cv:saturate(1.2) hue-rotate(-8deg)}
-#stage[data-th="badbad"] #ttl{
-  font-family:"T Lostar","Arial Black",sans-serif;letter-spacing:.015em;line-height:1;
-  animation:th-melt 6.5s ease-in-out infinite;
+/* ================= BAD BAD · lámina holográfica ================= */
+@keyframes th-foil{to{background-position:300% 50%,0 0}}
+#stage[data-th="badbad"]{
+  --hz:255,225,255;--cv:saturate(1.1) hue-rotate(-6deg) brightness(.98);
+  --mat:var(--grain),linear-gradient(100deg,#0000 38%,rgba(255,255,255,.9) 47%,#0000 56%),linear-gradient(115deg,#ffe0f0 0%,#c0a8ff 16%,#8fe4ff 32%,#f6ffd6 46%,#ffb6e4 62%,#a8b6ff 80%,#ffe0f0 100%);
+  --matb:soft-light,normal,normal;--mats:170px,300% 100%,260% 100%;
+  --ca:drop-shadow(-.01em 0 0 rgba(0,230,255,.4)) drop-shadow(.01em 0 0 rgba(255,70,200,.4));
 }
-#stage[data-th="badbad"] #ttl::after{
-  background-image:linear-gradient(100deg,#ffb3f0,#b48bff,#6be8ff,#ffc2f4,#b48bff,#ffb3f0);background-size:300% 100%;
-  filter:drop-shadow(.04em .02em 0 rgba(255,90,210,.6)) drop-shadow(-.04em -.02em 0 rgba(80,230,255,.55));
-  animation:th-irid 9s linear infinite;
-}
+#stage[data-th="badbad"] #ttl{font-family:"T Lostar","Arial Black",sans-serif;letter-spacing:.015em;line-height:1}
+#stage[data-th="badbad"] #ttl::after{animation:th-foil 11s linear infinite}
 #stage[data-th="badbad"] .meta{font-style:italic;letter-spacing:.2em}
-#stage[data-th="badbad"] #rside button svg{animation:th-hue 8s linear infinite}
-@keyframes th-hue{to{filter:hue-rotate(360deg) drop-shadow(0 0 4px rgba(var(--rgb),.9))}}
 
-/* ================= ES ÉPICO · infernal, fuego fundido ================= */
-@keyframes th-lava{0%{background-position:0 100%}100%{background-position:0 0}}
-@keyframes th-fire{0%,100%{opacity:1}43%{opacity:.93}46%{opacity:1}71%{opacity:.88}}
-#stage[data-th="epic"]{--tb:255,90,10;--tbh:255,230,170}
+/* ================= ES ÉPICO · hierro forjado con grietas incandescentes ================= */
+#stage[data-th="epic"]{
+  --hz:255,150,70;--cv:contrast(1.14) saturate(.95) brightness(.94);
+  --mat:var(--cracks),var(--grain),linear-gradient(180deg,#fbeccb 0%,#e3b66e 20%,#b9743a 44%,#6a3718 64%,#41200f 82%,#7e4220 100%);
+  --matb:normal,soft-light,normal;--mats:240px,170px,100% 100%;
+}
 #stage[data-th="epic"] #ttl{
   font-family:"T Danger","Impact",sans-serif;letter-spacing:.03em;line-height:.95;padding-left:.12em;
   transform:scale(calc(1 + var(--bp,0)*.04));
 }
-#stage[data-th="epic"] #ttl::after{
-  background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.045 .09' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.15'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
-    linear-gradient(0deg,#4a0000 0%,#d10000 26%,#ff5a00 52%,#ffc24d 78%,#fff3c4 100%);
-  background-size:140px 140px,100% 230%;background-position:0 0,0 100%;
-  filter:drop-shadow(0 .04em .02em #1a0000);
-  animation:th-lava 4.5s ease-in-out infinite alternate,th-fire 2.3s steps(1) infinite;
-}
+#stage[data-th="epic"] #ttl::before{filter:blur(.12em) saturate(1.5) brightness(1.6);opacity:.9}
 #stage[data-th="epic"] .meta{letter-spacing:.28em}
-#stage[data-th="epic"] #rside button{border-color:rgba(var(--rgb),.5)}
 
-/* ================= FANTOM · etéreo, aparición fantasma ================= */
-@keyframes th-ghost{0%,100%{opacity:1}50%{opacity:.78}}
+/* ================= FANTOM · doble exposición, aparición traslúcida ================= */
 @keyframes th-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-#stage[data-th="fantom"]{--tb:90,170,255;--tbh:225,245,255}
+@keyframes th-ghost{0%,100%{opacity:1}50%{opacity:.8}}
+#stage[data-th="fantom"]{
+  --hz:190,214,226;--cv:saturate(.8) contrast(1.05) brightness(.97);
+  --mat:var(--grain),linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(214,228,232,.82) 52%,rgba(150,176,190,.38) 100%);
+  --matb:soft-light,normal;--mats:170px,100% 100%;
+  --ca:drop-shadow(-.012em 0 0 rgba(120,200,255,.4)) drop-shadow(.012em 0 0 rgba(255,190,150,.3));
+}
 #stage[data-th="fantom"] #ttl{
   font-family:"T Cloister",Georgia,serif;text-transform:lowercase;letter-spacing:.05em;line-height:1;
+  text-shadow:.07em .05em .07em rgba(200,222,232,.22),0 0 .9em rgba(190,214,226,.2);   /* eco: doble exposición */
   animation:th-float 5.2s ease-in-out infinite;
 }
-#stage[data-th="fantom"] #ttl::after{
-  background-image:linear-gradient(180deg,#ffffff 0%,#cfe9ff 52%,#7fb4ff 100%);
-  animation:th-ghost 5.2s ease-in-out infinite;
-}
+#stage[data-th="fantom"] #ttl::after{animation:th-ghost 5.2s ease-in-out infinite}
 #stage[data-th="fantom"] #rside button{animation:th-float 5.5s ease-in-out infinite}
 #stage[data-th="fantom"] #rside .rbw:nth-child(2) button{animation-delay:-1.4s}
 #stage[data-th="fantom"] #rside .rbw:nth-child(3) button{animation-delay:-2.8s}
 #stage[data-th="fantom"] #rside .rbw:nth-child(4) button{animation-delay:-4.1s}
 
-/* ================= JAY BASSED · rojo agresivo con glitch ================= */
-@keyframes th-gl1{0%,86%,100%{clip-path:inset(0 0 100% 0);transform:translate(0)}
-  88%{clip-path:inset(12% 0 62% 0);transform:translate(-.07em,0)}90%{clip-path:inset(54% 0 18% 0);transform:translate(.08em,0)}
-  93%{clip-path:inset(30% 0 40% 0);transform:translate(-.05em,0)}96%{clip-path:inset(72% 0 6% 0);transform:translate(.06em,0)}}
-@keyframes th-jit{0%,92%,100%{transform:translate(0) skewX(0)}93%{transform:translate(-.02em,0) skewX(-6deg)}95%{transform:translate(.03em,0) skewX(5deg)}97%{transform:translate(0) skewX(0)}}
-#stage[data-th="jay"]{--tb:255,30,70;--tbh:255,195,205}
+/* ================= JAY BASSED · impresión offset: trama de medios tonos y registro desalineado ================= */
+#stage[data-th="jay"]{
+  --hz:255,255,255;--cv:contrast(1.1) saturate(.85);
+  --mat:radial-gradient(circle at 50% 50%,rgba(20,16,12,.5) 0 .8px,#0000 1.35px),var(--grain),linear-gradient(180deg,#fffaf0 0%,#ebe0c9 55%,#b7a784 100%);
+  --matb:multiply,overlay,normal;--mats:3.5px 3.5px,170px,100% 100%;
+  --ca:drop-shadow(.022em .012em 0 rgba(0,184,236,.72)) drop-shadow(-.022em -.012em 0 rgba(240,40,150,.62));
+}
 #stage[data-th="jay"] #ttl{
   font-family:"T Pricedown",Impact,sans-serif;letter-spacing:.02em;line-height:.95;
-  animation:th-jit 3.4s steps(1) infinite;
+  transform:scale(calc(1 + var(--bp,0)*.04));
 }
-#stage[data-th="jay"] #ttl::after{
-  background-image:
-    repeating-linear-gradient(0deg,#0000 0 3px,rgba(0,0,0,.26) 3px 4px),
-    linear-gradient(180deg,#fff 0%,#ff7a86 30%,#ff1744 62%,#9a0018 100%);
-  filter:drop-shadow(0 .05em 0 #2a0008);
-}
-#stage[data-th="jay"] #ttl::before{
-  content:attr(data-text);position:absolute;left:0;top:0;right:0;padding:inherit;box-sizing:border-box;pointer-events:none;z-index:2;
-  color:transparent;-webkit-text-fill-color:transparent;text-shadow:-.06em 0 #00f2ff,.06em 0 #ff1744;
-  clip-path:inset(0 0 100% 0);animation:th-gl1 3.4s steps(1) infinite;will-change:transform;
-}
-#stage[data-th="jay"] .meta,#stage[data-th="jay"] #cnt{letter-spacing:.3em;font-style:italic}
+#stage[data-th="jay"] .meta,#stage[data-th="jay"] #cnt{letter-spacing:.3em}
 
-/* ================= SAD · lluvia, gótico fino que se desvanece ================= */
-@keyframes th-sink{0%,100%{transform:translateY(0);opacity:.95}50%{transform:translateY(4px);opacity:.8}}
-#stage[data-th="sad"]{--tb:110,145,215;--tbh:225,236,255;--cv:saturate(.55) brightness(.92)}
+/* ================= SAD · vidrio empañado, poco contraste ================= */
+@keyframes th-sink{0%,100%{transform:translateY(0);opacity:.95}50%{transform:translateY(4px);opacity:.82}}
+#stage[data-th="sad"]{
+  --hz:150,170,200;--cv:saturate(.5) brightness(.9) contrast(1.05);
+  --mat:var(--grain),linear-gradient(180deg,rgba(238,243,248,.94) 0%,rgba(176,190,206,.62) 55%,rgba(120,138,160,.2) 100%);
+  --matb:soft-light,normal;--mats:170px,100% 100%;
+  --ca:drop-shadow(-.01em 0 0 rgba(110,170,255,.38)) drop-shadow(.01em 0 0 rgba(255,170,130,.28));
+}
 #stage[data-th="sad"] #ttl{
   font-family:"T Costa",Georgia,serif;text-transform:lowercase;letter-spacing:.06em;line-height:1;
-  font-size:calc(var(--u)*23)!important;
-  animation:th-sink 7s ease-in-out infinite;
+  font-size:calc(var(--u)*23)!important;animation:th-sink 7s ease-in-out infinite;
 }
-#stage[data-th="sad"] #ttl::after{
-  background-image:linear-gradient(180deg,#f2f6ff 0%,#b4c6ec 45%,rgba(110,135,190,.35) 100%);
-}
-#stage[data-th="sad"] .meta,#stage[data-th="sad"] #cnt{letter-spacing:.38em;opacity:.8}
-#stage[data-th="sad"] #rside button{opacity:.78}
-#stage[data-th="sad"] .bot{--ease:cubic-bezier(.3,.6,.2,1)}
+#stage[data-th="sad"] #ttl::before{filter:blur(.2em) brightness(1.2);opacity:.7}
+#stage[data-th="sad"] .meta,#stage[data-th="sad"] #cnt{letter-spacing:.38em;opacity:.85}
+#stage[data-th="sad"] #rside button{opacity:.8}
 
-/* ================= VHS · cinta, tracking y contador ================= */
-@keyframes th-vhs{0%,90%,100%{transform:translate(0)}
-  91%{transform:translate(.03em,-.02em) skewX(-7deg)}93%{transform:translate(-.04em,.01em) skewX(5deg)}95%{transform:translate(0) skewX(0)}}
-@keyframes th-blink{50%{opacity:0}}
-#stage[data-th="vhs"]{--tb:255,90,170;--tbh:255,255,255;--cv:saturate(1.25) contrast(1.05)}
-#stage[data-th="vhs"] #ttl{
-  font-family:"T Kosmos","Arial Black",sans-serif;letter-spacing:.04em;line-height:.95;padding-right:.2em;
-  animation:th-vhs 4.2s steps(1) infinite;
+/* ================= VHS · cromo Y2K, bandas duras de reflejo ================= */
+#stage[data-th="vhs"]{
+  --hz:200,215,255;--cv:contrast(1.08) saturate(1.05);
+  --mat:var(--grain),linear-gradient(180deg,#ffffff 0%,#e8f0ff 13%,#8ea8d8 29%,#1d2b4f 46%,#0b1122 51%,#7f98ca 56%,#dce7ff 72%,#ffffff 82%,#a0b3da 100%);
+  --matb:soft-light,normal;--mats:170px,100% 100%;
+  --ca:drop-shadow(-.012em 0 0 rgba(255,80,110,.45)) drop-shadow(.012em 0 0 rgba(80,200,255,.45));
 }
-#stage[data-th="vhs"] #ttl::after{
-  background-image:repeating-linear-gradient(0deg,#fff 0 2px,#cfd0ff 2px 3px),linear-gradient(180deg,#fff,#dfe0ff);
-  filter:drop-shadow(.045em 0 0 rgba(255,0,70,.85)) drop-shadow(-.045em 0 0 rgba(0,230,255,.85));
-}
-#stage[data-th="vhs"] .meta,#stage[data-th="vhs"] #cnt{font-family:"T VT",monospace;font-size:1.5em;letter-spacing:.12em}
-#stage[data-th="vhs"] .brand b::after{content:"  ▶ PLAY";font-family:"T VT",monospace;font-size:1.25em;letter-spacing:.1em;color:rgb(var(--rgb));text-shadow:0 0 2px rgba(var(--rgb),.95),0 0 9px rgba(var(--rgb),.7),0 0 22px rgba(var(--rgb),.4)}
-#stage[data-th="vhs"] #cnt::before{content:"● REC  ";color:#ff2a4d;animation:th-blink 1.1s steps(1) infinite;text-shadow:0 0 8px rgba(255,40,80,.9)}
-#stage[data-th="vhs"] #rside button svg{filter:drop-shadow(.06em 0 0 rgba(255,0,70,.8)) drop-shadow(-.06em 0 0 rgba(0,230,255,.8))}
+#stage[data-th="vhs"] #ttl{font-family:"T Kosmos","Arial Black",sans-serif;letter-spacing:.04em;line-height:.95;padding-right:.2em}
 
-/* ================= CINEMA VINTAGE · máquina de escribir, título de película ================= */
-@keyframes th-projector{0%,100%{opacity:1}7%{opacity:.88}9%{opacity:1}52%{opacity:.94}55%{opacity:1}81%{opacity:.86}83%{opacity:1}}
-@keyframes th-kb{from{transform:scale(1)}to{transform:scale(1.035)}}
-#stage[data-th="cinema"]{--tb:255,190,100;--tbh:255,240,200;--cv:sepia(.6) contrast(1.08)}
-#stage[data-th="cinema"] #ttl{
-  font-family:"T Typewriter","Courier New",monospace;letter-spacing:.06em;line-height:1;
-  animation:th-kb 14s ease-in-out infinite alternate;
+/* ================= CINEMA VINTAGE · papel de cartel, tipografía de máquina, dividido teal/naranja ================= */
+@keyframes th-kb{from{transform:scale(1)}to{transform:scale(1.03)}}
+#stage[data-th="cinema"]{
+  --hz:255,170,100;--cv:sepia(.35) contrast(1.1) saturate(.85);
+  --mat:var(--dust),var(--grain),linear-gradient(180deg,#f8f0de 0%,#e8d9b8 58%,#c2ab80 100%);
+  --matb:multiply,overlay,normal;--mats:300px,170px,100% 100%;
+  --ca:drop-shadow(-.014em 0 0 rgba(0,150,170,.55)) drop-shadow(.014em 0 0 rgba(255,120,40,.5));
 }
-#stage[data-th="cinema"] #ttl::after{
-  background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/><feColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .02 0 0 0 .6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
-    linear-gradient(180deg,#fff4cf 0%,#f0cf7a 45%,#b5822f 78%,#6b4512 100%);
-  filter:drop-shadow(0 .035em 0 #3b2406);
-  animation:th-projector 5.5s steps(1) infinite;
-}
-#stage[data-th="cinema"] .meta,#stage[data-th="cinema"] #cnt{letter-spacing:.3em;font-family:Georgia,"Times New Roman",serif;font-style:italic;text-transform:none}
-#stage[data-th="cinema"] #cnt::before{content:"REEL · ";font-style:normal;letter-spacing:.3em}
+#stage[data-th="cinema"] #ttl{font-family:"T Typewriter","Courier New",monospace;letter-spacing:.06em;line-height:1;animation:th-kb 14s ease-in-out infinite alternate}
 
-/* ================= JAMAICA · verde, amarillo y rojo ================= */
-@keyframes th-reggae{0%,100%{rotate:-1.1deg;translate:0 0}50%{rotate:1.1deg;translate:0 -2px}}
-#stage[data-th="jamaica"]{--tb:255,213,30;--tbh:255,250,190;--cv:saturate(1.2) contrast(1.05)}
-#stage[data-th="jamaica"] #ttl{
-  font-family:"T Pixel","Impact",sans-serif;letter-spacing:.03em;line-height:1;
-  animation:th-reggae 3.2s ease-in-out infinite;
+/* ================= JAMAICA · pintura de pared desteñida por el sol ================= */
+@keyframes th-reggae{0%,100%{rotate:-1deg;translate:0 0}50%{rotate:1deg;translate:0 -2px}}
+#stage[data-th="jamaica"]{
+  --hz:240,220,130;--cv:saturate(1.05) contrast(1.06) brightness(.96);
+  --mat:var(--grain),linear-gradient(180deg,#4f9a50 0%,#6fae4e 24%,#e6c447 40%,#ecd05a 56%,#d4553f 74%,#a73328 100%);
+  --matb:overlay,normal;--mats:170px,100% 100%;
+  --ca:drop-shadow(-.01em 0 0 rgba(0,200,160,.35)) drop-shadow(.01em 0 0 rgba(255,100,60,.35));
 }
-#stage[data-th="jamaica"] #ttl::after{
-  background-image:linear-gradient(180deg,#2bc94d 0 34%,#ffd51c 34% 67%,#f0282d 67% 100%);
-  filter:drop-shadow(.04em .05em 0 #1b1200);
-}
+#stage[data-th="jamaica"] #ttl{font-family:"T Pixel","Impact",sans-serif;letter-spacing:.03em;line-height:1;animation:th-reggae 3.2s ease-in-out infinite}
+#stage[data-th="jamaica"] #ttl::after{-webkit-mask-image:var(--erode);mask-image:var(--erode);-webkit-mask-size:260px;mask-size:260px}
 #stage[data-th="jamaica"] .meta,#stage[data-th="jamaica"] #cnt{letter-spacing:.28em}
-#stage[data-th="jamaica"] .brand::after{content:"";display:block;height:3px;width:3em;margin-top:7px;border-radius:2px;background:linear-gradient(90deg,#2bc94d 0 33.3%,#ffd51c 33.3% 66.6%,#f0282d 66.6%);box-shadow:0 0 8px rgba(255,213,28,.55)}
-#stage[data-th="jamaica"] #rside .rbw:nth-child(3n+1) button{border-color:rgba(43,201,77,.75)}
-#stage[data-th="jamaica"] #rside .rbw:nth-child(3n+2) button{border-color:rgba(255,213,28,.8)}
-#stage[data-th="jamaica"] #rside .rbw:nth-child(3n) button{border-color:rgba(240,40,45,.8)}
 
-/* ---------- variables base de la interfaz (se mezclan por frame desde JS) ---------- */
 #stage{--fg:var(--ink2,#e8e6e3);--dim:rgba(var(--rgb2,232,230,227),.38)}
 
-/* calidad baja / "reducir movimiento": se queda el bloom y la letra, se apagan SOLO las animaciones */
-@media (prefers-reduced-motion:reduce){#stage[data-th] #ttl,#stage[data-th] #ttl::before,#stage[data-th] #ttl::after,#stage[data-th] .meta,#stage[data-th] #rside button{animation:none!important}}
+/* movimiento reducido / calidad baja: se conserva todo el look, solo se apagan las animaciones */
+@media (prefers-reduced-motion:reduce){#stage[data-th] #ttl,#stage[data-th] #ttl::after,#stage[data-th] #rside button{animation:none!important}}
 html[data-lq] #stage #ttl,html[data-lq] #stage #ttl::before,html[data-lq] #stage #ttl::after{animation:none!important}
-html[data-lq] #stage[data-th] #ttl{text-shadow:0 0 .16em rgba(var(--tb,255,255,255),.95),0 0 .5em rgba(var(--tb,255,255,255),.6)}
-html[data-lq] #stage[data-th] #ttl::before{display:none}
+html[data-lq] #stage[data-th] #ttl::before{filter:blur(.1em) brightness(1.25)}
