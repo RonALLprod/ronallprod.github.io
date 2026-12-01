@@ -1,4 +1,4 @@
-/* V73 · pulso de contadores, blur de transición adaptativo y liquid glass */
+/* V73 · pulso de contadores y liquid glass; transiciones sin blur */
 (() => {
   'use strict';
   const D = document, root = D.documentElement;
