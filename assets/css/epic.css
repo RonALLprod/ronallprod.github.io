@@ -25,8 +25,7 @@ html body .scene::after{ /* fuga de luz con cada golpe */
 }
 html body .scene .vig{transform:scale(calc(1 + var(--beat,0)*.05))}
 
-/* Motion blur direccional del carril (lo inyecta fx.js) */
-html body .grid.mbx{filter:url(#ronMbx)}
+/* Motion blur del carril retirado: el grid se mantiene nítido durante el scroll. */
 html body h1 .l,html body .h2 .l{will-change:auto}
 
 /* ───────── Hero: 3D real con capas, sombra dinámica y brillo ───────── */
