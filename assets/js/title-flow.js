@@ -17,8 +17,8 @@
   stage.style.setProperty("--flow", 'url("' + filterUrl.href + '")');
 
   const strength = {
-    drill: 12, badbad: 17, epic: 15, fantom: 14, jay: 12,
-    sad: 13, vhs: 8, cinema: 9, jamaica: 13, aurora: 14
+    drill: 23, badbad: 28, epic: 26, fantom: 26, jay: 23,
+    sad: 25, vhs: 16, cinema: 17, jamaica: 24, aurora: 25
   };
   const mediaReduce = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -84,7 +84,7 @@
 
     const key = stage.dataset.th || "";
     const base = strength[key] || 10;
-    const motionAmount = reduce ? 0.64 : lowPerformance ? 0.78 : 1;
+    const motionAmount = reduce ? 0.86 : lowPerformance ? 0.9 : 1;
     const t = now / 1000;
 
     // Use the same live displacement map on both title pseudo-elements:
@@ -92,13 +92,11 @@
     const scale = base * motionAmount * (0.9 + 0.1 * Math.sin(t * 0.23));
     displacement.setAttribute("scale", scale.toFixed(2));
 
-    const fx = 0.0065 + 0.0024 * motionAmount * Math.sin(t * 0.31);
-    const fy = 0.019 + 0.0042 * motionAmount * Math.sin(t * 0.27 + 1.2);
-    turbulence.setAttribute("baseFrequency", fx.toFixed(4) + " " + fy.toFixed(4));
-
-    // Move the noise field itself: this is the actual flowing distortion.
-    const dx = 17 * motionAmount * Math.sin(t * 0.22) + 5 * Math.sin(t * 0.43);
-    const dy = 11 * motionAmount * Math.cos(t * 0.18) + 3 * Math.sin(t * 0.33);
+    // La frecuencia queda fija y baja: el mapa se suaviza en el SVG antes
+    // de desplazar la letra, evitando ruido granular y artefactos tipo píxel.
+    // La sensación de flujo viene del movimiento continuo de este mapa.
+    const dx = 30 * motionAmount * Math.sin(t * 0.22) + 9 * Math.sin(t * 0.43);
+    const dy = 21 * motionAmount * Math.cos(t * 0.18) + 6 * Math.sin(t * 0.33);
     offset.setAttribute("dx", dx.toFixed(2));
     offset.setAttribute("dy", dy.toFixed(2));
   }
