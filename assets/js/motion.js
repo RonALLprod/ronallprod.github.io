@@ -2,7 +2,6 @@
 (() => {
   'use strict';
   const D = document, root = D.documentElement;
-  const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   /* ── pulso al cambiar contador / precio ── */
   const pop = el => {
@@ -16,33 +15,7 @@
   };
   pop(D.getElementById('count')); pop(D.getElementById('tot'));
 
-  /* ── blur de transición adaptativo ──
-     Arranca fuerte (16px; 8px en equipos modestos), mide los frames reales de cada cambio de
-     sección y, si van lentos dos veces seguidas, baja el blur a la mitad y luego lo apaga. */
-  const weak = matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-  let tb = +LS.get('ron_tb') || (weak ? 8 : 16), strikes = 0, sampling = false;
-  const setTb = v => { tb = v; root.style.setProperty('--tb', v + 'px'); };
-  if (LS.get('ron_tb0') === '1') root.classList.add('tb0'); else setTb(tb);
-
-  const sample = () => {
-    if (sampling || root.classList.contains('tb0') || D.hidden) return;
-    sampling = true;
-    let n = 0, t0 = 0, last = 0, long = 0;
-    const f = t => {
-      if (!t0) t0 = last = t; else { const d = t - last; last = t; n++; if (d > 34) long++; }
-      if (t - t0 < 700) { requestAnimationFrame(f); return; }
-      sampling = false;
-      if (D.hidden) return;
-      const avg = (t - t0) / Math.max(n, 1);
-      if (avg > 24 || long > 5) {
-        if (++strikes < 2) return;
-        strikes = 0;
-        if (tb > 6) { setTb(Math.round(tb / 2)); LS.set('ron_tb', String(tb)); }
-        else { root.classList.add('tb0'); LS.set('ron_tb0', '1'); }
-      } else strikes = 0;
-    };
-    requestAnimationFrame(f);
-  };
+  // Las transiciones del sitio ya no calculan ni aplican motion blur al primer plano.
 
   /* ── liquid glass: mapa de refracción para el borde del panel (solo Chromium) ── */
   const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
@@ -111,7 +84,6 @@
 
   let wasOpen = false;
   new MutationObserver(() => {
-    if (root.classList.contains('vt')) sample();
     const open = root.classList.contains('license-window-open');
     if (open && !wasOpen) { specular(); buildMap(); }
     wasOpen = open;
