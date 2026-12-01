@@ -366,9 +366,4 @@ html[data-lq] #stage[data-th="aurora"] #ttl::before{
 }
 
 
-/* ---------- flujo de distorsión suave en todos los títulos ----------
-   Un solo filtro SVG (turbulencia lenta + desplazamiento) aplicado igual a la letra (::after) y al bloom (::before):
-   misma caja y mismo ruido => se deforman idénticos y no se descuadran. El JS lo mueve a ~20 fps. */
-#stage{--flow:url(#th-flow)}
-html[data-nofl] #stage{--flow: }
-@media (prefers-reduced-motion:reduce){#stage{--flow: }}
+/* El filtro SVG de títulos se enlaza desde private.html mediante assets/js/title-flow.js. */
