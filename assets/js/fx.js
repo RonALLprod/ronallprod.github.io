@@ -404,31 +404,7 @@ void main(){
 
   function lane() {
     const g = $('#grid'); if (!g) return;
-    let target = 0, raf2 = 0, lastL = g.scrollLeft, v = 0, braf = 0;
-    const SAF = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
-    let svgG = null, lastB = '';
-    if (!SAF) {
-      try {
-        const svg = D.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
-        svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
-        svg.innerHTML = '<filter id="ronMbx" x="-2%" y="0" width="104%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur id="ronMbxG" stdDeviation="0 0"/></filter>';
-        D.body.appendChild(svg); svgG = svg.querySelector('#ronMbxG');
-      } catch (e) { svgG = null; }
-    }
-    const blurLoop = () => {
-      v *= .86;
-      const dir = !!svgG && !lite();
-      const b = q(clamp(Math.abs(v) * (dir ? .09 : .05), 0, dir ? 7 : 2.5), dir ? .5 : .25);
-      if (dir) { if (b !== lastB) { lastB = b; svgG.setAttribute('stdDeviation', (+b) + ' 0'); } g.classList.toggle('mbx', +b > 0); }
-      else { put(g, '--sb', b); g.classList.toggle('mb', +b > 0); }
-      braf = +b > 0 ? requestAnimationFrame(blurLoop) : 0;
-    };
-    g.addEventListener('scroll', () => {
-      if (g.classList.contains('list')) return;
-      const l = g.scrollLeft; v = v * .5 + (l - lastL); lastL = l;
-      if (!braf) braf = requestAnimationFrame(blurLoop);
-    }, { passive: true });
+    let target = 0, raf2 = 0;
     const tick = () => {
       const d = target - g.scrollLeft;
       if (Math.abs(d) < .5) { raf2 = 0; return; }
