@@ -19,6 +19,7 @@
     sad: 50, vhs: 38, cinema: 40, jamaica: 50, aurora: 51
   };
 
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let raf = 0;
   let disposed = false;
 
@@ -33,7 +34,7 @@
   function render(now) {
     if (disposed) return;
     raf = requestAnimationFrame(render);
-    if (doc.hidden) return;
+    if (doc.hidden || doc.documentElement.hasAttribute("data-lq") || reduceMotion.matches) return;
 
     // Actualización en cada frame: sin temporizador de 46/82/115 ms ni
     // reducción automática de cadencia que hacía entrecortado el movimiento.
