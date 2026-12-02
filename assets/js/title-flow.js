@@ -19,7 +19,7 @@
     sad: 50, vhs: 38, cinema: 40, jamaica: 50, aurora: 51
   };
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let lqSkip = false;
   let raf = 0;
   let disposed = false;
 
@@ -34,7 +34,9 @@
   function render(now) {
     if (disposed) return;
     raf = requestAnimationFrame(render);
-    if (doc.hidden || doc.documentElement.hasAttribute("data-lq") || reduceMotion.matches) return;
+    if (doc.hidden) return;
+    // calidad baja: sigue moviéndose, pero actualiza un fotograma sí y otro no
+    if (doc.documentElement.hasAttribute("data-lq") && (lqSkip = !lqSkip)) return;
 
     // Actualización en cada frame: sin temporizador de 46/82/115 ms ni
     // reducción automática de cadencia que hacía entrecortado el movimiento.

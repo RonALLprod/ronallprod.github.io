@@ -113,7 +113,6 @@
 #stage[data-th="drill"] #ttl::after{-webkit-mask-image:var(--erode);mask-image:var(--erode);-webkit-mask-size:560px;mask-size:560px}
 #stage[data-th="drill"] .meta,#stage[data-th="drill"] #cnt{letter-spacing:.34em}
 #stage[data-th="drill"] #rside button{transform:scale(calc(1 + var(--bp,0)*.07));transition:transform .08s linear,box-shadow .2s,border-color .3s}
-#stage[data-th="drill"] .bot::before{content:"";position:absolute;left:calc(var(--u)*6);right:calc(var(--u)*6);bottom:calc(var(--u)*6 + 12.1em);height:2px;background:linear-gradient(90deg,rgba(var(--rgb),.9),#0000 70%);transform-origin:0 50%;transform:scaleX(calc(.15 + var(--bp,0)*.85));opacity:.7}
 
 /* ================= BAD BAD · lámina holográfica ================= */
 @keyframes th-foil{to{background-position:300% 50%,0 0}}
