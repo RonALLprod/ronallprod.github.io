@@ -254,7 +254,7 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
 /* ================= AURORA CHROME · cromo líquido 3D =================
    Cara metálica multicapa, bisel de alto contraste y extrusión corta.
    Los reflejos se recortan dentro del glifo: no existe halo de fondo. */
-@keyframes th-aur-sheen{to{background-position:0 0,100% 0}}
+@keyframes th-aur-sheen{to{background-position:100% 0,0 0,0 0}}
 #stage[data-th="aurora"]{
   --hz:210,229,239;
   --depth:rgba(3,12,19,.94);
@@ -290,6 +290,14 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
 #stage[data-th="aurora"] #ttl::before{
   z-index:2;
   background-image:
+    linear-gradient(105deg,
+      transparent 30%,
+      rgba(255,255,255,.10) 40%,
+      rgba(255,255,255,.34) 47%,
+      rgba(255,255,255,.46) 50%,
+      rgba(255,255,255,.34) 53%,
+      rgba(255,255,255,.10) 60%,
+      transparent 70%),
     linear-gradient(180deg,
       rgba(255,255,255,.98) 0%,
       rgba(255,255,255,.82) 3%,
@@ -311,10 +319,10 @@ html[data-lq] #stage:not([data-th]) #ttl::before{
       rgba(255,255,255,.20) 49%,
       transparent 53%,
       transparent 100%);
-  background-blend-mode:screen,screen;
-  background-size:100% 100%,300% 100%;
-  background-position:0 0,0% 0;
-  animation:th-aur-sheen 7s steps(210) infinite alternate;
+  background-blend-mode:screen,screen,screen;
+  background-size:260% 100%,100% 100%,100% 100%;
+  background-position:0% 0,0 0,0 0;
+  animation:th-aur-sheen 6.5s ease-in-out infinite alternate;
   /* Bloom blanco real: solo nace de las altas luces recortadas en el glifo. */
   filter:blur(.038em) brightness(1.78)
     drop-shadow(0 0 .025em rgba(255,255,255,.98))
