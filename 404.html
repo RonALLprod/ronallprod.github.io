@@ -3,6 +3,21 @@
 <title>Página no encontrada · RONALL PROD</title><meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" href="/favicon.png">
+<script>
+(function () {
+  // Compatibility for old private-beat URLs created before the share previews were reverted.
+  var match = location.pathname.match(/^\\/private-beats\\/([^/]+)\\/?$/);
+  if (!match) return;
+  try {
+    var slug = decodeURIComponent(match[1]).toLowerCase();
+    var known = new Set(["vhs","japan","sad","amor-como-el-nuestro","big-poppa","insano","carnaval","arbolito-sabanero-2","you-love-me-yn-jay-type","bazar","trumpet-ponto","navidad-aguila-roja","plo-plo-plo","asereje","sleen","guasca","moonlight","fantom","bum-bum-tan-tan","campanas-mil","corillo","un-verano-en-ny","arabe","alors","click-clack","a-las-2-de-la-manana","bam-bam-bilan","desde-aquel-dia","la-presion","las-divinas","marelina","pimp","rsample-guitar","sponge-bob","ice-spyz","yn-jayy","italian-mambo","vice-city","dripping","encendia","cambio-de-pareja","i-get-money","like-it","rsample-beatt","world-of-music","empieza-el-corazon","free-fire","llegamos-a-la-disco","pa-q-la-pases-bien","tu-no-metes-cabra","italian-mercano-trap","nos-envidian","tura-type-beat","king","nananana","project","ayudame","guzeng","es-epico","gta-sa","drill","no-pares-sigue-que-sigue","mano-brown","un-cafecito","bachateo","peppa-pig","monaco","jay-bassed","bad-bad","estoy-envejeciendo","drive-by","kill-shit","young-wigga","mi-gente","cinema-vintage","perrateo"]);
+    if (known.has(slug)) {
+      location.replace("/private.html#" + encodeURIComponent(slug));
+    }
+  } catch (e) {}
+})();
+</script>
+
 <style>
 html,body{height:100%;margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{min-height:100%;display:grid;place-content:center;gap:14px;text-align:center;padding:24px}
