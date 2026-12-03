@@ -93,10 +93,10 @@ function buildPrivateSharePages(root, site) {
 
     const shareUrl = base + "/private-beats/" + beat.slug + "/";
     const targetUrl = base + "/private.html#" + beat.slug;
-    const kind = beat.category === "trap" ? "Trap" : "Beat";
+    const kind = beat.category === "trap" ? "Trap Beat" : "Beat";
     const details = [kind,beat.bpm ? beat.bpm + " BPM" : "",beat.key || "",beat.duration || ""].filter(Boolean);
-    const description = "Beat privado de " + brand + " · " + details.join(" · ") + ". Abre el catálogo privado para escuchar el preview y solicitarlo.";
-    const title = beat.name + " · Beat privado | " + brand;
+    const description = beat.name + " — " + details.join(" · ") + ". Escucha el preview en el catálogo privado de " + brand + ".";
+    const title = beat.name + " · " + kind + " | " + brand;
     const imageUrl = base + "/" + coverPath;
     const seconds = beat.duration.split(":").reduce((sum,part) => sum * 60 + Number(part || 0),0);
     const isoDuration = seconds ? "PT" + Math.floor(seconds/60) + "M" + Math.round(seconds%60) + "S" : "";
@@ -111,7 +111,7 @@ function buildPrivateSharePages(root, site) {
       '<meta name="description" content="' + escapeHtml(description) + '">',
       '<meta name="robots" content="noindex,nofollow">',
       '<link rel="canonical" href="' + shareUrl + '">',
-      '<meta property="og:type" content="website">',
+      '<meta property="og:type" content="music.song">',
       '<meta property="og:site_name" content="' + escapeHtml(brand) + '">',
       '<meta property="og:locale" content="es_CO">',
       '<meta property="og:url" content="' + shareUrl + '">',
@@ -120,6 +120,8 @@ function buildPrivateSharePages(root, site) {
       '<meta property="og:image" content="' + imageUrl + '">',
       '<meta property="og:image:secure_url" content="' + imageUrl + '">',
       '<meta property="og:image:type" content="image/jpeg">',
+      '<meta property="og:image:width" content="720">',
+      '<meta property="og:image:height" content="720">',
       '<meta property="og:image:alt" content="Portada de ' + escapeHtml(beat.name) + ' · ' + escapeHtml(brand) + '">',
       '<meta name="twitter:card" content="summary_large_image">',
       '<meta name="twitter:title" content="' + escapeHtml(title) + '">',
