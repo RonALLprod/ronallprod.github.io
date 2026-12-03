@@ -6,10 +6,10 @@
 <script>
 (function () {
   // Compatibility for old private-beat URLs created before the share previews were reverted.
-  var match = location.pathname.match(/^\\/private-beats\\/([^/]+)\\/?$/);
-  if (!match) return;
+  var parts = location.pathname.split("/").filter(Boolean);
+  if (parts.length !== 2 || parts[0] !== "private-beats") return;
   try {
-    var slug = decodeURIComponent(match[1]).toLowerCase();
+    var slug = decodeURIComponent(parts[1]).toLowerCase();
     var known = new Set(["vhs","japan","sad","amor-como-el-nuestro","big-poppa","insano","carnaval","arbolito-sabanero-2","you-love-me-yn-jay-type","bazar","trumpet-ponto","navidad-aguila-roja","plo-plo-plo","asereje","sleen","guasca","moonlight","fantom","bum-bum-tan-tan","campanas-mil","corillo","un-verano-en-ny","arabe","alors","click-clack","a-las-2-de-la-manana","bam-bam-bilan","desde-aquel-dia","la-presion","las-divinas","marelina","pimp","rsample-guitar","sponge-bob","ice-spyz","yn-jayy","italian-mambo","vice-city","dripping","encendia","cambio-de-pareja","i-get-money","like-it","rsample-beatt","world-of-music","empieza-el-corazon","free-fire","llegamos-a-la-disco","pa-q-la-pases-bien","tu-no-metes-cabra","italian-mercano-trap","nos-envidian","tura-type-beat","king","nananana","project","ayudame","guzeng","es-epico","gta-sa","drill","no-pares-sigue-que-sigue","mano-brown","un-cafecito","bachateo","peppa-pig","monaco","jay-bassed","bad-bad","estoy-envejeciendo","drive-by","kill-shit","young-wigga","mi-gente","cinema-vintage","perrateo"]);
     if (known.has(slug)) {
       location.replace("/private.html#" + encodeURIComponent(slug));
