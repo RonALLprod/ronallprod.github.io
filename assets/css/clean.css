@@ -454,3 +454,26 @@ html body .rp{stroke:#ece8e1;filter:none}
 html body .art,html body .art img{box-shadow:0 40px 90px -30px #000}
 html body .art::before,html body .art::after{box-shadow:none!important}
 html body .glass,html body .nav-wrap,html body aside.side{box-shadow:none!important}
+
+/* V78 — carbón FL: carmesí mate integrado (sin neón) */
+:root{--red:#c0161d;--red-2:#8c1117;--red-3:#4a080c;--red-glow:transparent}
+html body .kicker::before{background:linear-gradient(90deg,#c0161d,transparent)}
+html body .meta span{border-right-color:rgba(192,22,29,.55)}
+html body .btn.fill,html body .license-window-body .buy .btn.fill{background:linear-gradient(180deg,#b3151c,#7a0f14);color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 28px -14px #000}
+html body .btn.fill:hover{background:linear-gradient(180deg,#c91b23,#8c1117)}
+html body .chip.on{background:linear-gradient(180deg,#a8141b,#6e0d12);color:#fff;border-color:rgba(255,255,255,.16)}
+html body .cnt{background:#b3151c;color:#fff}
+html body .rp{stroke:#d1242b}
+html body .mini .bar i{background:linear-gradient(90deg,#7a0f14,#d1242b)}
+html body .license-launch{border-color:rgba(192,22,29,.6);background:rgba(122,15,20,.14)}
+html body .license-launch:hover{background:#b3151c;color:#fff;border-color:#b3151c}
+html body .license-launch:hover .launch-k,html body .license-launch:hover i{color:#fff}
+html body .grid:not(.list) .bc{border-color:rgba(255,255,255,.08)}
+html body .grid:not(.list) .bc:hover,html body .grid:not(.list) .bc.sel{border-color:rgba(209,36,43,.85);box-shadow:0 0 0 1px rgba(192,22,29,.5),0 24px 50px -24px #000}
+html body .bc-ty{background:rgba(10,10,10,.72);border-color:rgba(192,22,29,.6)}
+html body .license-layer .license-window .lic.sel{border-color:#c0161d;background:linear-gradient(135deg,rgba(122,15,20,.4),rgba(122,15,20,.08));box-shadow:none}
+html body .license-window .lic.sel::before{border-color:#d1242b;background:radial-gradient(circle,#d1242b 0 40%,transparent 46%)}
+html body .license-window .lic em{background:#b3151c;color:#fff}
+html body .nav .ind{background:#ece8e1}
+html body #nav button.on::after,html body .nav button.on i{color:#7a0f14}
+html body .art{box-shadow:0 40px 90px -30px #000,0 0 0 1px rgba(255,255,255,.06)}
