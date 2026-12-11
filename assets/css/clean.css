@@ -375,3 +375,49 @@ html body .license-window .lic .lf{font-family:var(--ui);font-weight:600;letter-
 html body .grid:not(.list) .bc-i::after{background:linear-gradient(to top,rgba(0,0,0,.96) 0%,rgba(0,0,0,.84) 30%,rgba(0,0,0,.42) 56%,transparent 80%)}
 html body .grid:not(.list) .bc-b h3{text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.6)}
 html body .grid:not(.list) .bc-b p{color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.9)}
+
+
+/* ═════════ V75 · Sin solapamiento al cambiar de sección ═════════
+   La sección que sale se desvanece con una transición (no con una animación): si el navegador
+   o el modo "reducir movimiento" no ejecuta keyframes, igual queda en opacity 0 y no tapa a la nueva. */
+html body .view.leave{
+  animation:none!important;opacity:0;pointer-events:none;
+  transform:translate3d(calc(var(--dir,1)*-28px),0,0);
+  transition:opacity .26s ease-out,transform .26s ease-out
+}
+html.rm body .view.leave{transition:none}
+
+/* ═════════ V75 · Fondo de mármol suave ═════════ */
+html body .scene{
+  background:
+    radial-gradient(70% 55% at 3% 106%,rgba(150,14,24,.34),transparent 70%),
+    linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,.52)),
+    url(../img/marble.jpg) center/cover no-repeat,#050505
+}
+
+/* ═════════ V75 · Paleta: rojo FL Studio como tono de acento ═════════
+   Blanco y negro mandan; el rojo marca lo activo, lo sonando y la acción principal. */
+:root{
+  --red:#e02a33;--red-2:#a3151c;--red-3:#5c0c11;--red-glow:rgba(224,42,51,.45);
+  --bloom:0 0 26px rgba(255,255,255,.32),0 0 90px rgba(224,42,51,.2)
+}
+::selection{background:var(--red);color:#fff}
+html body :focus-visible{outline:2px solid var(--red);outline-offset:3px}
+html body .ind{box-shadow:0 0 18px rgba(224,42,51,.5),0 0 48px rgba(224,42,51,.24),inset 0 1px 0 #fff}
+html body .rp{stroke:var(--red);filter:drop-shadow(0 0 6px var(--red-glow))}
+html body .play{box-shadow:0 0 0 1px rgba(255,255,255,.7),0 0 64px rgba(224,42,51,.4),0 26px 50px -10px #000}
+html body .mini .bar i{background:linear-gradient(90deg,var(--red-2),var(--red));box-shadow:0 0 14px var(--red-glow)}
+html body .cnt{background:var(--red);color:#fff;box-shadow:0 0 18px var(--red-glow)}
+html body .chip.on{background:linear-gradient(180deg,var(--red),var(--red-2));color:#fff;border-color:rgba(255,130,135,.55);box-shadow:0 0 24px -4px var(--red-glow),inset 0 1px 0 rgba(255,255,255,.35)}
+@keyframes cleanChipGlow{from{box-shadow:0 0 14px rgba(224,42,51,.25),inset 0 1px 0 rgba(255,255,255,.35)}to{box-shadow:0 0 30px rgba(224,42,51,.62),inset 0 1px 0 rgba(255,255,255,.35)}}
+@keyframes cleanRing{from{outline-color:rgba(224,42,51,.7);outline-offset:0}to{outline-color:rgba(224,42,51,0);outline-offset:16px}}
+html body .grid:not(.list) .bc.sel{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 44px -8px var(--red-glow)}
+html body .btn.fill{background:linear-gradient(180deg,#f03a43,var(--red-2));color:#fff;border-color:rgba(255,130,135,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 38px -12px var(--red-glow)}
+html body .btn.fill:hover{filter:brightness(1.12)}
+html body .btn.fill::after{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%)}
+/* panel de licencias: selección en rojo */
+html body .license-layer .license-window .lic.sel{border-color:var(--red);background:linear-gradient(135deg,rgba(224,42,51,.22),rgba(224,42,51,.05));box-shadow:0 0 0 1px rgba(224,42,51,.55),0 0 42px -12px var(--red-glow)}
+html body .license-window .lic.sel::before{border-color:var(--red);background:radial-gradient(circle,var(--red) 0 40%,transparent 46%);box-shadow:0 0 14px var(--red-glow)}
+html body .license-window-body .buy .btn.fill{background:linear-gradient(180deg,#f03a43,var(--red-2));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 38px -12px var(--red-glow)}
+html body .license-window-body .buy{border-top-color:rgba(224,42,51,.55)}
+html body .license-window .lic em{background:var(--red);color:#fff}
