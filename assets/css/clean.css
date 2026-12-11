@@ -477,3 +477,29 @@ html body .license-window .lic em{background:#b3151c;color:#fff}
 html body .nav .ind{background:#ece8e1}
 html body #nav button.on::after,html body .nav button.on i{color:#7a0f14}
 html body .art{box-shadow:0 40px 90px -30px #000,0 0 0 1px rgba(255,255,255,.06)}
+
+/* V79 — contraste, bloom de texto y rojo, fondo reflejo de la portada */
+:root{--red:#d3141c;--red-2:#98101a;--bloomT:0 0 14px rgba(255,255,255,.38),0 0 38px rgba(255,255,255,.16);--bloomR:0 0 12px rgba(255,40,50,.7),0 0 34px rgba(220,20,30,.4)}
+html body .scene{background:url(../img/bg.jpg) center/cover no-repeat #020203!important;filter:contrast(1.18) saturate(1.25)}
+html body .scene .bgc{display:block!important;background-size:cover!important;inset:-14%;opacity:0;transform:scale(1.25) scaleY(-1);filter:blur(46px) saturate(1.5) brightness(.95) contrast(1.15);transition:opacity 1.4s ease;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.2),#000 75%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.2),#000 75%);animation:none!important}
+html body .scene .bgc.on{opacity:.62!important}
+html body #ttl,html body .h2{text-shadow:var(--bloomT)!important;color:#fff}
+html body .meta span,html body .kicker,html body .bc-i h3,html body .nav button,html body .nav a,html body .tgs button,html body .lic .ln,html body .cnt2{text-shadow:0 0 12px rgba(255,255,255,.28)}
+html body .meta span:last-child,html body .kicker,html body p,html body .bc-i p{color:rgba(255,255,255,.92)}
+html body .nav button.on,html body .nav a.on{text-shadow:none}
+html body .mq span:nth-child(3n){text-shadow:var(--bloomT)}
+html body .kicker::before{box-shadow:var(--bloomR)}
+html body .meta span{border-right-color:rgba(211,20,28,.8)}
+html body .btn.fill,html body .license-window-body .buy .btn.fill{background:linear-gradient(180deg,#d3141c,#8a0e15);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 26px -4px rgba(255,30,40,.55),0 14px 30px -14px #000}
+html body .chip.on{background:linear-gradient(180deg,#d3141c,#8a0e15);box-shadow:0 0 22px -4px rgba(255,30,40,.55)}
+html body .cnt{background:#d3141c;box-shadow:0 0 16px rgba(255,30,40,.7)}
+html body .rp{stroke:#ff2a35;filter:drop-shadow(0 0 7px rgba(255,40,50,.8))}
+html body .mini .bar i{background:linear-gradient(90deg,#8a0e15,#ff2a35);box-shadow:0 0 14px rgba(255,40,50,.7)}
+html body .license-launch{border-color:rgba(255,40,50,.75);background:rgba(160,14,22,.2);box-shadow:0 0 28px -8px rgba(255,30,40,.6),inset 0 0 18px -8px rgba(255,30,40,.5)!important}
+html body .license-launch:hover{background:#d3141c;box-shadow:0 0 36px -2px rgba(255,30,40,.8)!important}
+html body .grid:not(.list) .bc:hover,html body .grid:not(.list) .bc.sel{border-color:#ff2a35;box-shadow:0 0 0 1px rgba(255,40,50,.6),0 0 40px -8px rgba(255,30,40,.55),0 24px 50px -24px #000}
+html body .bc-ty{border-color:rgba(255,40,50,.8);box-shadow:0 0 12px -2px rgba(255,30,40,.5)}
+html body .license-layer .license-window .lic.sel{border-color:#ff2a35;box-shadow:0 0 30px -8px rgba(255,30,40,.65)}
+html body .license-window .lic em{background:#d3141c;box-shadow:0 0 12px rgba(255,30,40,.7)}
+html:not(.zz) body .scene .bgc.on,html:not(.zz) body .scene .bgc{filter:blur(46px) saturate(1.5) brightness(.95) contrast(1.15)!important;transform:scale(1.25) scaleY(-1)!important;opacity:.62}
+html:not(.zz) body .scene .bgc:not(.on){opacity:0}
