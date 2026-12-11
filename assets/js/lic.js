@@ -7,7 +7,7 @@
  R.licUI=(beat,box,onChange)=>{let sel=beat.licenses.find(k=>R.avail(beat,k))||null;
   box.setAttribute('role','radiogroup');
   box.innerHTML=beat.licenses.map(k=>{const L=S.licenses[k],a=R.avail(beat,k);
-   return`<label class="lic ${a?'':'off'}" data-k="${k}"><input type="radio" name="lic-${R.esc(beat.id)}" value="${k}" ${a?'':'disabled'}>${L.tag&&a?`<em>${R.esc(L.tag)}</em>`:''}<span class="ln">${L.name}</span><span class="lpw"><span class="lp">${a?R.money(R.price(beat,k)):'—'}</span>${a&&R.was(beat,k)?`<s class="wp" aria-label="Antes ${R.money(R.was(beat,k))}">${R.money(R.was(beat,k))}</s>`:''}</span><span class="lf">${a?L.formats.join(' + '):'Vendida'}</span><span class="ld">${R.esc(L.desc)}</span></label>`}).join('');
+   return`<label class="lic ${a?'':'off'}" data-k="${k}"><input type="radio" name="lic-${R.esc(beat.id)}" value="${k}" ${a?'':'disabled'}>${L.tag&&a?`<em>${R.esc(L.tag)}</em>`:''}<span class="ln">${L.name}</span><span class="lpw"><span class="lp">${a?R.money(R.price(beat,k)):'—'}</span>${a&&R.was(beat,k)?`<s class="wp" aria-label="Antes ${R.money(R.was(beat,k))}">${R.money(R.was(beat,k))}</s>`:''}</span><span class="lf">${a?R.esc(L.formats.join(' + ')+(L.limit?' · '+L.limit:'')):'Vendida'}</span><span class="ld">${R.esc(L.desc)}</span></label>`}).join('');
   const paint=()=>R.$$('.lic',box).forEach(l=>{const on=l.dataset.k===sel;l.classList.toggle('sel',on);const i=l.querySelector('input');i.checked=on});
   const pick=k=>{sel=k;paint();onChange&&onChange(sel)};
   box.onclick=e=>{const l=e.target.closest('.lic');if(!l||l.classList.contains('off'))return;e.preventDefault();pick(l.dataset.k)};

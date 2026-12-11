@@ -1,6 +1,42 @@
 {
  "beats": [
   {
+   "id": "la-cama-vacia",
+   "slug": "la-cama-vacia",
+   "name": "LA CAMA VACÍA",
+   "type": "Trap Latino",
+   "genre": "Detroit trap",
+   "bpm": 99,
+   "key": "D# minor",
+   "duration": 127.6,
+   "preview": "public-audio/la-cama-vacia.bin",
+   "cover": "public-img/la-cama-vacia-1200.jpg",
+   "thumb": "public-img/la-cama-vacia-640.jpg",
+   "visibility": "public",
+   "active": true,
+   "exclusiveSold": false,
+   "licenses": [
+    "basic",
+    "premium",
+    "unlimited",
+    "exclusive"
+   ],
+   "prices": {
+    "basic": 20,
+    "premium": 35,
+    "unlimited": 70,
+    "exclusive": 500
+   },
+   "created": "2026-12-11",
+   "tags": [
+    "trap latino",
+    "detroit",
+    "trap",
+    "dark",
+    "la cama vacia"
+   ]
+  },
+  {
    "id": "click-clack",
    "slug": "click-clack",
    "name": "CLICK CLACK",
