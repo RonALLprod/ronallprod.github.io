@@ -390,7 +390,7 @@ html.rm body .view.leave{transition:none}
 /* ═════════ V75 · Fondo de mármol suave ═════════ */
 html body .scene{
   background:
-    radial-gradient(70% 55% at 3% 106%,rgba(150,14,24,.34),transparent 70%),
+    radial-gradient(70% 55% at 3% 106%,rgba(233,230,224,.34),transparent 70%),
     linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,.52)),
     url(../img/marble.jpg) center/cover no-repeat,#050505
 }
@@ -398,33 +398,33 @@ html body .scene{
 /* ═════════ V75 · Paleta: rojo FL Studio como tono de acento ═════════
    Blanco y negro mandan; el rojo marca lo activo, lo sonando y la acción principal. */
 :root{
-  --red:#e02a33;--red-2:#a3151c;--red-3:#5c0c11;--red-glow:rgba(224,42,51,.45);
-  --bloom:0 0 26px rgba(255,255,255,.32),0 0 90px rgba(224,42,51,.2)
+  --red:#e02a33;--red-2:#a3151c;--red-3:#5c0c11;--red-glow:rgba(233,230,224,.45);
+  --bloom:0 0 26px rgba(255,255,255,.32),0 0 90px rgba(233,230,224,.2)
 }
 ::selection{background:var(--red);color:#fff}
 html body :focus-visible{outline:2px solid var(--red);outline-offset:3px}
-html body .ind{box-shadow:0 0 18px rgba(224,42,51,.5),0 0 48px rgba(224,42,51,.24),inset 0 1px 0 #fff}
+html body .ind{box-shadow:0 0 18px rgba(233,230,224,.5),0 0 48px rgba(233,230,224,.24),inset 0 1px 0 #fff}
 html body .rp{stroke:var(--red);filter:drop-shadow(0 0 6px var(--red-glow))}
-html body .play{box-shadow:0 0 0 1px rgba(255,255,255,.7),0 0 64px rgba(224,42,51,.4),0 26px 50px -10px #000}
+html body .play{box-shadow:0 0 0 1px rgba(255,255,255,.7),0 0 64px rgba(233,230,224,.4),0 26px 50px -10px #000}
 html body .mini .bar i{background:linear-gradient(90deg,var(--red-2),var(--red));box-shadow:0 0 14px var(--red-glow)}
 html body .cnt{background:var(--red);color:#fff;box-shadow:0 0 18px var(--red-glow)}
 html body .chip.on{background:linear-gradient(180deg,var(--red),var(--red-2));color:#fff;border-color:rgba(255,130,135,.55);box-shadow:0 0 24px -4px var(--red-glow),inset 0 1px 0 rgba(255,255,255,.35)}
-@keyframes cleanChipGlow{from{box-shadow:0 0 14px rgba(224,42,51,.25),inset 0 1px 0 rgba(255,255,255,.35)}to{box-shadow:0 0 30px rgba(224,42,51,.62),inset 0 1px 0 rgba(255,255,255,.35)}}
-@keyframes cleanRing{from{outline-color:rgba(224,42,51,.7);outline-offset:0}to{outline-color:rgba(224,42,51,0);outline-offset:16px}}
+@keyframes cleanChipGlow{from{box-shadow:0 0 14px rgba(233,230,224,.25),inset 0 1px 0 rgba(255,255,255,.35)}to{box-shadow:0 0 30px rgba(233,230,224,.62),inset 0 1px 0 rgba(255,255,255,.35)}}
+@keyframes cleanRing{from{outline-color:rgba(233,230,224,.7);outline-offset:0}to{outline-color:rgba(233,230,224,0);outline-offset:16px}}
 html body .grid:not(.list) .bc.sel{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 44px -8px var(--red-glow)}
-html body .btn.fill{background:linear-gradient(180deg,#f03a43,var(--red-2));color:#fff;border-color:rgba(255,130,135,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 38px -12px var(--red-glow)}
+html body .btn.fill{background:linear-gradient(180deg,#ffffff,var(--red-2));color:#fff;border-color:rgba(255,130,135,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 38px -12px var(--red-glow)}
 html body .btn.fill:hover{filter:brightness(1.12)}
 html body .btn.fill::after{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%)}
 /* panel de licencias: selección en rojo */
-html body .license-layer .license-window .lic.sel{border-color:var(--red);background:linear-gradient(135deg,rgba(224,42,51,.22),rgba(224,42,51,.05));box-shadow:0 0 0 1px rgba(224,42,51,.55),0 0 42px -12px var(--red-glow)}
+html body .license-layer .license-window .lic.sel{border-color:var(--red);background:linear-gradient(135deg,rgba(233,230,224,.22),rgba(233,230,224,.05));box-shadow:0 0 0 1px rgba(233,230,224,.55),0 0 42px -12px var(--red-glow)}
 html body .license-window .lic.sel::before{border-color:var(--red);background:radial-gradient(circle,var(--red) 0 40%,transparent 46%);box-shadow:0 0 14px var(--red-glow)}
-html body .license-window-body .buy .btn.fill{background:linear-gradient(180deg,#f03a43,var(--red-2));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 38px -12px var(--red-glow)}
-html body .license-window-body .buy{border-top-color:rgba(224,42,51,.55)}
+html body .license-window-body .buy .btn.fill{background:linear-gradient(180deg,#ffffff,var(--red-2));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 38px -12px var(--red-glow)}
+html body .license-window-body .buy{border-top-color:rgba(233,230,224,.55)}
 html body .license-window .lic em{background:var(--red);color:#fff}
 
 /* V76 — paleta sobria: carbón + marfil, carmesí solo como acento mínimo */
-:root{--red:#b3262d;--red-2:#7a161b;--red-3:#3d0a0d;--red-glow:rgba(179,38,45,.18);--bloom:none}
-html body .scene{background:radial-gradient(60% 45% at 2% 108%,rgba(120,14,20,.16),transparent 70%),linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.34)),url(../img/marble.jpg) center/cover no-repeat,#030303}
+:root{--red:#b3262d;--red-2:#7a161b;--red-3:#3d0a0d;--red-glow:rgba(233,230,224,.18);--bloom:none}
+html body .scene{background:radial-gradient(60% 45% at 2% 108%,rgba(233,230,224,.16),transparent 70%),linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.34)),url(../img/marble.jpg) center/cover no-repeat,#030303}
 html body .btn.fill,html body .license-window-body .buy .btn.fill{background:#ece8e1;color:#0a0a0a;border-color:transparent;box-shadow:0 10px 28px -14px rgba(0,0,0,.8)}
 html body .btn.fill:hover{background:#fff}
 html body .chip.on{background:rgba(236,232,225,.1);color:#fff;border-color:rgba(236,232,225,.55);box-shadow:none}
@@ -436,3 +436,21 @@ html body .grid:not(.list) .bc.sel{border-color:rgba(236,232,225,.6);box-shadow:
 html body .license-layer .license-window .lic.sel{border-color:rgba(236,232,225,.7);background:rgba(236,232,225,.07);box-shadow:none}
 html body .license-window .lic.sel::before{border-color:#ece8e1;background:radial-gradient(circle,#ece8e1 0 40%,transparent 46%);box-shadow:none}
 html body .license-window .lic em{background:var(--red);color:#fff}
+
+/* V77 — mate, monocromo, sin rojo ni brillos */
+:root{--red:#e9e6e0;--red-2:#9c9892;--red-3:#2a2a2c;--red-glow:transparent;--bloom:none}
+html body .scene{background:url(../img/bg.jpg) center/cover no-repeat #040405!important}
+html body .scene::before,html body .scene::after{display:none!important}
+html body #ttl,html body .h2,html body .st,html body .kicker,html body .mq span{text-shadow:none!important}
+html body .meta span{border-right-color:rgba(255,255,255,.18)}
+html body .play{box-shadow:0 18px 40px -14px #000}
+html body .license-launch{border-radius:12px;border:1px solid rgba(255,255,255,.22);box-shadow:none!important;background:rgba(255,255,255,.04)}
+html body .license-launch::before,html body .license-launch::after{display:none!important}
+html body .license-launch:hover{background:#ece8e1;color:#0a0a0a;border-color:#ece8e1;box-shadow:none!important}
+html body .ind{box-shadow:none!important;background:#ece8e1}
+html body .cnt{background:#ece8e1;color:#0a0a0a;box-shadow:none}
+html body .chip.on{background:#ece8e1;color:#0a0a0a;border-color:#ece8e1}
+html body .rp{stroke:#ece8e1;filter:none}
+html body .art,html body .art img{box-shadow:0 40px 90px -30px #000}
+html body .art::before,html body .art::after{box-shadow:none!important}
+html body .glass,html body .nav-wrap,html body aside.side{box-shadow:none!important}
