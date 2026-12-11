@@ -25,7 +25,7 @@ setTimeout(hideIntro, 4200);
 let beats = [];
 bump(.55);
 try {
-  const r = (await window.__cat) || await fetch('data/beats.public.json', { cache: 'default' });
+  const r = (await window.__cat) || await fetch('data/beats.public.json?t=' + Date.now(), { cache: 'no-cache' });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   beats = ((await r.json()).beats || []).filter(b => b.active !== false);
 } catch (e) {

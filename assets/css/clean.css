@@ -421,3 +421,18 @@ html body .license-window .lic.sel::before{border-color:var(--red);background:ra
 html body .license-window-body .buy .btn.fill{background:linear-gradient(180deg,#f03a43,var(--red-2));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 38px -12px var(--red-glow)}
 html body .license-window-body .buy{border-top-color:rgba(224,42,51,.55)}
 html body .license-window .lic em{background:var(--red);color:#fff}
+
+/* V76 — paleta sobria: carbón + marfil, carmesí solo como acento mínimo */
+:root{--red:#b3262d;--red-2:#7a161b;--red-3:#3d0a0d;--red-glow:rgba(179,38,45,.18);--bloom:none}
+html body .scene{background:radial-gradient(60% 45% at 2% 108%,rgba(120,14,20,.16),transparent 70%),linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.34)),url(../img/marble.jpg) center/cover no-repeat,#030303}
+html body .btn.fill,html body .license-window-body .buy .btn.fill{background:#ece8e1;color:#0a0a0a;border-color:transparent;box-shadow:0 10px 28px -14px rgba(0,0,0,.8)}
+html body .btn.fill:hover{background:#fff}
+html body .chip.on{background:rgba(236,232,225,.1);color:#fff;border-color:rgba(236,232,225,.55);box-shadow:none}
+html body .cnt{background:var(--red);box-shadow:none}
+html body .rp{filter:none}
+html body .play,html body .mini .bar i{box-shadow:none}
+html body .mini .bar i{background:var(--red)}
+html body .grid:not(.list) .bc.sel{border-color:rgba(236,232,225,.6);box-shadow:0 0 0 1px rgba(236,232,225,.25)}
+html body .license-layer .license-window .lic.sel{border-color:rgba(236,232,225,.7);background:rgba(236,232,225,.07);box-shadow:none}
+html body .license-window .lic.sel::before{border-color:#ece8e1;background:radial-gradient(circle,#ece8e1 0 40%,transparent 46%);box-shadow:none}
+html body .license-window .lic em{background:var(--red);color:#fff}
