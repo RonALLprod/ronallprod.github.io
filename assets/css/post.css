@@ -1,39 +1,32 @@
-/* V80 · POST (negro profundo; la luz toma el color de su origen) */
-.post-art-cv,.post-bg-cv{position:absolute;pointer-events:none;display:block}
-.post-art-cv{inset:0;width:100%;height:100%;border-radius:inherit;z-index:2}
-.post-bg-cv{inset:0;width:100%;height:100%;z-index:1}
+/* V82 · negro puro, luz con el color de la portada y movimiento solo con el bajo */
+.post-art-cv{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:2;pointer-events:none;display:block}
 html.post-art body .art img#cimg{opacity:0}
-html.post-bg body .scene{filter:none}
-html.post-bg body .scene .bgc{display:none!important}
-html.post-art body .art{box-shadow:0 30px 70px -30px #000}
-/* luz ambiente: la misma portada desenfocada, así cada lado brilla con su propio color */
-.post-halo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0;filter:blur(46px) saturate(1.5) brightness(1.1);opacity:calc(.72 + var(--hit,0)*.28);transform:scale(1.07)}
-html.post-art body .art-w :is(.art-sh),html.post-art body .art::before,html.post-art body .art::after,html.post-art body .art-fl{display:none}
 
-/* bloom: cada elemento emite su propio color (currentColor) */
-html body :is(#v-home #ttl .l,.view .h2 .l){text-shadow:0 0 6px rgba(255,255,255,.55),0 0 20px rgba(255,255,255,calc(.34 + var(--hit,0)*.3)),0 0 56px rgba(255,255,255,calc(.18 + var(--hit,0)*.2))}
-html body :is(.kicker,.meta span,.tgs button,.lnk,.brand b,.nav [data-go]:not(.on),.sec-h,.cnt2,.mq,.bc h3,.bc-pr,.tot){text-shadow:0 0 8px color-mix(in srgb,currentColor 55%,transparent),0 0 22px color-mix(in srgb,currentColor 25%,transparent)}
-html body :is(.ib,.cartb,.nav [data-go]) svg{filter:drop-shadow(0 0 5px color-mix(in srgb,currentColor 55%,transparent))}
-html body .nav .ind.on{box-shadow:0 0 14px rgba(233,230,224,.42),0 0 36px rgba(233,230,224,.18)}
-html body .play{box-shadow:0 0 16px rgba(255,255,255,.55),0 0 calc(44px + var(--hit,0)*40px) rgba(255,255,255,.28)}
-html body .cartb .cnt{box-shadow:0 0 10px var(--red),0 0 24px color-mix(in srgb,var(--red) 55%,transparent)}
-html body .btn.fill{box-shadow:0 0 18px rgba(233,230,224,.3)}
-html body .brand img{box-shadow:0 0 16px rgba(233,230,224,.3)}
+/* fondo: sin fotos ni texturas */
+html.post-bg body .scene{background:#000!important;filter:none!important}
+html.post-bg body .scene>:not(.post-amb){display:none!important}
+.post-amb{position:absolute;inset:0;overflow:hidden}
+.post-amb i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;--c:120,120,120;
+ background:radial-gradient(closest-side,rgba(var(--c),.2),rgba(var(--c),.11) 28%,rgba(var(--c),.045) 52%,rgba(var(--c),.012) 76%,transparent);
+ opacity:calc(.5 + var(--hit,0)*.5);transform:scale(calc(1 + var(--hit,0)*.09))}
+.post-amb i:nth-child(1){left:calc(68% - 68vmax);top:calc(46% - 45vmax)}
+.post-amb i:nth-child(2){left:calc(72% - 30vmax);top:calc(46% - 45vmax)}
+.post-amb i:nth-child(3){left:calc(70% - 45vmax);top:calc(46% - 70vmax)}
+.post-amb i:nth-child(4){left:calc(70% - 45vmax);top:calc(46% - 22vmax)}
+@media (max-width:700px){.post-amb i:nth-child(n){width:150vmax;height:150vmax;left:calc(50% - 75vmax);top:calc(30% - 75vmax)}
+ .post-amb i:nth-child(1){left:calc(20% - 75vmax)}.post-amb i:nth-child(2){left:calc(85% - 75vmax)}.post-amb i:nth-child(3){top:calc(8% - 75vmax)}.post-amb i:nth-child(4){top:calc(62% - 75vmax)}}
 
-/* grano de película */
-.post-grain{position:fixed;inset:-160px;z-index:60;pointer-events:none;opacity:.06;mix-blend-mode:screen;animation:postGrain .5s steps(1) infinite}
-@keyframes postGrain{0%{transform:translate3d(0,0,0)}20%{transform:translate3d(-70px,40px,0)}40%{transform:translate3d(55px,-90px,0)}60%{transform:translate3d(-30px,-45px,0)}80%{transform:translate3d(90px,70px,0)}}
+/* portada: marco limpio y quieto; el movimiento vive dentro del cuadro */
+html.post-art body .art-w,html.post-art body #v-home .art-w,html.post-art body #v-home .art-w:hover{animation:none;rotate:none;translate:none;scale:none;transform:scale(calc(1 + var(--z,0)*.45)) translateX(var(--sx,0px))!important}
+html.post-art body .art-w::before,html.post-art body .art-w::after,html.post-art body .art-w .art-sh,html.post-art body .art::before,html.post-art body .art::after,html.post-art body .art-fl{display:none!important}
+html.post-art body .art{transform:none!important;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 80px -40px #000}
 
-/* barrido de obturador entre secciones */
-.post-wipe{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden;visibility:hidden}
-.post-wipe i{position:absolute;top:-10%;bottom:-10%;left:0;width:46%;transform:translate3d(-160%,0,0) skewX(-16deg)}
-.post-wipe i:nth-child(1){width:14%;background:linear-gradient(90deg,transparent,rgba(233,230,224,.35),transparent)}
-.post-wipe i:nth-child(2){width:60%;background:linear-gradient(90deg,transparent,rgba(0,0,0,.92) 45%,transparent)}
-.post-wipe.go{visibility:visible}
-.post-wipe.go i{animation:postWipe .55s cubic-bezier(.7,0,.2,1) both}
-.post-wipe.go i:nth-child(1){animation-delay:.06s}
-@keyframes postWipe{from{transform:translate3d(-160%,0,0) skewX(-16deg)}to{transform:translate3d(330%,0,0) skewX(-16deg)}}
-html.lite .post-grain,html.lite .post-wipe,html.rm .post-grain,html.rm .post-wipe{display:none}
+/* título: glow de varias capas que se abre con el bajo */
+html body #v-home #ttl{transform:scale(calc(1 + var(--z,0)*.3));transform-origin:0 60%}
+html body :is(#v-home #ttl .l,.view .h2 .l){translate:none;transform:none;text-shadow:0 0 4px rgba(255,255,255,calc(.35 + var(--hit,0)*.55)),0 0 18px rgba(255,255,255,calc(.18 + var(--hit,0)*.5)),0 0 54px rgba(255,255,255,calc(.08 + var(--hit,0)*.38))}
+html body .play{box-shadow:0 0 calc(10px + var(--hit,0)*26px) rgba(255,255,255,calc(.3 + var(--hit,0)*.5)),0 0 calc(30px + var(--hit,0)*60px) rgba(255,255,255,calc(.12 + var(--hit,0)*.3))}
+html body .nav .ind.on{box-shadow:0 0 14px rgba(233,230,224,.35)}
+html body .cartb .cnt{box-shadow:0 0 12px var(--red)}
 
 /* acciones del beat: fila fija [play · licencia · compartir · copiar] y el enlace debajo */
 html body #v-home .hero .acts{display:grid;grid-template-columns:auto minmax(0,1fr) 46px 46px;align-items:center;gap:14px 10px;width:410px;max-width:min(100%,calc(100vw - 32px))}
@@ -48,7 +41,4 @@ html body #v-home .hero .acts .ib{width:46px;height:46px;min-width:46px;border-r
 html body #v-home .hero .acts .lnk{grid-area:2/2/auto/-1;justify-self:start;white-space:nowrap}
 html body #v-home .hero .meta span{translate:none;rotate:none;transform:none}
 
-/* líneas de escaneo y viñeta de cámara sobre todo el cuadro */
-html body::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),radial-gradient(130% 100% at 55% 45%,transparent 55%,rgba(0,0,0,.6))}
-html.lite body::after,html.rm body::after{display:none}
 html body #v-home .hero .acts .license-launch{animation:none!important;outline:0!important}
