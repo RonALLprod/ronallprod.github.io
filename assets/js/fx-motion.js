@@ -13,8 +13,32 @@
   const shakes = [];
   let tIdle = rnd(0, 200), kickRel = 0.12, prevX = 0, prevY = 0, first = true;
   const arts = new Set();                         // {el, rx, ry, spx, spy, hover}
-  let eqs = [], eqT = 0, titleEls = [], titleT = 0;
-  const DEPTH = e => e.matches('h1') ? -0.55 : e.matches('.buy') ? 0.22 : e.matches('.marq') ? 0.35 : -0.28;
+  let eqs = [], eqT = 0, gEls = [], gT = 0;
+  const gPrev = new Set();
+  const GROUPS = [
+    { sel: '#ttl,#bp-ttl', cam: -0.55, drift: 3, shake: 1.2, pend: -0.45, origin: '50% -120%' },
+    { sel: '.info .meta,.info .tgs', cam: -0.28, drift: 2.5, shake: 1 },
+    { sel: '.buy', cam: 0.22, drift: 3, shake: 0.8 },
+    { sel: '.marq', cam: 0.35, drift: 0, shake: 0.5 },
+    { sel: '.h2,.sec-h,.bc-b h3,.tot,.license-window h2', cam: -0.2, drift: 2.5, shake: 1.1 },
+    { sel: '.kicker,.lbl,.lnk,.foot a,.bc-pr,.cnt2', cam: -0.12, drift: 2, shake: 0.9 },
+    { sel: '.btn,.ib,.chip,.cartb,.seg,.sbx,.lic,.bc-pl,.play', cam: 0.1, drift: 2.5, shake: 0.8, pend: 0.5, origin: '50% 0' },
+    { sel: '.ib svg,.cartb svg,.sbx svg,.btn svg,.bc-go svg', cam: 0, drift: 1.6, shake: 1.4, pend: 1.6 },
+    { sel: '.bc', cam: 0.08, drift: 3.5, shake: 0.9, pend: 0.25, origin: '50% 0' }
+  ];
+  function gRefresh() {
+    const Hh = innerHeight, Ww = innerWidth, next = new Set(), list = [];
+    for (const g of GROUPS) D.querySelectorAll(g.sel).forEach(el => {
+      if (next.has(el) || el.closest('.dock,.mini,.drawer,.view:not(.active):not(.leave)')) return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.bottom < -120 || r.top > Hh + 120 || r.right < -120 || r.left > Ww + 120) return;
+      next.add(el); if (el.__fxs === undefined) el.__fxs = rnd(0, 200);
+      list.push([el, g, el.__fxs]);
+    });
+    for (const el of gPrev) if (!next.has(el)) { el.style.translate = ''; el.style.rotate = ''; }
+    gPrev.clear(); next.forEach(e => gPrev.add(e)); gEls = list;
+    for (const a of arts) { const im = a.el.querySelector('img'); if (im) a.el.style.setProperty('--ar', getComputedStyle(im).borderTopLeftRadius); }
+  }
   const target = { x: 0, y: 0 };
   let punch = 0, pa = 0, pv = 0, side = 1;   // golpe instantáneo y péndulo (ángulo, velocidad)
 
@@ -97,12 +121,13 @@
       const dr = cfg.drift * m;
       let x = fbm(tIdle * 0.36) * 0.038 * dr, y = fbm(tIdle * 0.29 + 50) * 0.030 * dr, r = fbm(tIdle * 0.21 + 99) * 0.013 * dr;
       let z = fbm(tIdle * 0.16 + 7) * 0.036 * dr;
+      let shx = 0, shy = 0;
       for (let i = shakes.length - 1; i >= 0; i--) {
         const s = shakes[i]; s.t += dt;
         const e = Math.exp(-s.t / s.tau);
         if (e < 0.012) { shakes.splice(i, 1); continue; }
         const w1 = Math.sin(TAU * s.f * s.t + s.p), w2 = Math.sin(TAU * s.f * 1.37 * s.t + s.p2);
-        x += s.ax * w1 * e; y += s.ay * w2 * e; r += s.ar * w1 * e;
+        x += s.ax * w1 * e; y += s.ay * w2 * e; r += s.ar * w1 * e; shx += s.ax * w1 * e; shy += s.ay * w2 * e;
       }
       x += S.px * 0.005 * m; y += S.py * 0.004 * m;
       punch *= Math.exp(-dt / Math.max(0.04, cfg.release));
@@ -136,12 +161,20 @@
         el.style.transform = `perspective(1300px) translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) translateY(${-half}px) rotate(${swing.toFixed(5)}rad) translateY(${half}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotate(${(c.r * 0.6).toFixed(5)}rad) scale(${sc.toFixed(4)})`;
         el.__fx = { rot: c.r * 0.6 + swing, scale: sc };
       }
-      // título: contramovimiento mínimo (profundidad)
-      titleT -= dt;
-      if (titleT <= 0) { titleT = 0.6; titleEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl,.info .meta,.info .tgs,.buy,.marq,.sec-h')); }
-      if (titleEls.length) {
-        for (const el of titleEls) { const k = DEPTH(el); el.style.translate = `${(c.x * H * k).toFixed(2)}px ${(c.y * H * k).toFixed(2)}px`;
-          if (el.tagName === 'H1') { el.style.transformOrigin = '50% -120%'; el.style.rotate = `${(-swing * 0.45).toFixed(5)}rad`; } }
+      // ── interfaz viva: cada grupo tiene profundidad (cam), deriva, shake y péndulo propios ──
+      gT -= dt;
+      if (gT <= 0) { gT = 0.6; gRefresh(); }
+      const em = m * (FX.touch ? 0.55 : 1), ds = cfg.elDrift * em, ss = cfg.elShake * em, ps = cfg.elPend * em;
+      for (let i = 0; i < gEls.length; i++) {
+        const e = gEls[i], el = e[0], g = e[1], sd = e[2];
+        const hs = 0.6 + 0.8 * ((sd * 7.3) % 1);
+        const tx = c.x * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs;
+        const ty = c.y * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs;
+        el.style.translate = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
+        if (g.pend) {
+          const rr = swing * g.pend * ps * (0.8 + 0.4 * hs) + fbm(tIdle * 0.3 + sd + 60) * 0.01 * g.pend * ps;
+          el.style.transformOrigin = g.origin || '50% 50%'; el.style.rotate = `${rr.toFixed(5)}rad`;
+        }
       }
       // ecualizadores reales (antes eran decorativos)
       eqT -= dt;

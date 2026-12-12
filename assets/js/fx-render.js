@@ -167,7 +167,7 @@ void main(){
 
   const FS_EMIT = `
 uniform sampler2D uTex;uniform int uMode;uniform vec3 uColor;uniform vec2 uHalf;
-uniform float uGain,uThr,uKnee,uAlpha,uRadius,uSheen,uSheenPos;
+uniform float uGain,uThr,uKnee,uAlpha,uRadius,uSheen,uSheenPos,uVigI,uVigS,uFall;uniform vec2 uPadR;
 in vec2 vUv;in vec2 vP;out vec4 o;
 float rr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){
@@ -179,6 +179,10 @@ void main(){
     w=smoothstep(uThr,uThr+uKnee,mx);w*=w;
     float band=exp(-pow((vUv.x*.8+vUv.y*.6)-uSheenPos,2.)*22.);
     w*=1.+uSheen*band;
+    w*=1.-uVigI*smoothstep(uVigS,1.4,length(vUv*2.-1.));
+  }else if(uMode==4){
+    c=textureLod(uTex,clamp((vUv-.5)*uPadR+.5,0.,1.),4.5).rgb;m=1.;
+    w=exp(-max(d,0.)/max(uFall,1.));
   }else if(uMode==1){c=uColor;}
   else if(uMode==3){c=uColor;m=smoothstep(-1.7,-.5,d)*(1.-smoothstep(-.3,1.1,d));}
   else{c=uColor*texture(uTex,vUv).a;}
@@ -311,6 +315,7 @@ void main(){
      chrome:true → fuera del escenario (rail, barra, dock), sin recorte; rs:true → tamaño tomado del rectángulo (escalas) */
   const RULES = [
     { sel: '.art img', mode: 0, gain: 1.15, react: 'img' },
+    { sel: '.art img', mode: 4, gain: 0.9, react: 'img' },
     { sel: '.bc-i img', mode: 0, gain: 0.85, react: 'img' },
     { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.45, react: 'title' },
     { sel: '.view .h2,.sec-h', mode: 2, gain: 0.45, react: 'title' },
@@ -322,7 +327,7 @@ void main(){
     { sel: '.play', mode: 1, color: [1, 1, 1], gain: 0.3, react: 'ui', circle: true },
     { sel: '.btn.fill,.chip.on,.cnt', mode: 1, color: 'auto', gain: 0.45, react: 'ui' },
     { sel: '.ib svg,.cartb svg,.nav svg,.dock svg,.btn:not(.fill) svg,.sbx svg', mode: 2, svg: true, gain: 0.5, react: 'ui' },
-    { sel: '.glass,.pane,.buy,.priv,.btn:not(.fill),.ib,.cartb,.sbx,.chip,.seg,.lic,.bc,.play', mode: 3, gain: 0.55, react: 'ui' },
+    { sel: '.glass,.pane,.buy,.priv,.btn:not(.fill):not(.license-launch),.ib,.cartb,.sbx,.chip,.seg,.lic,.bc,.play', mode: 3, gain: 0.55, react: 'ui' },
     { sel: '.eq i', mode: 1, color: [1, 1, 1], gain: 1.1, react: 'ui', rs: true },
     { sel: '.brand b,.nav button:not(.on) span,.nav a:not(.on) span,.cartb .cl', mode: 2, gain: 0.4, react: 'ui', chrome: true },
     { sel: '.mini b,.mini small,#mt,#md', mode: 2, gain: 0.4, react: 'ui' },
@@ -331,7 +336,7 @@ void main(){
     { sel: '#mpp', mode: 1, color: [1, 1, 1], gain: 0.3, react: 'ui', circle: true },
     { sel: '.mini .bar i,.mini input[type=range]', mode: 1, color: 'auto', gain: 1.2, react: 'ui', range: true },
     { sel: '.btn:not(.license-launch),.lic.on,.lic.sel,.cnt,.window-led', mode: 1, color: 'auto', gain: 0.55, react: 'ui' },
-    { sel: '.license-launch,.lic.on,.lic.sel', mode: 3, gain: 1, react: 'ui' },
+    { sel: '.lic.on,.lic.sel', mode: 3, gain: 1, react: 'ui' },
     { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.12, react: 'ui', chrome: true },
     { sel: '.brand img', mode: 0, gain: 0.7, react: 'ui', chrome: true }
   ];
@@ -465,7 +470,7 @@ void main(){
         if (!rect || it.a < 0.01) continue;
         const r = it.r; scissor(r.chrome ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
-        if (r.mode === 0) {
+        if (r.mode === 0 || r.mode === 4) {
           tex = this.imgTex(el); if (!tex) continue;
           let bw = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
           if (!bw && el.parentElement) bw = parseFloat(getComputedStyle(el.parentElement).borderTopLeftRadius) || 0;
@@ -519,10 +524,14 @@ void main(){
         else if (r.react === 'title') boost *= 1 + S.titleE * 1.5 + S.pop * 0.45 + S.kick * 0.25 + S.flash * 0.4;
         else boost *= 1 + S.pop * 0.3 + S.flash * 0.25;
         const cx = rect.left + rect.width / 2 + ox, cy = rect.top + rect.height / 2;
-        gl.uniform4f(U.uRect, cx, cy, hw * sc, hh * sc); gl.uniform2f(U.uHalf, hw * sc, hh * sc);
+let pw = 0, ph = 0, fall = 1;
+        if (r.mode === 4) { const pd = cfg.imgBloomRadius * Math.min(hw, hh) * sc * 0.6; pw = ph = pd; fall = pd * 0.45; }
+        gl.uniform4f(U.uRect, cx, cy, hw * sc + pw, hh * sc + ph); gl.uniform2f(U.uHalf, hw * sc, hh * sc);
+        gl.uniform2f(U.uPadR, (hw * sc + pw) / (hw * sc), (hh * sc + ph) / (hh * sc)); gl.uniform1f(U.uFall, fall);
+        gl.uniform1f(U.uVigI, r.mode === 0 && el.closest('.art') ? cfg.imgVig : 0); gl.uniform1f(U.uVigS, cfg.imgVigSize);
         gl.uniform1f(U.uRot, rot); gl.uniform1i(U.uMode, r.mode); gl.uniform3f(U.uColor, color[0], color[1], color[2]);
         const redK = (color[0] > 1.6 * Math.max(color[1], color[2], 1e-3) && color[0] > 0.3) ? cfg.redGain : 1;
-        gl.uniform1f(U.uGain, r.gain * cfg.glow * boost * redK); gl.uniform1f(U.uThr, cfg.thr); gl.uniform1f(U.uKnee, cfg.knee);
+        gl.uniform1f(U.uGain, r.gain * cfg.glow * boost * redK * (r.mode === 4 ? cfg.imgBloom : 1)); gl.uniform1f(U.uThr, cfg.thr); gl.uniform1f(U.uKnee, cfg.knee);
         gl.uniform1f(U.uAlpha, it.a * it.a * (3 - 2 * it.a) * (it.op === undefined ? 1 : it.op)); gl.uniform1f(U.uRadius, radius * sc);
         gl.uniform1f(U.uSheen, r.react === 'img' ? 0.9 : 0); gl.uniform1f(U.uSheenPos, ((S.tA * 0.06 + it.seed) % 1.6) - 0.3 + S.px * 0.12);
         if (tex) { bindTex(gl, 0, tex); gl.uniform1i(U.uTex, 0); }
@@ -565,8 +574,8 @@ void main(){
   /* ajustes de página: contraste, línea de los contenedores, sombras y HDR de las imágenes */
   FX.look = () => {
     const st = root.style;
-    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--grain', cfg.grain); st.setProperty('--red', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
-    st.filter = Math.abs(cfg.contrast - 1) > 0.005 ? `contrast(${cfg.contrast})` : '';
+    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--grain', cfg.grain); st.setProperty('--red', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--ivg', cfg.imgVig); st.setProperty('--ivs', cfg.imgVigSize); st.setProperty('--bbl', cfg.btnBloom); st.setProperty('--bsp', Math.max(0.05, cfg.btnSpeed)); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
+    st.filter = !FX.touch && Math.abs(cfg.contrast - 1) > 0.005 ? `contrast(${cfg.contrast})` : '';
     let svg = D.getElementById('fx-svg');
     if (!svg) { svg = D.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'fx-svg'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0'; D.body.appendChild(svg); }
     const a = cfg.hdr, g = 1 - 0.22 * Math.min(2, a), f = ch => `<feFunc${ch} type="gamma" exponent="${g}" amplitude="1"/>`;
