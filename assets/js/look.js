@@ -45,7 +45,7 @@ function boot() {
     const url = img.currentSrc || img.src;
     if (root._cv === url) return; root._cv = url;
     try {
-      const dark = bake(img, 320, 'saturate(1.25) contrast(1.45) brightness(.5) blur(1px)', .38);
+      const dark = bake(img, 900, 'grayscale(.93) contrast(1.35) brightness(.6)', .34);
       const glow = bake(img, 56, 'saturate(1.7) blur(1px)', 0);
       const on = A.classList.contains('on') ? B : A, off = on === A ? B : A;
       on.style.backgroundImage = dark; on.classList.add('on'); off.classList.remove('on');
@@ -82,19 +82,58 @@ function boot() {
   let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(tag, 400); }).observe(D.body, { childList: true, subtree: true }); setTimeout(tag, 600);
   const where = () => { const r = art && art.offsetParent ? art.getBoundingClientRect() : null; rfx.style.setProperty('--ax', (r ? r.left + r.width / 2 : innerWidth * .7) + 'px'); rfx.style.setProperty('--ay', (r ? r.top + r.height / 2 : innerHeight * .46) + 'px'); };
   addEventListener('resize', where); addEventListener('hashchange', () => setTimeout(where, 400)); setTimeout(where, 700);
-  /* 808: un solo golpe limpio y corto */
-  const buf = new Float32Array(1024); let avg = 0, last = 0;
-  const punch = (e, k) => e && e.animate([{ scale: 1 + k, filter: 'brightness(1.14)' }, { scale: 1, filter: 'brightness(1)' }], { duration: 260, easing: 'cubic-bezier(.15,.8,.25,1)' });
+  /* 808: shake de cámara con resorte (posición y velocidad), leyendo lo más reciente del audio */
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const S = [0, 1, 2].map(() => ({ x: 0, v: 0 }));   /* x, y, giro */
+  let buf, avg = 0, prev = 0, last = 0, t0 = performance.now(), moving = false;
+  const kick = k => {
+    const ang = Math.random() * 6.283;
+    S[0].v += Math.cos(ang) * 1500 * k; S[1].v += (Math.abs(Math.sin(ang)) * .6 + .5) * 1500 * k; S[2].v += (Math.random() < .5 ? -1 : 1) * 80 * k;
+  };
+  addEventListener('look:kick', () => kick(1));
   const loop = now => {
     requestAnimationFrame(loop);
+    const dt = Math.min(.033, (now - t0) / 1000); t0 = now;
+    if (D.hidden || calm) return;
     const au = window.RON && RON.P && RON.P.audio, an = au && au._ron && au._ron.detectors && au._ron.detectors.sub.analyser;
-    if (!an || au.paused || D.hidden) return;
-    an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-    const v = Math.sqrt(sum / buf.length);
-    if (v > .08 && v > avg * 1.35 && now - last > 220) { last = now; punch(art, .035); punch($('#ttl'), .025); punch(rfx, .03); }
-    avg += (v - avg) * .08;
+    if (an && !au.paused) {
+      if (!buf || buf.length !== an.fftSize) buf = new Float32Array(an.fftSize);
+      an.getFloatTimeDomainData(buf);
+      let sum = 0; const from = Math.max(0, buf.length - 512);
+      for (let i = from; i < buf.length; i++) sum += buf[i] * buf[i];
+      const v = Math.sqrt(sum / (buf.length - from));
+      if (v > .06 && v > avg * 1.3 && v > prev * 1.08 && now - last > 190) { last = now; kick(Math.min(1.25, .55 + (v - avg) * 2.2)); }
+      prev = v; avg += (v - avg) * (1 - Math.exp(-dt / .25));
+    }
+    for (const q of S) for (let i = 0; i < 4; i++) { q.v += (-1500 * q.x - 17 * q.v) * dt / 4; q.x += q.v * dt / 4; }
+    const e = Math.abs(S[0].x) + Math.abs(S[1].x) + Math.abs(S[2].x) * 6;
+    if (e < .4 && !moving) return;
+    moving = e >= .4;
+    const speed = Math.hypot(S[0].v, S[1].v), blur = Math.min(3.5, speed / 420);
+    const set = (el, w, z, b) => {
+      if (!el) return;
+      el.style.translate = moving ? `${(S[0].x * w).toFixed(1)}px ${(S[1].x * w).toFixed(1)}px` : '';
+      el.style.rotate = moving ? `${(S[2].x * w * .6).toFixed(2)}deg` : '';
+      if (z) el.style.scale = moving ? (1 + Math.min(.06, e * z)).toFixed(4) : '';
+      if (b) el.style.filter = moving && blur > .5 ? `blur(${(blur * b).toFixed(1)}px)` : '';
+    };
+    set(D.querySelector('[id^="v-"].active'), .8, 0, 0);
+    set(artw, .7, .0012, 1); set($('#ttl'), .55, .0009, .6);
+    set(rfx, .6, .0022, 0); set($('.rail'), .2, 0, 0); set($('.mini .in'), .25, 0, 0);
   };
   requestAnimationFrame(loop);
+
+  /* movimiento base: cada elemento flota con su propio ritmo, dirección y giro */
+  const FL = '.info .kicker,#ttl,#meta>*,#tgs>*,.acts>*,.sec-h,.sec-top .lnk,#grid .bc,.lic,.buy,.ldet,.rail a,.rail button,.brand,.tk,.ctl,.vl,.chip,#v-catalogo input,#v-privado .wrap>*,#v-contacto .wrap>*,[id^="v-"] h1,[id^="v-"] h2,[id^="v-"] p';
+  const floated = new WeakSet(), rnd = (a, b) => a + Math.random() * (b - a), sg = () => Math.random() < .5 ? -1 : 1;
+  const float = () => D.querySelectorAll(FL).forEach(e => {
+    if (calm || floated.has(e)) return; floated.add(e);
+    const small = e.matches('a,button,input,.ctl,.vl,.tk'), ax = small ? 2 : 6, ay = small ? 3 : 8, r = small ? .4 : .9;
+    const k = () => ({ translate: `${sg() * rnd(1, ax)}px ${sg() * rnd(2, ay)}px`, rotate: `${sg() * rnd(.1, r)}deg` });
+    e.animate([{ translate: '0 0', rotate: '0deg' }, k(), k(), k(), { translate: '0 0', rotate: '0deg' }],
+      { duration: rnd(6000, 11000), delay: -rnd(0, 6000), iterations: Infinity, easing: 'ease-in-out', composite: 'add' });
+  });
+  float(); new MutationObserver(float).observe(D.body, { childList: true, subtree: true });
 
   /* entradas escalonadas: al cambiar de sección y al hacer scroll */
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;

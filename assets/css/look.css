@@ -67,3 +67,12 @@ html body #grid .bc .eq,html body #v-home .acts .eq{display:none!important}
 html body #v-home .acts .lnk{border:0;text-decoration:underline;text-underline-offset:6px}
 html body #v-home .acts .lnk::before,html body #v-home .acts .lnk::after{display:none}
 .rf-a.on,.rf-b.on{opacity:1;filter:brightness(1.35)}
+
+/* ═ V91 · fondo: ancho justo en escritorio, alto justo en celular, casi sin color ═ */
+.rfx .rf-a,.rfx .rf-b{inset:0;transform:none;animation:none;background-size:100% auto;background-position:center;background-repeat:no-repeat;-webkit-mask:none;mask:none;filter:grayscale(.93)}
+.rfx .rf-a.on,.rfx .rf-b.on{opacity:1;filter:grayscale(.93) brightness(1.1)}
+@media (orientation:portrait){.rfx .rf-a,.rfx .rf-b{background-size:auto 100%}}
+/* V91 · fondo justo a la pantalla (sin zoom extra) y casi sin color */
+.rf-a,.rf-b{inset:0!important;scale:1!important;transform:none!important;animation:none!important;background-size:cover!important;background-position:center!important;-webkit-mask:none!important;mask:none!important}
+.rf-a.on,.rf-b.on{filter:grayscale(.93) brightness(1.15)}
+.rfx .rf-gr{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.25) 60%,rgba(0,0,0,.35)),linear-gradient(180deg,rgba(0,0,0,.5),transparent 30%,rgba(0,0,0,.8))}
