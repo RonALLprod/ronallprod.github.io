@@ -11,7 +11,7 @@
 /* acabado: viñeta suave y grano fino a resolución real */
 #fx-vig{position:fixed;inset:0;z-index:86;pointer-events:none;
   background:radial-gradient(120% 95% at 50% 46%,transparent 58%,rgba(0,0,0,.34) 100%)}
-#fx-grain{position:fixed;inset:-192px;z-index:201;pointer-events:none;opacity:calc(var(--grain,1)*.035);mix-blend-mode:hard-light;background-size:192px 192px}
+#fx-grain{position:fixed;inset:-192px;z-index:201;pointer-events:none;opacity:min(.7,calc(var(--grain,1)*.05));mix-blend-mode:hard-light;background-size:192px 192px}
 
 /* ── con el motor activo se retira la escena antigua (orbes, líneas de escaneo, capas de portada) ── */
 html.fx-want:not(.fx-off) .scene{background:#000!important}
@@ -29,7 +29,7 @@ html.fx-want:not(.fx-off) :is(.art::before,.art::after,.art-sh,.art-fl){display:
 /* ecualizadores: el motor escribe transform en cada barra */
 html.fx-on .eq i{animation:none!important;transform-origin:50% 100%;transition:transform .06s linear}
 
-@media (prefers-reduced-motion:reduce){#fx-grain{display:none}}
+
 
 
 /* ── panel debug (?fx=debug) ── */
@@ -59,16 +59,24 @@ html.fx-hdr:not(.fx-off):not(#_) .art img{filter:grayscale(var(--gray,.92)) cont
 html.fx-hdr:not(.fx-off):not(#_) .bc-i img{filter:grayscale(var(--gray,.92)) contrast(1.12) url(#fx-hdr)!important}
 html.fx-hdr:not(.fx-off):not(#_) :is(.ci img,.tk img){filter:grayscale(var(--gray,.92)) url(#fx-hdr)!important}
 
-/* botón de licencias: protagonista, alineado con el bloque y con barrido de luz */
+/* botón de licencias: camuflaje oscuro tipo BAPE, discreto, con barrido de luz */
 html.fx-want:not(.fx-off):not(#_) .acts{flex-wrap:wrap}
-html.fx-want:not(.fx-off):not(#_) .acts .license-launch{flex:0 0 100%;max-width:400px;height:60px;margin:14px 0 0;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:16px;border-color:#ff4555!important;
-  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) 0 0/260% 100%,linear-gradient(120deg,#e01e30,#8d0d19)!important;
-  animation:fxSheen 2.8s ease-in-out infinite,fxBeat 1.4s ease-in-out infinite!important}
-html.fx-want:not(.fx-off):not(#_) .license-launch :is(span,b,i){color:#fff!important;opacity:1}
-html.fx-want:not(.fx-off):not(#_) .license-launch b{font-size:17px}
-@keyframes fxSheen{0%{background-position:100% 0,0 0}60%,100%{background-position:0% 0,0 0}}
-@keyframes fxBeat{0%,100%{scale:1}50%{scale:1.025}}
-/* glow rojo propio (redGlow) */
-html.fx-want:not(.fx-off):not(#_) :is(.license-launch,.btn.fill,.lic.on,.lic.sel,.cnt){box-shadow:0 0 calc(var(--red,1)*14px) rgba(255,35,55,calc(var(--red,1)*.75)),0 0 calc(var(--red,1)*42px) rgba(255,25,45,calc(var(--red,1)*.45)),0 var(--shy,10px) var(--shb,16px) rgba(0,0,0,var(--sh,1))!important}
-html.fx-want:not(.fx-off):not(#_) .mini .bar i{box-shadow:0 0 calc(var(--red,1)*12px) rgba(255,35,55,.9)!important}
-html.fx-want:not(.fx-off):not(#_) :is(.lic.on,.lic.sel) :is(.lp,.ln){text-shadow:0 0 calc(var(--red,1)*14px) rgba(255,45,65,.7)!important}
+html.fx-want:not(.fx-off):not(#_) .acts .license-launch{flex:0 0 100%;max-width:400px;height:58px;margin:14px 0 0;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:14px;border:1px solid rgba(255,70,85,calc(.25 + var(--bpw,.7)*.4))!important;position:relative;overflow:hidden;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,calc(.08*var(--bpw,.7))) 50%,transparent 58%) 0 0/260% 100%,linear-gradient(rgba(0,0,0,calc(.75 - var(--btx,.5)*.6)),rgba(0,0,0,calc(.75 - var(--btx,.5)*.6))),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27200%27%20height%3D%27200%27%3E%3Crect%20width%3D%27200%27%20height%3D%27200%27%20fill%3D%27%23220308%27/%3E%3Cpolygon%20fill%3D%27%232a0509%27%20points%3D%27126%2C38%20103%2C50%2089%2C65%2064%2C58%2057%2C44%2045%2C29%2069%2C23%2088%2C13%20103%2C27%27/%3E%3Cpolygon%20fill%3D%27%234a0a12%27%20points%3D%27172%2C108%20155%2C116%20144%2C121%20127%2C124%20110%2C116%20116%2C102%20129%2C95%20147%2C86%20154%2C101%27/%3E%3Cpolygon%20fill%3D%27%232a0509%27%20points%3D%27104%2C107%2097%2C120%2079%2C127%2058%2C126%2055%2C112%2045%2C100%2063%2C94%2078%2C94%20100%2C93%27/%3E%3Cpolygon%20fill%3D%27%23150204%27%20points%3D%27207%2C52%20189%2C70%20164%2C77%20135%2C79%20119%2C62%20123%2C44%20132%2C22%20167%2C19%20185%2C37%27/%3E%3Cpolygon%20fill%3D%27%232a0509%27%20points%3D%27177%2C126%20158%2C139%20143%2C159%20121%2C141%20102%2C134%2093%2C116%20120%2C110%20140%2C102%20153%2C116%27/%3E%3Cpolygon%20fill%3D%27%232a0509%27%20points%3D%27252%2C142%20240%2C167%20202%2C169%20174%2C166%20151%2C153%20141%2C129%20179%2C123%20201%2C120%20225%2C125%27/%3E%3Cpolygon%20fill%3D%27%232a0509%27%20points%3D%2760%2C187%2058%2C211%2025%2C226%20-10%2C216%20-42%2C201%20-49%2C172%20-8%2C160%2027%2C141%2051%2C167%27/%3E%3Cpolygon%20fill%3D%27%236b0f1a%27%20points%3D%27164%2C15%20143%2C25%20130%2C32%20112%2C32%2088%2C24%20106%2C10%20111%2C-2%20132%2C-6%20157%2C-2%27/%3E%3Cpolygon%20fill%3D%27%234a0a12%27%20points%3D%27189%2C71%20176%2C91%20152%2C115%20105%2C112%20103%2C80%20103%2C62%20119%2C47%20147%2C43%20180%2C49%27/%3E%3Cpolygon%20fill%3D%27%236b0f1a%27%20points%3D%2784%2C72%2086%2C82%2071%2C89%2057%2C84%2051%2C76%2039%2C65%2051%2C54%2072%2C55%2088%2C60%27/%3E%3Cpolygon%20fill%3D%27%232a0509%27%20points%3D%27241%2C174%20232%2C192%20205%2C195%20174%2C203%20170%2C181%20170%2C167%20181%2C153%20205%2C151%20230%2C157%27/%3E%3Cpolygon%20fill%3D%27%23150204%27%20points%3D%2761%2C0%2051%2C14%2033%2C28%2011%2C18%20-31%2C14%20-22%2C-12%209%2C-20%2033%2C-25%2058%2C-18%27/%3E%3Cpolygon%20fill%3D%27%234a0a12%27%20points%3D%27156%2C31%20150%2C47%20126%2C49%20107%2C47%20103%2C35%20103%2C27%20109%2C17%20125%2C16%20147%2C16%27/%3E%3Cpolygon%20fill%3D%27%23150204%27%20points%3D%27174%2C5%20157%2C19%20136%2C20%20116%2C24%20113%2C10%20102%2C-2%20111%2C-20%20139%2C-21%20160%2C-10%27/%3E%3Cpolygon%20fill%3D%27%234a0a12%27%20points%3D%27159%2C93%20150%2C103%20137%2C113%20117%2C110%20101%2C101%20101%2C86%20114%2C72%20138%2C69%20150%2C83%27/%3E%3Cpolygon%20fill%3D%27%23150204%27%20points%3D%27127%2C189%20127%2C203%20109%2C214%2080%2C215%2065%2C198%2072%2C182%2089%2C174%20108%2C166%20124%2C177%27/%3E%3Cpolygon%20fill%3D%27%232a0509%27%20points%3D%27116%2C20%20118%2C34%2098%2C39%2077%2C39%2051%2C30%2060%2C12%2083%2C8%20100%2C-8%20115%2C8%27/%3E%3Cpolygon%20fill%3D%27%236b0f1a%27%20points%3D%27217%2C30%20205%2C50%20176%2C55%20154%2C47%20124%2C41%20137%2C22%20145%2C2%20178%2C-5%20197%2C14%27/%3E%3Cpolygon%20fill%3D%27%23150204%27%20points%3D%27230%2C21%20246%2C53%20196%2C44%20161%2C54%20141%2C33%20134%2C7%20161%2C-13%20200%2C-17%20230%2C-2%27/%3E%3Cpolygon%20fill%3D%27%234a0a12%27%20points%3D%2772%2C140%2061%2C153%2050%2C181%2013%2C169%20-5%2C151%20-18%2C126%2017%2C115%2049%2C102%2083%2C116%27/%3E%3Cpolygon%20fill%3D%27%236b0f1a%27%20points%3D%2734%2C64%2026%2C75%2013%2C86%20-6%2C79%20-21%2C71%20-14%2C59%20-14%2C40%2012%2C46%2030%2C51%27/%3E%3Cpolygon%20fill%3D%27%232a0509%27%20points%3D%27162%2C33%20163%2C53%20138%2C72%20100%2C65%2081%2C44%2076%2C20%20111%2C13%20134%2C11%20166%2C12%27/%3E%3Cpolygon%20fill%3D%27%236b0f1a%27%20points%3D%27184%2C15%20171%2C31%20148%2C39%20120%2C41%2098%2C26%20119%2C9%20128%2C-1%20146%2C-1%20162%2C4%27/%3E%3Cpolygon%20fill%3D%27%234a0a12%27%20points%3D%27214%2C7%20172%2C23%20151%2C39%20106%2C50%2087%2C21%20103%2C-3%20120%2C-20%20153%2C-29%20195%2C-22%27/%3E%3Cpolygon%20fill%3D%27%234a0a12%27%20points%3D%27223%2C133%20212%2C152%20183%2C150%20162%2C152%20148%2C140%20148%2C126%20163%2C116%20185%2C108%20203%2C119%27/%3E%3Cpolygon%20fill%3D%27%236b0f1a%27%20points%3D%27207%2C77%20187%2C86%20177%2C98%20156%2C95%20152%2C82%20138%2C69%20152%2C56%20175%2C63%20199%2C61%27/%3E%3C/svg%3E") 0 0/150px!important;
+  animation:fxSheen 3.4s ease-in-out infinite!important}
+html.fx-want:not(.fx-off):not(#_) .license-launch :is(span,b,i){color:#fff!important;opacity:1;position:relative}
+html.fx-want:not(.fx-off):not(#_) .license-launch b{font-size:16px;letter-spacing:.02em}
+@keyframes fxSheen{0%{background-position:100% 0,0 0,0 0}60%,100%{background-position:0% 0,0 0,0 0}}
+/* glow rojo propio: redGlow (intensidad), redSize (radio), redSpread (alcance del halo exterior), redGain (glow WebGL) */
+html.fx-want:not(.fx-off):not(#_) :is(.license-launch,.btn.fill,.lic.on,.lic.sel,.cnt){box-shadow:0 0 calc(var(--red,1)*14px*var(--reds,1)) rgba(255,35,55,calc(var(--red,1)*.75)),0 0 calc(var(--red,1)*42px*var(--reds,1)*var(--redp,1)) rgba(255,25,45,calc(var(--red,1)*.45)),0 var(--shy,10px) var(--shb,16px) rgba(0,0,0,var(--sh,1))!important}
+html.fx-want:not(.fx-off):not(#_) .license-launch{box-shadow:0 0 calc(var(--red,1)*10px*var(--reds,1)) rgba(255,35,55,calc(var(--red,1)*.35*var(--bpw,.7))),0 0 calc(var(--red,1)*30px*var(--reds,1)*var(--redp,1)) rgba(255,25,45,calc(var(--red,1)*.2*var(--bpw,.7))),0 var(--shy,10px) var(--shb,16px) rgba(0,0,0,var(--sh,1))!important}
+html.fx-want:not(.fx-off):not(#_) .mini .bar i{box-shadow:0 0 calc(var(--red,1)*12px*var(--reds,1)) rgba(255,35,55,.9)!important}
+html.fx-want:not(.fx-off):not(#_) :is(.lic.on,.lic.sel) :is(.lp,.ln){text-shadow:0 0 calc(var(--red,1)*14px*var(--reds,1)) rgba(255,45,65,.7)!important}
+html.fx-want:not(.fx-off):not(#_) :is(.cnt,.window-led,.lic.on .radio,.rp){filter:drop-shadow(0 0 calc(var(--red,1)*6px*var(--reds,1)) rgba(255,40,60,.8))!important}
+
+/* sombra de títulos, aparte (titleShadow, titleShadowY, titleShadowBlur) */
+html.fx-want:not(.fx-off):not(#_) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2,.sec-h,.license-window h2,.bc-b h3,.tot){text-shadow:0 calc(var(--tshy,6px)*.5) calc(var(--tshb,14px)*.4) rgba(0,0,0,var(--tsh,1)),0 var(--tshy,6px) var(--tshb,14px) rgba(0,0,0,var(--tsh,1))!important}
+
+/* borde y hover del botón de licencias: conservan el camuflaje */
+html.fx-want:not(.fx-off):not(#_):not(#__) .acts .license-launch.btn{border-color:rgba(255,70,85,calc(.25 + var(--bpw,.7)*.4))!important}
+html.fx-want:not(.fx-off):not(#_) .license-launch:hover{background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)),inherit!important;filter:brightness(1.25)}

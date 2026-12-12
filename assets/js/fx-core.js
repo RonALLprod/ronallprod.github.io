@@ -12,7 +12,7 @@
 
   /* ── Ajustes (se pueden mover en vivo con ?fx=debug) ── */
   const DEF = {
-    contrast: 0.988, line: 0.0425, shadow: 1, shadowY: 10, shadowBlur: 16, redGlow: 1, bgVig: 0.77, imgGray: 0.92, hdr: 1.2, hdrRadius: 3.925, hdrSat: 1.08,
+    contrast: 0.988, line: 0.0425, shadow: 1, shadowY: 10, shadowBlur: 16, redGlow: 1, redSize: 1, redSpread: 1, redGain: 1, btnTex: 0.5, btnPower: 0.7, titleShadow: 1, titleShadowY: 6, titleShadowBlur: 14, bgVig: 0.77, imgGray: 0.92, hdr: 1.2, hdrRadius: 3.925, hdrSat: 1.08,
     punch: 1.035, release: 0.22, shakeSpeed: 0.5295, pendulum: 1, pendSpeed: 1.3115, pendDamp: 0.09,
     bgBright: 0.09, bgBlur: 0.21, bgSat: 0.234, bgZoom: 0.9, bgY: 0.12, bgRadius: 0.3, glowRadius: 0.075,
     bloom: 0,      // intensidad del bloom del fondo

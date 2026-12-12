@@ -330,7 +330,7 @@ void main(){
     { sel: '.mini button,.mini .tk img', mode: 3, gain: 0.6, react: 'ui' },
     { sel: '#mpp', mode: 1, color: [1, 1, 1], gain: 0.3, react: 'ui', circle: true },
     { sel: '.mini .bar i,.mini input[type=range]', mode: 1, color: 'auto', gain: 1.2, react: 'ui', range: true },
-    { sel: '.license-launch,.btn,.lic.on,.lic.sel,.cnt,.window-led', mode: 1, color: 'auto', gain: 0.55, react: 'ui' },
+    { sel: '.btn:not(.license-launch),.lic.on,.lic.sel,.cnt,.window-led', mode: 1, color: 'auto', gain: 0.55, react: 'ui' },
     { sel: '.license-launch,.lic.on,.lic.sel', mode: 3, gain: 1, react: 'ui' },
     { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.12, react: 'ui', chrome: true },
     { sel: '.brand img', mode: 0, gain: 0.7, react: 'ui', chrome: true }
@@ -459,7 +459,9 @@ void main(){
         if (rect && (it.op === undefined || ((this.frameN + it.seed * 5) | 0) % 4 === 0)) {   // el glow sigue la opacidad de la entrada (reveal)
           const an = el.closest('.st,.rvb,.rv,.reveal,.bc,.mini'); const o = an ? parseFloat(getComputedStyle(an).opacity) : 1; it.op = isNaN(o) ? 1 : o;
         }
-        it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 3.2 : 9)));
+        const act = !v || v.classList.contains('active');
+        if (!act && vis) it.a = Math.min(it.a, 0.001 + it.a * Math.exp(-dt * 60));   // vista saliente: fuera de golpe
+        else it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 3.2 : 14)));
         if (!rect || it.a < 0.01) continue;
         const r = it.r; scissor(r.chrome ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
@@ -519,7 +521,8 @@ void main(){
         const cx = rect.left + rect.width / 2 + ox, cy = rect.top + rect.height / 2;
         gl.uniform4f(U.uRect, cx, cy, hw * sc, hh * sc); gl.uniform2f(U.uHalf, hw * sc, hh * sc);
         gl.uniform1f(U.uRot, rot); gl.uniform1i(U.uMode, r.mode); gl.uniform3f(U.uColor, color[0], color[1], color[2]);
-        gl.uniform1f(U.uGain, r.gain * cfg.glow * boost); gl.uniform1f(U.uThr, cfg.thr); gl.uniform1f(U.uKnee, cfg.knee);
+        const redK = (color[0] > 1.6 * Math.max(color[1], color[2], 1e-3) && color[0] > 0.3) ? cfg.redGain : 1;
+        gl.uniform1f(U.uGain, r.gain * cfg.glow * boost * redK); gl.uniform1f(U.uThr, cfg.thr); gl.uniform1f(U.uKnee, cfg.knee);
         gl.uniform1f(U.uAlpha, it.a * it.a * (3 - 2 * it.a) * (it.op === undefined ? 1 : it.op)); gl.uniform1f(U.uRadius, radius * sc);
         gl.uniform1f(U.uSheen, r.react === 'img' ? 0.9 : 0); gl.uniform1f(U.uSheenPos, ((S.tA * 0.06 + it.seed) % 1.6) - 0.3 + S.px * 0.12);
         if (tex) { bindTex(gl, 0, tex); gl.uniform1i(U.uTex, 0); }
@@ -562,7 +565,7 @@ void main(){
   /* ajustes de página: contraste, línea de los contenedores, sombras y HDR de las imágenes */
   FX.look = () => {
     const st = root.style;
-    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--grain', cfg.grain); st.setProperty('--red', cfg.redGlow);
+    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--grain', cfg.grain); st.setProperty('--red', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
     st.filter = Math.abs(cfg.contrast - 1) > 0.005 ? `contrast(${cfg.contrast})` : '';
     let svg = D.getElementById('fx-svg');
     if (!svg) { svg = D.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'fx-svg'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0'; D.body.appendChild(svg); }
@@ -598,7 +601,7 @@ void main(){
         const g = D.createElement('div'); g.id = 'fx-grain'; g.setAttribute('aria-hidden', 'true');
         D.body.append(v, g); grain.el = g;
         const c = D.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d'), id = x.createImageData(192, 192);
-        for (let i = 0; i < id.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 90; id.data[i] = id.data[i + 1] = id.data[i + 2] = n; id.data[i + 3] = 255; }
+        for (let i = 0; i < id.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; id.data[i] = id.data[i + 1] = id.data[i + 2] = n; id.data[i + 3] = 255; }
         x.putImageData(id, 0, 0); g.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
       }
       let mo = 0;
@@ -626,7 +629,7 @@ void main(){
       bg.draw();
       if (glow) { try { glow.draw(); } catch (e) { console.warn('[RONALL FX] glow:', e && e.message); glow = null; glowC && glowC.remove(); root.classList.add('fx-noglow'); } }
       // grano: 12 fps de pasos, sin gasto de GPU
-      if (grain.el && Q.tier.grain && (++grain.n & 3) === 0) grain.el.style.backgroundPosition = `${(Math.random() * 192) | 0}px ${(Math.random() * 192) | 0}px`;
+      if (grain.el && !FX.reduce && (++grain.n & 3) === 0) grain.el.style.backgroundPosition = `${(Math.random() * 192) | 0}px ${(Math.random() * 192) | 0}px`;
       if (firstDraw) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
     }
   };
