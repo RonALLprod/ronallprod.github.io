@@ -136,9 +136,8 @@ function boot() {
   const art = $('#art'), img = $('#cimg'), scene = $('.scene');
   if (!art || !img || !scene) return;
   let A = null;
-  try { A = makeArt(art); } catch (e) {}
   const amb = D.createElement('div'); amb.className = 'post-amb'; amb.innerHTML = '<i></i><i></i><i></i><i></i>';
-  scene.appendChild(amb); root.classList.add('post-bg');
+  
 
   let mix = 1, src = '', last = 0, T = 0, TT = 0, raf = 0, slow = 0;
   const load = () => {
