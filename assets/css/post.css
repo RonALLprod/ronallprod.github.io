@@ -4,7 +4,7 @@ html.post-art body .art img#cimg{opacity:0}
 
 /* fondo: sin fotos ni texturas */
 html.post-bg body .scene{background:#000!important;filter:none!important}
-html.post-bg body .scene>:not(.post-amb){display:none!important}
+html.post-bg body .scene>:not(.post-amb):not(.bgcv){display:none!important}
 .post-amb{position:absolute;inset:0;overflow:hidden}
 .post-amb i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;--c:120,120,120;
  background:radial-gradient(closest-side,rgba(var(--c),.2),rgba(var(--c),.11) 28%,rgba(var(--c),.045) 52%,rgba(var(--c),.012) 76%,transparent);
@@ -42,3 +42,8 @@ html body #v-home .hero .acts .lnk{grid-area:2/2/auto/-1;justify-self:start;whit
 html body #v-home .hero .meta span{translate:none;rotate:none;transform:none}
 
 html body #v-home .hero .acts .license-launch{animation:none!important;outline:0!important}
+
+/* V83 · orden: nada flota ni se tuerce */
+html body :is(.bc,.chip,.bc-ty,.bc-pr,.lockbg,.priv .btn,.ctc .btn){rotate:none;translate:none}
+html body #v-home .marq{transform:none;height:auto;padding:10px 0;bottom:12px;overflow:hidden}
+html body #v-home .mq span{line-height:1.2;padding-block:2px}

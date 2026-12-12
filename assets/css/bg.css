@@ -1,0 +1,4 @@
+/* V83 · fondo COMP: negro puro; la luz y el movimiento los dibuja el canvas */
+html.bg-on body .scene{background:#000!important;filter:none!important}
+html.bg-on body .scene>:not(.bgcv){display:none!important}
+.bgcv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}

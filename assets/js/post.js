@@ -145,6 +145,7 @@ function boot() {
   let side = 1;
   const punch = s => {
     side = -side;
+    dispatchEvent(new CustomEvent('ron:hit', { detail: { s } }));
     S.zv += 1.55 * s; S.xv += side * .28 * s; S.yv -= .2 * s;
   };
   const step = dt => {

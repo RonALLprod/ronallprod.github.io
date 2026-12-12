@@ -47,14 +47,9 @@
   };
 
   // [selector, tipo, intensidad]
-  const SINGLE = [
-    ['#grid .bc', 'float'], ['.art img', 'drift'],
-    ['.chip', 'bob', .6], ['.bc-ty', 'swing', .8], ['.bc-pr', 'bob', .7],
-    ['.lockbg', 'swing', 1.6], ['.priv .btn', 'bob'], ['.ctc .btn', 'bob'],
-    ['[data-i="bell"] svg', 'ring'], ['.cartb svg', 'swing', 1.8]
-  ];
+  const SINGLE = []; /* V83: nada flota; el movimiento lo da el fondo */
   // títulos: onda ordenada letra por letra
-  const WAVE = ['#v-catalogo .h2', '#v-privado .h2', '#v-contacto .h2', '#ttl'];
+  const WAVE = [];
 
   const add = (el, spec, delay) => {
     if (live.length >= MAX) return;
