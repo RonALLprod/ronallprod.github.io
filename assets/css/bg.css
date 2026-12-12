@@ -71,3 +71,36 @@ html.bg-on body :is(.rp,.kicker::before){filter:drop-shadow(0 0 7px rgba(224,42,
 html.bg-on body .cnt{box-shadow:0 0 16px rgba(224,42,51,.95),0 0 36px rgba(224,42,51,.5),0 6px 12px rgba(0,0,0,.9)!important}
 html.vt :is(.rf-a,.rf-b,.rf-big,.rf-gn,.pfx::before,.pf-sheen,.pf-gn,.art,#cimg){animation-play-state:paused!important}
 @media (max-width:700px){.rf-gn,.pfx::before,.pf-gn{display:none}}
+
+/* ═ V87 ═ */
+.rf-gr{background:radial-gradient(60vmax 46vmax at var(--ax) var(--ay),rgba(var(--cov),.1),transparent 70%),linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.15) 55%,transparent),linear-gradient(180deg,rgba(0,0,0,.6),transparent 25%,transparent 60%,rgba(0,0,0,.85)),radial-gradient(125% 100% at 50% 48%,transparent 40%,rgba(0,0,0,.7))}
+.hdr-fx{position:fixed;inset:0;z-index:44;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(60% 55% at 68% 42%,rgba(255,255,255,.5),transparent 70%),radial-gradient(130% 110% at 50% 50%,transparent 35%,#000 100%),linear-gradient(rgba(128,128,128,0),rgba(0,0,0,.35))}
+.pf-bloom{position:absolute;inset:-33.33%;z-index:4;pointer-events:none;background:center/100% 100% no-repeat;mix-blend-mode:screen;opacity:calc(.7 + var(--hit,0)*.2 + var(--pulse,0)*.3);will-change:opacity}
+html.pf body :is(#v-home,#v-home .hero,#v-home .hero>*){overflow:visible}
+html body{overflow-x:clip}
+/* redondear */
+html.bg-on body :is(.marq,.mq){border-radius:999px;margin-inline:14px;overflow:hidden;border:1px solid rgba(255,255,255,.22);box-shadow:0 0 14px rgba(255,255,255,.22),inset 0 0 18px rgba(255,255,255,.06),0 18px 36px #000}
+html.bg-on body .rail{border-radius:28px!important}
+html.bg-on body .hdr.sc{border-radius:0 0 24px 24px}
+html.bg-on body .bc-ty{border-radius:999px!important}
+/* líneas, bordes y controles blancos */
+html.bg-on body :is(.rail,.mini,.buy,.lic,.chip,.ib,.drawer){border-color:rgba(255,255,255,.3)!important}
+html.bg-on body .rng{filter:drop-shadow(0 0 3px rgba(255,255,255,.9)) drop-shadow(0 0 9px rgba(255,255,255,.55)) drop-shadow(0 4px 4px #000)}
+html.bg-on body hr{box-shadow:0 0 8px rgba(255,255,255,.7)}
+html.bg-on body svg{filter:drop-shadow(0 0 3px rgba(255,255,255,.75)) drop-shadow(0 0 9px rgba(255,255,255,.4)) drop-shadow(0 4px 5px #000)}
+html.bg-on body .btn.fill svg,html.bg-on body .pp svg{filter:none}
+html.bg-on body .isclip{filter:drop-shadow(0 0 8px rgba(255,255,255,.6)) drop-shadow(0 8px 10px #000);text-shadow:none!important}
+/* reproductor esmerilado */
+html.bg-on body .mini.glass{-webkit-backdrop-filter:blur(14px) saturate(1.3)!important;backdrop-filter:blur(14px) saturate(1.3)!important;background-color:rgba(8,8,10,.58)!important;border-radius:26px;box-shadow:var(--edge),0 0 28px rgba(255,255,255,.14),0 8px 14px rgba(0,0,0,.9),0 28px 50px #000,0 0 90px 26px rgba(0,0,0,.75)!important}
+html.bg-on body .mini .pp{box-shadow:0 0 14px rgba(255,255,255,.85),0 0 38px rgba(255,255,255,.4),0 8px 16px #000}
+html.bg-on body .mini .tk img{box-shadow:0 0 18px rgba(var(--cov),.8),0 8px 16px #000}
+/* lo rojo brilla en rojo, nunca en blanco */
+html.bg-on body .isred,html.bg-on body .isred *{text-shadow:0 0 6px rgba(255,40,52,.9),0 0 18px rgba(255,30,44,.6),0 3px 6px #000!important}
+html.bg-on body .isred svg{filter:drop-shadow(0 0 5px #ff2834) drop-shadow(0 4px 5px #000)}
+html.bg-on body .isred:is(button,a,span,i){box-shadow:0 0 14px rgba(255,35,48,.75),0 0 38px rgba(255,25,40,.4),0 14px 26px #000!important}
+html.bg-on body .rail .nav{border-radius:20px!important;overflow:hidden}
+html.bg-on body .rail .nav :is(a,button,.ind){border-radius:16px!important}
+html.bg-on body .meta span{border:1px solid rgba(255,255,255,.3)!important;border-radius:999px!important;padding:5px 12px;box-shadow:0 0 12px rgba(255,255,255,.2),0 10px 18px #000!important}
+html.bg-on body .meta span::before,html.bg-on body .meta span::after{display:none}
+.pf-bloom{opacity:calc(.95 + var(--pulse,0)*.05);filter:brightness(calc(1.35 + var(--pulse,0)*.4))}
+html.pf body .art .pf-clip{box-shadow:0 0 0 1px rgba(255,255,255,.4),0 0 22px rgba(255,255,255,.3),0 0 70px rgba(255,255,255,.14)}

@@ -23,7 +23,7 @@ function boot() {
     const fx = el('pf-fx'); art.insertBefore(fx, art.firstChild);
     g2 = el('pf-g2', fx); g1 = el('pf-g1', fx); el('pf-sh', fx);
     const clip = el('pf-clip'); art.insertBefore(clip, img.parentNode === art ? img : null); clip.appendChild(img);
-    el('pf-sheen', clip); el('pf-gn', clip); el('pf-vg', clip);
+    el('pf-bloom', art); el('pf-sheen', clip); el('pf-gn', clip); el('pf-vg', clip);
   }
 
   /* hornea: versión oscura (fondo) y versión suave y viva (halos) de la portada */
@@ -45,12 +45,24 @@ function boot() {
     const url = img.currentSrc || img.src;
     if (root._cv === url) return; root._cv = url;
     try {
-      const dark = bake(img, 150, 'saturate(1.3) blur(1.5px)', .66);
+      const dark = bake(img, 320, 'saturate(1.25) contrast(1.45) brightness(.5) blur(1px)', .38);
       const glow = bake(img, 56, 'saturate(1.7) blur(1px)', 0);
       const on = A.classList.contains('on') ? B : A, off = on === A ? B : A;
       on.style.backgroundImage = dark; on.classList.add('on'); off.classList.remove('on');
-      big.style.backgroundImage = bake(img, 110, 'saturate(1.3) blur(1px)', .58);
+      big.style.backgroundImage = bake(img, 260, 'contrast(1.4) brightness(.55) blur(.6px)', .42);
       if (g1) { g1.style.backgroundImage = glow; g2.style.backgroundImage = glow; }
+      const bl = art && art.querySelector('.pf-bloom');
+      if (bl) {
+        const s0 = D.createElement('canvas'); s0.width = s0.height = 96;
+        const a = s0.getContext('2d'); a.drawImage(img, 0, 0, 96, 96);
+        const d = a.getImageData(0, 0, 96, 96), q = d.data;
+        for (let i = 0; i < q.length; i += 4) { const l = (q[i] * .3 + q[i+1] * .59 + q[i+2] * .11) / 255, k = Math.max(0, (l - .48) / .52); q[i] *= k; q[i+1] *= k; q[i+2] *= k; }
+        a.putImageData(d, 0, 0);
+        const o = D.createElement('canvas'); o.width = o.height = 160; const x2 = o.getContext('2d');
+        x2.globalCompositeOperation = 'lighter';
+        for (const [f, al] of [[3, .9], [8, .8], [16, .7]]) { x2.globalAlpha = al; x2.filter = `blur(${f}px)`; x2.drawImage(s0, 32, 32, 96, 96); }
+        bl.style.backgroundImage = `url("${o.toDataURL()}")`;
+      }
       const c = D.createElement('canvas'); c.width = c.height = 24;
       const x = c.getContext('2d'); x.drawImage(img, 0, 0, 24, 24);
       const p = x.getImageData(0, 0, 24, 24).data; let r = 0, g = 0, b = 0, W = 0;
@@ -94,6 +106,30 @@ function boot() {
     rfx.style.setProperty('--ay', (r ? r.top + r.height / 2 : innerHeight * .46).toFixed(0) + 'px');
   };
   addEventListener('resize', where); addEventListener('hashchange', () => setTimeout(where, 400));
+  const shakers = [['.art-w', 1], ['#ttl', .7], ['.mini .in', .25], ['.brand', .35]].map(([k, w]) => [$(k), w]).filter(a => a[0]);
+  let x = 0, v = 0, pp = 0, dir = 1;
+  const shake = dt => {
+    if (pulse - pp > .12) { v += (pulse - pp) * 9; dir = -dir; }
+    pp = pulse;
+    for (let i = 0; i < 2; i++) { v += (-520 * x - 17 * v) * dt / 2; x += v * dt / 2; }
+    const rest = Math.abs(x) < .001 && Math.abs(v) < .02;
+    for (const [e, w] of shakers) {
+      if (rest) { e.style.removeProperty('translate'); e.style.removeProperty('scale'); continue; }
+      e.style.setProperty('translate', `${(x * dir * 34 * w).toFixed(1)}px ${(-x * 46 * w).toFixed(1)}px`, 'important');
+      e.style.setProperty('scale', (1 + Math.max(-.03, x * .2) * w).toFixed(4), 'important');
+    }
+  };
+  /* marca lo rojo (bloom rojo) y el texto recortado por degradado */
+  const isRed = c => { const m = c.match(/[\d.]+/g); return m && m[0] > 100 && m[1] < 90 && m[2] < 90 && (m[3] === undefined || m[3] > .15); };
+  let pend = 0;
+  const tag = () => { pend = 0; D.body.querySelectorAll('*:not(svg *)').forEach(e => {
+    const c = getComputedStyle(e);
+    if (isRed(c.color) || isRed(c.backgroundColor) || (c.borderTopWidth !== '0px' && isRed(c.borderTopColor))) e.classList.add('isred');
+    if (c.webkitBackgroundClip === 'text') e.classList.add('isclip');
+  }); };
+  new MutationObserver(() => { if (!pend) pend = setTimeout(tag, 500); }).observe(D.body, { childList: true, subtree: true });
+  setTimeout(tag, 700);
+  el('hdr-fx', D.body).setAttribute('aria-hidden', 'true');
   const q = v => Math.round(v * 25) / 25;
   let last = performance.now(), tick = 0;
   const frame = now => {
@@ -101,7 +137,7 @@ function boot() {
     if (D.hidden || root.classList.contains('license-window-open')) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
     if (window.RonPost) hitV = window.RonHitV ? Math.pow(window.RonHitV, 2.2) : 0; else ownBass(now, dt);
-    pulse *= Math.exp(-dt / .17);
+    shake(dt); pulse *= Math.exp(-dt / .17);
     const p = q(pulse), h = q(hitV);
     if (p !== sP) { sP = p; hero.style.setProperty('--pulse', p); rfx.style.setProperty('--pulse', p); }
     if (h !== sH) { sH = h; rfx.style.setProperty('--hit', h); if (!window.RonPost) hero.style.setProperty('--hit', h); }
