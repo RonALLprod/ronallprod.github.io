@@ -99,35 +99,31 @@ void main(){
 
   const FS_SCENE = `
 uniform sampler2D uCur,uPrev;uniform vec2 uRes;uniform vec4 uCam,uAud;
-uniform float uFlash,uBright,uMix,uVig,uSweep,uHasPrev;
+uniform float uFlash,uBright,uMix,uVig,uSweep,uHasPrev,uSat,uBlur,uZoom,uPosY;
 in vec2 vUv;out vec4 o;
 float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-vec3 tx(sampler2D t,vec2 p,float lod,float sc){
-  vec2 q=p/sc+.5;q.y=1.-q.y;
-  return textureLod(t,abs(mod(q+1.,2.)-1.),lod).rgb;
-}
-vec3 plate(sampler2D t,vec2 p0,vec2 cam){
-  vec3 far=tx(t,p0*.92+cam*.6,6.6,3.1);
-  vec3 mid=tx(t,p0+cam,5.4,2.1);
-  float foc=smoothstep(1.2,.1,length(p0-vec2(.30,.04)));
-  vec3 col=far*.52+mid*(.26+.5*foc);
-  col*=smoothstep(.02,.6,luma(col))*.9+.1;
-  float hl=pow(max(luma(far),0.),1.7);
-  col+=far*hl*(.30+uAud.x*1.5+uAud.y*.6);
-  return col;
+// portada a pantalla completa: en horizontal ajusta al ancho, en vertical ajusta al alto
+vec3 plate(sampler2D t,vec2 uv,float asp){
+  vec2 q=asp>1.?vec2(uv.x,(uv.y-.5)/asp+.5+uPosY):vec2((uv.x-.5)*asp+.5,uv.y);
+  q=(q-.5)/uZoom+.5;q.y=1.-q.y;
+  float lod=max(0.,uBlur-1.),r=uBlur*.0035;
+  vec3 c=textureLod(t,q,lod).rgb;
+  for(int i=1;i<13;i++){float f=float(i),a=f*2.39996;c+=textureLod(t,q+vec2(cos(a),sin(a))*r*sqrt(f),lod).rgb;}
+  return c/13.;
 }
 void main(){
   float asp=uRes.x/uRes.y;
   vec2 p=(vUv-.5)*vec2(asp,1.);
-  p=rot(uCam.w)*p/uCam.z;
-  vec3 col=plate(uCur,p,uCam.xy);
-  if(uMix<.999&&uHasPrev>.5)col=mix(plate(uPrev,p,uCam.xy),col,uMix);
-  col=mix(vec3(luma(col)),col,.22);
+  vec2 uv=rot(uCam.w)*p/uCam.z/vec2(asp,1.)+.5+uCam.xy*.35;
+  vec3 col=plate(uCur,uv,asp);
+  if(uMix<.999&&uHasPrev>.5)col=mix(plate(uPrev,uv,asp),col,uMix);
+  col+=col*pow(luma(col),2.)*(uAud.x*1.4+uAud.y*.6);
+  col=mix(vec3(luma(col)),col,uSat);
   col*=uBright;
   float sw=dot(p,vec2(.8,.6))-uSweep;
   col+=vec3(exp(-sw*sw*7.)*(.010+.085*uAud.z+.016*uAud.w));
-  col*=mix(1.,smoothstep(1.45,.28,length(p)),.88*uVig);
+  col*=mix(1.,smoothstep(1.55,.35,length(p)),.6*uVig);
   col*=1.+uFlash*1.5+uAud.x*.5+uAud.y*.22;
   o=vec4(col,1.);
 }`;
@@ -283,14 +279,14 @@ void main(){
       gl.uniform2f(U.uRes, W, H);
       gl.uniform4f(U.uCam, c.x * 3.5, c.y * 3.5, 1.06 + c.z * 1.5, c.r * 1.8);
       gl.uniform4f(U.uAud, S.kick, S.sub, S.hat, S.energy);
-      gl.uniform1f(U.uFlash, S.flash * 0.9); gl.uniform1f(U.uBright, 0.24 * cfg.bg * cfg.exposure);
+      gl.uniform1f(U.uFlash, S.flash * 0.9); gl.uniform1f(U.uBright, cfg.bgBright * cfg.exposure); gl.uniform1f(U.uSat, cfg.bgSat); gl.uniform1f(U.uBlur, cfg.bgBlur); gl.uniform1f(U.uZoom, cfg.bgZoom); gl.uniform1f(U.uPosY, cfg.bgY);
       gl.uniform1f(U.uMix, ease); gl.uniform1f(U.uVig, cfg.vignette); gl.uniform1f(U.uHasPrev, this.hasPrev ? 1 : 0);
       gl.uniform1f(U.uSweep, ((S.tA * 0.045) % 1) * 3.6 - 1.8);
       bindTex(gl, 0, this.cur); gl.uniform1i(U.uCur, 0);
       bindTex(gl, 1, this.prev || this.cur); gl.uniform1i(U.uPrev, 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       // 2 · bloom (solo lo que brilla de verdad)
-      const bl = this.bloom(this.sceneF, { pre: true, thr: 0.05, knee: 0.25, radius: 1, wide: 1.06 * cfg.wide });
+      const bl = this.bloom(this.sceneF, { pre: true, thr: 0.22, knee: 0.35, radius: cfg.bgRadius, wide: 1.06 * cfg.wide });
       // 3 · composición: motion blur + CA + tonemap + grade + dither
       this.pass(this.comp, null, W, H);
       const C = this.comp.U;
@@ -371,6 +367,7 @@ void main(){
       const busy = el.getAnimations && el.getAnimations({ subtree: true }).some(n => n.playState === 'running' && n.effect.getTiming().iterations !== Infinity);
       if (busy) { it.wait = it.wait || performance.now(); if (performance.now() - it.wait < 2500) return it.tex; }
       it.wait = 0;
+      const turn = el.style.rotate; el.style.rotate = '';
       const er = el.getBoundingClientRect(), sc = Math.min(2, 2048 / w);
       tcanvas.width = Math.ceil(w * sc); tcanvas.height = Math.ceil(h * sc);
       const x = tcanvas.getContext('2d'); x.setTransform(sc, 0, 0, sc, 0, 0); x.fillStyle = '#fff';
@@ -388,6 +385,7 @@ void main(){
           x.fillText(ch, (r.left - er.left) * w / er.width, (r.top - er.top) * h / er.height + asc);
         }
       }
+      el.style.rotate = turn;
       if (it.tex) this.gl.deleteTexture(it.tex);
       it.key = key; it.tex = texAlpha(this.gl, tcanvas); it.tw = w; it.th = h;
       return it.tex;
@@ -488,6 +486,7 @@ void main(){
           radius = r.circle ? Math.min(hw, hh) : (parseFloat(cs.borderTopLeftRadius) || 0);
           const f = el.closest('.art'); if (f && f.__fx) { rot = f.__fx.rot; sc = f.__fx.scale; }
         }
+        if (r.mode === 2 && el.style.rotate) rot = parseFloat(el.style.rotate) || 0;
         let boost = 1;
         if (r.react === 'img') boost = 1 + S.pop * 0.55 + S.kick * 0.35 + S.flash * 0.5;
         else if (r.react === 'title') boost = 1 + S.titleE * 1.5 + S.pop * 0.45 + S.kick * 0.25 + S.flash * 0.4;
@@ -509,7 +508,7 @@ void main(){
         if (this.idleN > 20) return;
       } else { this.idleN = 0; if (!this.shown) { this.c.style.visibility = ''; this.shown = true; } }
       // 3 · bloom + composición aditiva
-      const bl = this.bloom(this.E, { pre: false, radius: 1, wide: 1.12 * cfg.wide });
+      const bl = this.bloom(this.E, { pre: false, radius: cfg.glowRadius, wide: 1.12 * cfg.wide });
       this.pass(this.comp, null, W, H);
       const C = this.comp.U;
       gl.uniform1f(C.uSelf, cfg.selfGlow * cfg.glow); gl.uniform1f(C.uBloomI, 0.42 * cfg.glow);

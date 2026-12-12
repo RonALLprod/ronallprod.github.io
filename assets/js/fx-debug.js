@@ -3,20 +3,27 @@
   'use strict';
   const FX = window.FX; if (!FX) return;
   const D = document, { cfg, DEF } = FX;
-  const R = {
-    bloom: [0, 3], glow: [0, 3], thr: [0, 1.5], knee: [0.05, 1.5], selfGlow: [0, 1], wide: [0.3, 1.6], bg: [0, 2.5], exposure: [0.4, 2],
-    react: [0, 2], shake: [0, 3], zoom: [0, 3], drift: [0, 3], ramp: [0, 3], ca: [0, 3], grain: [0, 3], vignette: [0, 2], mblur: [0, 3], lead: [0, 0.12]
+  const GROUPS = {
+    'Golpes': { react: [0, 2], punch: [0, 3], release: [0.05, 0.8], shake: [0, 3], shakeSpeed: [0.3, 2], zoom: [0, 3], ramp: [0, 3], lead: [0, 0.12] },
+    'Péndulo y cámara': { pendulum: [0, 4], pendSpeed: [0.2, 1.5], pendDamp: [0.02, 0.5], drift: [0, 3] },
+    'Fondo': { bgBright: [0, 1.5], bgBlur: [0, 6], bgSat: [0, 1.2], bgZoom: [0.9, 2], bgY: [-0.3, 0.3], vignette: [0, 2] },
+    'Bloom': { bloom: [0, 3], bgRadius: [0.3, 3], glow: [0, 3], glowRadius: [0.3, 3], wide: [0.3, 1.6], thr: [0, 1.5], knee: [0.05, 1.5], selfGlow: [0, 1], exposure: [0.4, 2] },
+    'Lente': { ca: [0, 3], grain: [0, 3], mblur: [0, 3] }
   };
   const p = D.createElement('div'); p.id = 'fx-dbg';
-  p.innerHTML = '<b>RONALL FX</b>';
   const save = () => { try { localStorage.setItem('ronFxCfg', JSON.stringify(cfg)); } catch (e) {} };
-  for (const k in R) {
-    const l = D.createElement('label'), i = D.createElement('input'), v = D.createElement('span');
-    i.type = 'range'; i.min = R[k][0]; i.max = R[k][1]; i.step = (R[k][1] - R[k][0]) / 200; i.value = cfg[k]; v.textContent = (+cfg[k]).toFixed(2);
-    i.oninput = () => { cfg[k] = +i.value; v.textContent = (+i.value).toFixed(2); save(); };
-    l.append(k, i, v); p.append(l);
+  for (const g in GROUPS) {
+    p.append(Object.assign(D.createElement('b'), { textContent: g }));
+    for (const k in GROUPS[g]) {
+      const [lo, hi] = GROUPS[g][k], l = D.createElement('label'), i = D.createElement('input'), v = D.createElement('span');
+      i.type = 'range'; i.min = lo; i.max = hi; i.step = (hi - lo) / 200; i.value = cfg[k]; v.textContent = (+cfg[k]).toFixed(2);
+      i.oninput = () => { cfg[k] = +i.value; v.textContent = (+i.value).toFixed(2); save(); };
+      l.append(k, i, v); p.append(l);
+    }
   }
   const mk = (t, f) => { const b = D.createElement('button'); b.textContent = t; b.onclick = f; p.append(b); return b; };
+  mk('COPIAR VALORES', () => window.RON.copy(JSON.stringify(cfg), 'Valores copiados'));
+  mk('ocultar', () => { p.style.opacity = p.style.opacity ? '' : '.15'; });
   mk('kick', () => FX.test.hit(1, 60, 0.3)); mk('808 largo', () => FX.test.big()); mk('snare', () => FX.test.snare()); mk('drop', () => FX.test.drop());
   mk('reset', () => { Object.assign(cfg, DEF); save(); location.reload(); });
   const sel = D.createElement('select');

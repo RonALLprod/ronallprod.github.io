@@ -12,6 +12,8 @@
 
   /* ── Ajustes (se pueden mover en vivo con ?fx=debug) ── */
   const DEF = {
+    punch: 1.0, release: 0.22, shakeSpeed: 1.0, pendulum: 1.0, pendSpeed: 0.55, pendDamp: 0.09,
+    bgBright: 0.42, bgBlur: 2.0, bgSat: 0.22, bgZoom: 1.0, bgY: 0.0, bgRadius: 1.0, glowRadius: 1.0,
     bloom: 1.0,      // intensidad del bloom del fondo
     glow: 1.0,       // intensidad del glow sobre imágenes y textos
     thr: 0.50,       // umbral de extracción (lineal, canal máximo)
