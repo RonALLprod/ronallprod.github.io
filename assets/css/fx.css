@@ -22,7 +22,7 @@ html.fx-want:not(.fx-off) .scene::after{display:none!important}
 /* la portada la mueve el motor (cámara, inclinación 3D, golpes): sin transiciones CSS que lo suavicen dos veces */
 html.fx-want:not(.fx-off) .art{transition:none!important;will-change:transform}
 /* el brillo de las portadas lo da el bloom real, no un box-shadow blanco */
-html.fx-want:not(.fx-off) .art img{box-shadow:0 46px 90px -34px #000,0 14px 34px -16px rgba(0,0,0,.8)!important}
+html.fx-want:not(.fx-off) .art img{box-shadow:0 calc(46px*var(--shs,1)) calc(90px*var(--shs,1)) -34px rgba(0,0,0,calc(1*var(--sh,1))),0 calc(14px*var(--shs,1)) calc(34px*var(--shs,1)) -16px rgba(0,0,0,calc(.8*var(--sh,1)))!important}
 html.fx-want:not(.fx-off) :is(#ttl,#bp-ttl,.h2){text-shadow:none!important}
 html.fx-want:not(.fx-off) :is(.art::before,.art::after,.art-sh,.art-fl){display:none!important}
 
@@ -48,12 +48,19 @@ html.fx-want:not(.fx-off) .info .meta span{border:0!important;background:none!im
 /* ── sombras: ninguna blanca (la luz la pone el bloom); todo proyecta una sombra oscura hacia abajo ── */
 html.fx-want:not(.fx-off):not(#_) *,html.fx-want:not(.fx-off):not(#_) *::before,html.fx-want:not(.fx-off):not(#_) *::after{box-shadow:none!important;text-shadow:none!important}
 html.fx-want:not(.fx-off):not(#_) .ring .rp{filter:none!important}
-html.fx-want:not(.fx-off):not(#_) :is(.rail,.dock,.mini,.glass,.pane,.buy,.priv,.bc,.lic,.ci,.drawer,.license-window,.toast,#fx-dbg){box-shadow:0 30px 60px -18px rgba(0,0,0,.92),0 12px 24px -10px rgba(0,0,0,.8)!important}
-html.fx-want:not(.fx-off):not(#_) :is(.btn,.ib,.cartb,.chip,.seg,.sbx,.play,.license-launch,.nav .ind,.cnt,.tk img,.brand img){box-shadow:0 16px 28px -8px rgba(0,0,0,.9),0 5px 10px -3px rgba(0,0,0,.75)!important}
-html.fx-want:not(.fx-off):not(#_) .art img{box-shadow:0 50px 80px -24px #000,0 20px 34px -14px rgba(0,0,0,.9)!important}
+html.fx-want:not(.fx-off):not(#_) :is(.rail,.dock,.mini,.glass,.pane,.buy,.priv,.bc,.lic,.ci,.drawer,.license-window,.toast,#fx-dbg){box-shadow:0 calc(30px*var(--shs,1)) calc(60px*var(--shs,1)) -18px rgba(0,0,0,calc(.92*var(--sh,1))),0 calc(12px*var(--shs,1)) calc(24px*var(--shs,1)) -10px rgba(0,0,0,calc(.8*var(--sh,1)))!important}
+html.fx-want:not(.fx-off):not(#_) :is(.btn,.ib,.cartb,.chip,.seg,.sbx,.play,.license-launch,.nav .ind,.cnt,.tk img,.brand img){box-shadow:0 calc(16px*var(--shs,1)) calc(28px*var(--shs,1)) -8px rgba(0,0,0,calc(.9*var(--sh,1))),0 calc(5px*var(--shs,1)) calc(10px*var(--shs,1)) -3px rgba(0,0,0,calc(.75*var(--sh,1)))!important}
+html.fx-want:not(.fx-off):not(#_) .art img{box-shadow:0 calc(50px*var(--shs,1)) calc(80px*var(--shs,1)) -24px rgba(0,0,0,calc(1*var(--sh,1))),0 calc(20px*var(--shs,1)) calc(34px*var(--shs,1)) -14px rgba(0,0,0,calc(.9*var(--sh,1)))!important}
 html.fx-want:not(.fx-off):not(#_) :is(h1,h2,h3,p,small,b,span,a,label,li,.tot){text-shadow:0 4px 8px rgba(0,0,0,.85),0 12px 26px rgba(0,0,0,.7)!important}
 html.fx-want:not(.fx-off):not(#_) :is(.ib,.cartb,.btn,.nav,.dock,.lnk) svg{filter:drop-shadow(0 4px 5px rgba(0,0,0,.8))!important}
 
 /* marco doble alrededor de "Elegir licencia" */
 html.fx-want:not(.fx-off):not(#_) .license-launch{outline:0!important}
 html.fx-want:not(.fx-off):not(#_) .license-launch::before,html.fx-want:not(.fx-off):not(#_) .license-launch::after{display:none!important}
+
+/* línea de los contenedores: oscura y regulable */
+html.fx-want:not(.fx-off):not(#_) :is(.rail,.dock,.mini,.glass,.pane,.buy,.priv,.bc,.lic:not(.on):not(.sel),.ci,.drawer,.license-window,.license-window-head,.ldet,.btn:not(.fill),.ib,.cartb,.chip:not(.on),.seg,.sbx,.fm input){border-color:rgba(255,255,255,var(--line-a,.07))!important}
+/* HDR tipo Photoshop en portadas y miniaturas */
+html.fx-hdr:not(.fx-off):not(#_) .art img{filter:grayscale(var(--gray,.92)) contrast(1.18) brightness(.98) url(#fx-hdr)!important}
+html.fx-hdr:not(.fx-off):not(#_) .bc-i img{filter:grayscale(var(--gray,.92)) contrast(1.12) url(#fx-hdr)!important}
+html.fx-hdr:not(.fx-off):not(#_) :is(.ci img,.tk img){filter:grayscale(var(--gray,.92)) url(#fx-hdr)!important}

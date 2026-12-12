@@ -123,7 +123,7 @@ void main(){
   col*=uBright;
   float sw=dot(p,vec2(.8,.6))-uSweep;
   col+=vec3(exp(-sw*sw*7.)*(.010+.085*uAud.z+.016*uAud.w));
-  col*=mix(1.,smoothstep(1.55,.35,length(p)),.6*uVig);
+  col*=mix(1.,smoothstep(1.25,.2,length(vUv-.5)*2.),clamp(uVig,0.,1.));
   col*=1.+uFlash*1.5+uAud.x*.5+uAud.y*.22;
   o=vec4(col,1.);
 }`;
@@ -224,7 +224,7 @@ void main(){
       gl.viewport(0, 0, w, h); gl.useProgram(p.p);
     }
     // Cadena de mips (dual filter). Devuelve el nivel 0 con todos los lóbulos sumados.
-    bloom(src, { pre = false, thr = 0, knee = 0.3, radius = 1, wide = 1 }) {
+    bloom(src, { pre = false, thr = 0, knee = 0.3, radius = 1, wide = 1, reach = 99 }) {
       const gl = this.gl, L = this.L, n = L.length;
       gl.disable(gl.BLEND);
       for (let i = 0; i < n; i++) {
@@ -236,10 +236,10 @@ void main(){
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      let prev = 1;
+      const b = 0.9 * wide, W = j => j ? (j === n - 1 ? b : Math.pow(b, -j)) * clamp(reach - j + 1, 0, 1) : 1;
       for (let i = n - 1; i >= 1; i--) {
         const s = L[i], d = L[i - 1];
-        const E = Math.pow(0.9 * wide, i), w = E / prev; prev = E;
+        const below = W(i - 1), w = below > 0 ? W(i) / below : 0;
         this.pass(this.up, d, d.w, d.h);
         gl.uniform2f(this.up.U.uTexel, 1 / s.w, 1 / s.h); gl.uniform1f(this.up.U.uRadius, radius); gl.uniform1f(this.up.U.uW, w);
         bindTex(gl, 0, s.t); gl.uniform1i(this.up.U.uSrc, 0);
@@ -280,7 +280,7 @@ void main(){
       gl.uniform4f(U.uCam, c.x * 3.5, c.y * 3.5, 1.06 + c.z * 1.5, c.r * 1.8);
       gl.uniform4f(U.uAud, S.kick, S.sub, S.hat, S.energy);
       gl.uniform1f(U.uFlash, S.flash * 0.9); gl.uniform1f(U.uBright, cfg.bgBright * cfg.exposure); gl.uniform1f(U.uSat, cfg.bgSat); gl.uniform1f(U.uBlur, cfg.bgBlur); gl.uniform1f(U.uZoom, cfg.bgZoom); gl.uniform1f(U.uPosY, cfg.bgY);
-      gl.uniform1f(U.uMix, ease); gl.uniform1f(U.uVig, cfg.vignette); gl.uniform1f(U.uHasPrev, this.hasPrev ? 1 : 0);
+      gl.uniform1f(U.uMix, ease); gl.uniform1f(U.uVig, cfg.bgVig); gl.uniform1f(U.uHasPrev, this.hasPrev ? 1 : 0);
       gl.uniform1f(U.uSweep, ((S.tA * 0.045) % 1) * 3.6 - 1.8);
       bindTex(gl, 0, this.cur); gl.uniform1i(U.uCur, 0);
       bindTex(gl, 1, this.prev || this.cur); gl.uniform1i(U.uPrev, 1);
@@ -437,7 +437,11 @@ void main(){
       gl.uniform2f(U.uView, vw, vh);
       let drawn = 0;
       const dt = S.dt;
+      const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
+      this.c.style.zIndex = modal ? 200 : '';
+      if (modal && (this.frameN % 20) === 0) this.scan();
       for (const [, it] of this.items) {
+        if (modal && !modal.contains(it.el)) { it.a = 0; continue; }
         const el = it.el, v = it.view;
         const vis = !v || v.classList.contains('active') || v.classList.contains('leave');
         let rect = null;
@@ -508,7 +512,7 @@ void main(){
         if (this.idleN > 20) return;
       } else { this.idleN = 0; if (!this.shown) { this.c.style.visibility = ''; this.shown = true; } }
       // 3 · bloom + composición aditiva
-      const bl = this.bloom(this.E, { pre: false, radius: cfg.glowRadius, wide: 1.12 * cfg.wide * Math.min(1, 0.12 + cfg.glowRadius * 2.94) });
+      const bl = this.bloom(this.E, { pre: false, radius: cfg.glowRadius, wide: 1.12 * cfg.wide, reach: (this.L.length - 1) * Math.min(1, cfg.glowRadius / 0.3) });
       this.pass(this.comp, null, W, H);
       const C = this.comp.U;
       gl.uniform1f(C.uSelf, cfg.selfGlow * cfg.glow); gl.uniform1f(C.uBloomI, 0.42 * cfg.glow);
@@ -533,6 +537,19 @@ void main(){
     if (bg) { const [w, h] = dims(T.bg); if (w !== bg.W || h !== bg.H || bg.L.length !== T.levels) bg.resize(w, h, T.levels); }
     if (glow) { const [w, h] = dims(T.glow); if (w !== glow.W || h !== glow.H || glow.L.length !== T.levels) glow.resize(w, h, T.levels); }
   }
+
+  /* ajustes de página: contraste, línea de los contenedores, sombras y HDR de las imágenes */
+  FX.look = () => {
+    const st = root.style;
+    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shs', cfg.shadowSize);
+    st.filter = Math.abs(cfg.contrast - 1) > 0.005 ? `contrast(${cfg.contrast})` : '';
+    let svg = D.getElementById('fx-svg');
+    if (!svg) { svg = D.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'fx-svg'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0'; D.body.appendChild(svg); }
+    const a = cfg.hdr, g = 1 - 0.22 * Math.min(2, a), f = ch => `<feFunc${ch} type="gamma" exponent="${g}" amplitude="1"/>`;
+    // claridad local (máscara de enfoque amplia) + sombras levantadas + saturación
+    svg.innerHTML = `<filter id="fx-hdr" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${cfg.hdrRadius}" edgeMode="duplicate" result="b"/><feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="${1 + a}" k3="${-a}"/><feComponentTransfer>${f('R')}${f('G')}${f('B')}</feComponentTransfer><feColorMatrix type="saturate" values="${cfg.hdrSat}"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
+    root.classList.toggle('fx-hdr', a > 0.01);
+  };
 
   const R = FX.render = {
     name: 'render', critical: true,
@@ -617,6 +634,7 @@ void main(){
     if (kill) { root.classList.add('fx-off'); return; }
     try {
       R.init();
+      FX.look();
       FX.mods.push(R);
       FX.start();
       if (new URLSearchParams(location.search).get('fx') === 'debug') {

@@ -12,6 +12,7 @@
 
   /* ── Ajustes (se pueden mover en vivo con ?fx=debug) ── */
   const DEF = {
+    contrast: 1, line: 0.07, shadow: 1, shadowSize: 1, bgVig: 0.8, imgGray: 0.92, hdr: 0.6, hdrRadius: 12, hdrSat: 1.1,
     punch: 1.035, release: 0.22, shakeSpeed: 0.5295, pendulum: 1, pendSpeed: 1.3115, pendDamp: 0.09,
     bgBright: 0.075, bgBlur: 0.3, bgSat: 0.294, bgZoom: 1, bgY: 0.141, bgRadius: 0.9345, glowRadius: 0.3,
     bloom: 3,      // intensidad del bloom del fondo
