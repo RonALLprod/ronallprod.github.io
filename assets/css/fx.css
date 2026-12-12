@@ -9,9 +9,9 @@
 #fx-glow{position:fixed;inset:0;width:100%;height:100%;z-index:79;pointer-events:none;mix-blend-mode:screen;display:block}
 
 /* acabado: viñeta suave y grano fino a resolución real */
-#fx-vig{position:fixed;inset:0;z-index:4;pointer-events:none;
+#fx-vig{position:fixed;inset:0;z-index:71;pointer-events:none;
   background:radial-gradient(120% 95% at 50% 46%,transparent 58%,rgba(0,0,0,.34) 100%)}
-#fx-grain{position:fixed;inset:-192px;z-index:4;pointer-events:none;opacity:.045;mix-blend-mode:overlay;background-size:192px 192px}
+#fx-grain{position:fixed;inset:-192px;z-index:71;pointer-events:none;opacity:.045;mix-blend-mode:overlay;background-size:192px 192px}
 
 /* ── con el motor activo se retira la escena antigua (orbes, líneas de escaneo, capas de portada) ── */
 html.fx-want:not(.fx-off) .scene{background:#000!important}

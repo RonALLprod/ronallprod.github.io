@@ -309,20 +309,24 @@ void main(){
   /* ───────── glow sobre el DOM ───────── */
   /* mode 0 = imagen · 1 = forma rellena · 2 = texto. color: 'auto' (fondo) | 'text' (color del texto) | [r,g,b] lineal.
      Blanco → glow blanco, rojo → glow rojo: se toma siempre el color real del elemento. */
+  /* mode 0 = imagen (glow por luces reales) · 1 = forma sólida · 2 = texto (con el color real del texto)
+     chrome:true → fuera del escenario (rail, barra, dock), sin recorte; rs:true → tamaño tomado del rectángulo (escalas) */
   const RULES = [
     { sel: '.art img', mode: 0, gain: 1.35, react: 'img' },
-    { sel: '.bc-i img', mode: 0, gain: 0.8, react: 'img' },
-    { sel: '.mini .tk img,.ci img', mode: 0, gain: 0.5, react: 'ui' },
-    { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.8, react: 'title' },
-    { sel: '.view .h2,.sec-h,.priv h2,.ctc h2', mode: 2, gain: 0.6, react: 'title' },
-    { sel: '.kicker,.meta span,.tgs>*,.lnk,.bc-ty,.lbl,.sub', mode: 2, gain: 0.55, react: 'ui' },
-    { sel: '.brand b,.nav button span,.nav a span,.cartb .cl,.foot a,.foot span', mode: 2, gain: 0.5, react: 'ui' },
-    { sel: '.bc-b h3,.bc-pr,.lic b,.lic strong,.chip', mode: 2, gain: 0.5, react: 'ui' },
-    { sel: '.buy .tot,.tot', mode: 2, gain: 0.8, react: 'ui' },
-    { sel: '.btn span,.btn:not(.fill)', mode: 2, gain: 0.5, react: 'ui' },
-    { sel: '.play', mode: 1, color: [1, 1, 1], gain: 1.7, react: 'ui', circle: true },
-    { sel: '.nav .ind', mode: 1, color: 'auto', gain: 0.9, react: 'ui' },
-    { sel: '.btn.fill,.cartb .cnt,.bc-pl', mode: 1, color: 'auto', gain: 0.8, react: 'ui' }
+    { sel: '.bc-i img', mode: 0, gain: 0.85, react: 'img' },
+    { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.78, react: 'title' },
+    { sel: '.view .h2,.sec-h', mode: 2, gain: 0.55, react: 'title' },
+    { sel: '.kicker,.meta span,.tgs button,.tgs a', mode: 2, gain: 0.4, react: 'ui' },
+    { sel: '.buy .tot,.bc-pr,.ci-p .nv', mode: 2, gain: 0.55, react: 'ui' },
+    { sel: '.bc-b h3', mode: 2, gain: 0.45, react: 'ui' },
+    { sel: '.lnk,.bc-go,.foot a', mode: 2, gain: 0.35, react: 'ui' },
+    { sel: '#mq span', mode: 2, gain: 0.5, react: 'ui' },
+    { sel: '.play', mode: 1, color: [1, 1, 1], gain: 1.6, react: 'ui', circle: true },
+    { sel: '.btn.fill,.chip.on,.cnt', mode: 1, color: 'auto', gain: 0.8, react: 'ui' },
+    { sel: '.eq i', mode: 1, color: [1, 1, 1], gain: 1.1, react: 'ui', rs: true },
+    { sel: '.brand b,.nav button span,.nav a span,.cartb .cl', mode: 2, gain: 0.4, react: 'ui', chrome: true },
+    { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.55, react: 'ui', chrome: true },
+    { sel: '.brand img', mode: 0, gain: 0.7, react: 'ui', chrome: true }
   ];
   const MAXITEMS = 90;
   const srgb2lin = v => Math.pow(v / 255, 2.2);
@@ -399,9 +403,8 @@ void main(){
       // 1 · emisores → buffer HDR
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.E.f); gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.SCISSOR_TEST);
-      const sx = W / vw, sy = H / vh;
-      gl.scissor(Math.floor(Math.max(0, st.left) * sx), Math.floor(Math.max(0, vh - st.bottom) * sy), Math.ceil(Math.max(0, st.right - st.left) * sx), Math.ceil(Math.max(0, st.bottom - st.top) * sy));
+      const sx = W / vw, sy = H / vh; let scis = -1;
+      const scissor = on => { if (on === scis) return; scis = on; if (on) { gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(Math.max(0, st.left) * sx), Math.floor(Math.max(0, vh - st.bottom) * sy), Math.ceil(Math.max(0, st.right - st.left) * sx), Math.ceil(Math.max(0, st.bottom - st.top) * sy)); } else gl.disable(gl.SCISSOR_TEST); };
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(this.emit.p);
       const U = this.emit.U;
@@ -416,9 +419,12 @@ void main(){
           rect = el.getBoundingClientRect();
           if (rect.width < 4 || rect.height < 4 || rect.bottom < st.top - 260 || rect.top > st.bottom + 260 || rect.right < -260 || rect.left > vw + 260) rect = null;
         }
+        if (rect && (it.op === undefined || ((this.frameN + it.seed * 5) | 0) % 4 === 0)) {   // el glow sigue la opacidad de la entrada (reveal)
+          const an = el.closest('.st,.rvb,.rv,.reveal,.bc'); const o = an ? parseFloat(getComputedStyle(an).opacity) : 1; it.op = isNaN(o) ? 1 : o;
+        }
         it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 3.2 : 9)));
         if (!rect || it.a < 0.01) continue;
-        const r = it.r;
+        const r = it.r; scissor(r.chrome ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
         if (r.mode === 0) {
           tex = this.imgTex(el); if (!tex) continue;
@@ -428,6 +434,11 @@ void main(){
           const f = el.closest('.art'); if (f && f.__fx) { rot = f.__fx.rot; sc = f.__fx.scale; }
         } else if (r.mode === 2) {
           tex = this.textTex(it); if (!tex) continue; hw = it.tw / 2; hh = it.th / 2;
+          if (!it.cc || (this.frameN + it.seed * 7 | 0) % 24 === 0) {   // color real del texto (se relee de vez en cuando)
+            const c = parseRGB(getComputedStyle(el).color), mx = c ? Math.max(c.r, c.g, c.b) / 255 : 0;
+            it.cc = c && c.a > 0.2 && mx > 0.3 ? [srgb2lin(c.r) / srgb2lin(mx * 255), srgb2lin(c.g) / srgb2lin(mx * 255), srgb2lin(c.b) / srgb2lin(mx * 255)] : 'none';
+          }
+          if (it.cc === 'none') continue; color = it.cc;
           const tc = parseRGB(getComputedStyle(el).color);
           if (tc) { const a = Math.min(1, tc.a); color = [srgb2lin(tc.r) * a, srgb2lin(tc.g) * a, srgb2lin(tc.b) * a]; }
           if (Math.max(color[0], color[1], color[2]) < 0.08) continue;     // texto oscuro: no emite
@@ -439,6 +450,7 @@ void main(){
             if (l < 0.28 && mx < 0.5) continue;
             color = [srgb2lin(c.r), srgb2lin(c.g), srgb2lin(c.b)];
           } else color = r.color;
+          if (r.rs) { hw = rect.width / 2; hh = rect.height / 2; }
           radius = r.circle ? Math.min(hw, hh) : (parseFloat(cs.borderTopLeftRadius) || 0);
           const f = el.closest('.art'); if (f && f.__fx) { rot = f.__fx.rot; sc = f.__fx.scale; }
         }
@@ -450,7 +462,7 @@ void main(){
         gl.uniform4f(U.uRect, cx, cy, hw * sc, hh * sc); gl.uniform2f(U.uHalf, hw * sc, hh * sc);
         gl.uniform1f(U.uRot, rot); gl.uniform1i(U.uMode, r.mode); gl.uniform3f(U.uColor, color[0], color[1], color[2]);
         gl.uniform1f(U.uGain, r.gain * cfg.glow * boost); gl.uniform1f(U.uThr, cfg.thr); gl.uniform1f(U.uKnee, cfg.knee);
-        gl.uniform1f(U.uAlpha, it.a * it.a * (3 - 2 * it.a)); gl.uniform1f(U.uRadius, radius * sc);
+        gl.uniform1f(U.uAlpha, it.a * it.a * (3 - 2 * it.a) * (it.op === undefined ? 1 : it.op)); gl.uniform1f(U.uRadius, radius * sc);
         gl.uniform1f(U.uSheen, r.react === 'img' ? 0.9 : 0); gl.uniform1f(U.uSheenPos, ((S.tA * 0.06 + it.seed) % 1.6) - 0.3 + S.px * 0.12);
         if (tex) { bindTex(gl, 0, tex); gl.uniform1i(U.uTex, 0); }
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
