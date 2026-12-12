@@ -20,11 +20,11 @@ vec3 tex(vec2 u){u=clamp(u,.001,.999);if(uMix>=1.)return texture2D(uB,u).rgb;
 void main(){
  float tr=1.-abs(uMix*2.-1.);
  vec2 c=vec2(.5)+uP*.04, u=v;
- u=(u-.5)*(.955-uK*.045-uLv*.012)+.5+uP*.012;
- u+=(vec2(n(v*4.+uT*.35),n(v*4.-uT*.3+9.))-.5)*(.006+uK*.014+tr*.08);
- float band=floor(v.y*28.), g=step(.86,h(vec2(band,floor(uT*24.))))*max(uK-.55,tr*.7);
- u.x+=(h(vec2(band,3.))-.5)*.12*g;
- vec2 d=u-c; float amt=.006+uK*.075+tr*.14, ca=.0025+uK*.016+tr*.03+g*.03, j=h(v*uRes+uT)*.1;
+ u=(u-.5)*(.95-uK*.085-uLv*.03)+.5+uP*.012;
+ u+=(vec2(n(v*4.+uT*.35),n(v*4.-uT*.3+9.))-.5)*(.008+uK*.034+uLv*.008+tr*.11);
+ float band=floor(v.y*28.), g=step(.86,h(vec2(band,floor(uT*24.))))*max(uK-.3,tr*.8);
+ u.x+=(h(vec2(band,3.))-.5)*.19*g;
+ vec2 d=u-c; float amt=.012+uK*.17+uLv*.02+tr*.2, ca=.0055+uK*.038+uLv*.006+tr*.045+g*.04, j=h(v*uRes+uT)*.1;
  vec3 col=vec3(0.);
  for(int i=0;i<9;i++){float f=(float(i)+j*9.)/9.;vec2 s=c+d*(1.-amt*f);
   col+=vec3(tex(s+d*ca).r,tex(s).g,tex(s-d*ca).b);}
@@ -32,19 +32,20 @@ void main(){
  vec3 glow=vec3(0.);
  for(int i=0;i<24;i++){float f=float(i), a=f*2.39996, r=.006+sqrt(f/24.)*(.055+uK*.03);
   vec3 s=tex(u+vec2(cos(a),sin(a))*r);float mx=max(s.r,max(s.g,s.b)),sat=mx-min(s.r,min(s.g,s.b));
-  glow+=s*smoothstep(.42,.95,lm(s)+sat*.45);}
+  glow+=s*smoothstep(.3,.85,lm(s)+sat*.5);}
  glow/=24.;
- col=max((col-.5)*1.12+.475,0.);
- col*=.9+uK*.18;
- col=1.-(1.-clamp(col,0.,1.))*(1.-clamp(glow*(.55+uK*.7),0.,1.)); /* screen: no quema */
+ col=max((col-.5)*1.24+.47,0.);
+ col*=.92+uK*.22;
+ col=1.-(1.-clamp(col,0.,1.))*(1.-clamp(glow*(.85+uK*1.1+uLv*.4),0.,1.)); /* screen: no quema */
  col*=1.-.5*pow(length(v-.5)*1.2,3.);
- col+=(h(v*uRes+fract(uT*7.))-.5)*.04;
+ col*=.94+.06*sin(v.y*uRes.y*1.6);
+ col+=(h(v*uRes+fract(uT*7.))-.5)*(.085+uK*.08);
  gl_FragColor=vec4(col,1.);}`;
 
 /* fondo: la portada desenfocada en espejo + humo, haces volumétricos y destello anamórfico */
 const BG = COMMON + `
 void main(){
- vec2 q=(v-.5)*.8+.5+uP*.015; q.y=1.-q.y;
+ vec2 q=(v-.5)*(.8-uK*.12)+.5+uP*.03; q.y=1.-q.y;
  vec3 c=vec3(0.);
  for(int i=0;i<24;i++){float f=float(i),a=f*2.39996,r=.02+sqrt(f/24.)*.16;
   vec3 s=texture2D(uB,q+vec2(cos(a),sin(a))*r).rgb;c+=s*s;}
@@ -52,7 +53,7 @@ void main(){
  float l=lm(c);
  c=clamp(mix(vec3(l),c,1.25),0.,1.);
  float vg=1.-smoothstep(.15,.85,length((v-vec2(.62,.55))*vec2(1.,1.1)));
- vec3 col=c*c*vg*(.2+uK*.1+uLv*.05);
+ vec3 col=c*c*vg*(.32+uK*.55+uLv*.15);
  col+=(h(v*uRes+fract(uT*5.))-.5)*.012;
  gl_FragColor=vec4(col,1.);}`;
 
@@ -115,7 +116,7 @@ function boot() {
 
   /* el detector 808 de ui.js llama a RonFX.kick */
   const FX = window.RonFX || (window.RonFX = {}), orig = FX.kick;
-  FX.kick = function (a) { if (orig) orig.apply(FX, arguments); hit((a || .6) * 1.45); };
+  FX.kick = function (a) { if (orig) orig.apply(FX, arguments); hit((a || .6) * 2.1); };
 
   /* título: entrada con motion blur direccional y rebote */
   const ttl = $('#ttl');
@@ -149,8 +150,8 @@ function boot() {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; T = (T + dt) % 600;
     const live = root.classList.contains('live');
-    if (!live && now - lastIdle > 4200) { lastIdle = now; hit(.42); }
-    k *= Math.exp(-dt * 6.5);
+    if (!live && now - lastIdle > 2600) { lastIdle = now; hit(.65); }
+    k *= Math.exp(-dt * 5);
     mix = Math.min(1, mix + dt / .75);
     px += (tx - px) * dt * 4; py += (ty - py) * dt * 4;
     const lv = parseFloat(art.style.getPropertyValue('--lv')) || 0;

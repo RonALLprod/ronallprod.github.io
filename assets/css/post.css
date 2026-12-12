@@ -7,7 +7,7 @@ html.post-bg body .scene{filter:none}
 html.post-bg body .scene .bgc{display:none!important}
 html.post-art body .art{box-shadow:0 30px 70px -30px #000}
 /* luz ambiente: la misma portada desenfocada, así cada lado brilla con su propio color */
-.post-halo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0;filter:blur(46px) saturate(1.5) brightness(1.1);opacity:calc(.5 + var(--hit,0)*.35);transform:scale(1.07)}
+.post-halo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0;filter:blur(46px) saturate(1.5) brightness(1.1);opacity:calc(.72 + var(--hit,0)*.28);transform:scale(1.07)}
 html.post-art body .art-w :is(.art-sh),html.post-art body .art::before,html.post-art body .art::after,html.post-art body .art-fl{display:none}
 
 /* bloom: cada elemento emite su propio color (currentColor) */
@@ -21,7 +21,7 @@ html body .btn.fill{box-shadow:0 0 18px rgba(233,230,224,.3)}
 html body .brand img{box-shadow:0 0 16px rgba(233,230,224,.3)}
 
 /* grano de película */
-.post-grain{position:fixed;inset:-160px;z-index:60;pointer-events:none;opacity:.025;mix-blend-mode:screen;animation:postGrain .5s steps(1) infinite}
+.post-grain{position:fixed;inset:-160px;z-index:60;pointer-events:none;opacity:.06;mix-blend-mode:screen;animation:postGrain .5s steps(1) infinite}
 @keyframes postGrain{0%{transform:translate3d(0,0,0)}20%{transform:translate3d(-70px,40px,0)}40%{transform:translate3d(55px,-90px,0)}60%{transform:translate3d(-30px,-45px,0)}80%{transform:translate3d(90px,70px,0)}}
 
 /* barrido de obturador entre secciones */
@@ -35,5 +35,20 @@ html body .brand img{box-shadow:0 0 16px rgba(233,230,224,.3)}
 @keyframes postWipe{from{transform:translate3d(-160%,0,0) skewX(-16deg)}to{transform:translate3d(330%,0,0) skewX(-16deg)}}
 html.lite .post-grain,html.lite .post-wipe,html.rm .post-grain,html.rm .post-wipe{display:none}
 
-/* móvil: deja sitio al botón de licencias */
-@media (max-width:600px){html body #v-home .hero .acts .eq{display:none}html body #v-home .hero .acts .lnk{white-space:nowrap}}
+/* acciones del beat: fila fija [play · licencia · compartir · copiar] y el enlace debajo */
+html body #v-home .hero .acts{display:grid;grid-template-columns:auto minmax(0,1fr) 46px 46px;align-items:center;gap:14px 10px;width:410px;max-width:min(100%,calc(100vw - 32px))}
+html body #v-home .hero .acts>*{margin:0!important;translate:none;rotate:none}
+html body #v-home .hero .acts .eq{display:none}
+html body #v-home .hero .acts .play{grid-area:1/1}
+html body #v-home .hero .acts .license-launch{grid-area:1/2;justify-content:center;width:100%;height:46px;min-height:46px;padding:0 10px;gap:10px;border-radius:12px;white-space:nowrap}
+html body #v-home .hero .acts .license-launch b{font-size:12px}
+html body #v-home .hero .acts #b-sh{grid-area:1/3}
+html body #v-home .hero .acts #b-cp{grid-area:1/4}
+html body #v-home .hero .acts .ib{width:46px;height:46px;min-width:46px;border-radius:12px}
+html body #v-home .hero .acts .lnk{grid-area:2/2/auto/-1;justify-self:start;white-space:nowrap}
+html body #v-home .hero .meta span{translate:none;rotate:none;transform:none}
+
+/* líneas de escaneo y viñeta de cámara sobre todo el cuadro */
+html body::after{content:"";position:fixed;inset:0;z-index:59;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),radial-gradient(130% 100% at 55% 45%,transparent 55%,rgba(0,0,0,.6))}
+html.lite body::after,html.rm body::after{display:none}
+html body #v-home .hero .acts .license-launch{animation:none!important;outline:0!important}

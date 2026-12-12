@@ -48,7 +48,7 @@
 
   // [selector, tipo, intensidad]
   const SINGLE = [
-    ['#grid .bc', 'float'], ['#tgs button', 'swing'], ['#meta span', 'bob', .8], ['.acts .ib', 'bob', .9], ['.art img', 'drift'],
+    ['#grid .bc', 'float'], ['.art img', 'drift'],
     ['.chip', 'bob', .6], ['.bc-ty', 'swing', .8], ['.bc-pr', 'bob', .7],
     ['.lockbg', 'swing', 1.6], ['.priv .btn', 'bob'], ['.ctc .btn', 'bob'],
     ['[data-i="bell"] svg', 'ring'], ['.cartb svg', 'swing', 1.8]
