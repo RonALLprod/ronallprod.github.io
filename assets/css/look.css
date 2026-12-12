@@ -33,3 +33,37 @@ html.bg-on body .isred{box-shadow:0 0 14px rgba(255,35,48,.5),0 10px 24px #000!i
 html.bg-on body .meta span{border:1px solid rgba(255,255,255,.28)!important;padding:5px 12px}
 html.bg-on body .meta span::before,html.bg-on body .meta span::after{display:none}
 html.bg-on body:has(.mini.on) :is(.marq,.mq){visibility:hidden}
+
+/* ═ V90 · fondo ajustado a la pantalla ═ */
+.rf-a,.rf-b{inset:0;transform:none;background-size:auto 100%;background-position:right center;background-repeat:no-repeat;-webkit-mask:linear-gradient(90deg,transparent calc(100% - 100vh),#000 calc(100% - 55vh));mask:linear-gradient(90deg,transparent calc(100% - 100vh),#000 calc(100% - 55vh))}
+@media (orientation:portrait){.rf-a,.rf-b{background-size:100% auto;background-position:center top;-webkit-mask:linear-gradient(#000 40%,transparent 75%);mask:linear-gradient(#000 40%,transparent 75%)}}
+/* ── orden ── */
+html body #v-home .acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px;max-width:460px}
+html body #v-home .acts>*{margin:0}
+html body #v-home .acts #cplay{order:1}
+html body #v-home .acts .license-launch{order:2;flex:1;min-width:210px;min-height:52px;outline:0!important;animation:none!important}
+html body #v-home .acts .ib{order:3}
+html body #v-home .acts .eq{order:4}
+html body #v-home .acts .lnk{order:5;flex-basis:100%;width:max-content}
+html body #v-home :is(#meta,#tgs){display:flex;flex-wrap:wrap;gap:10px;margin-block:14px}
+html body :is(#v-privado,#v-contacto) .wrap{max-width:760px;margin-inline:auto;text-align:center}
+html body #v-catalogo .sec-h{margin-bottom:22px}
+@media (min-width:900px){html body #grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px}}
+/* ── movimiento base ── */
+@media (prefers-reduced-motion:no-preference){
+html.pf body .art{animation:v90float 10s ease-in-out infinite}
+html.pf body .art img#cimg{animation:v90ken 24s ease-in-out infinite alternate}
+.rf-a,.rf-b{animation:v90bg 30s ease-in-out infinite alternate}
+html body #grid .bc{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+html body #grid .bc:hover{transform:translateY(-8px) scale(1.02)}
+}
+@keyframes v90float{50%{translate:0 -12px;rotate:.5deg}}
+@keyframes v90ken{from{scale:1}to{scale:1.09;translate:-1% -1%}}
+@keyframes v90bg{to{scale:1.05}}
+html body #grid .bc,html body #grid .bc>img{border-radius:22px!important}
+html body #grid .bc{overflow:hidden}
+html body #grid .bc button{top:12px!important;bottom:auto!important;right:12px!important;left:auto!important}
+html body #grid .bc .eq,html body #v-home .acts .eq{display:none!important}
+html body #v-home .acts .lnk{border:0;text-decoration:underline;text-underline-offset:6px}
+html body #v-home .acts .lnk::before,html body #v-home .acts .lnk::after{display:none}
+.rf-a.on,.rf-b.on{opacity:1;filter:brightness(1.35)}

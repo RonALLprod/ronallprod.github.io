@@ -95,6 +95,23 @@ function boot() {
     avg += (v - avg) * .08;
   };
   requestAnimationFrame(loop);
+
+  /* entradas escalonadas: al cambiar de sección y al hacer scroll */
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const SEL = '.info>*,.art-w,.sec-h,.sec-top,#grid .bc,#more>*,.lic,.buy,.ldet,#v-privado .wrap>*,#v-contacto .wrap>*';
+  let n = 0, reset = 0;
+  const io = new IntersectionObserver(es => es.forEach(x => {
+    if (!x.isIntersecting) return;
+    io.unobserve(x.target);
+    x.target.animate([{ opacity: 0, translate: '0 34px', filter: 'blur(6px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0)' }],
+      { duration: 700, delay: Math.min(n++, 9) * 65, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+    clearTimeout(reset); reset = setTimeout(() => n = 0, 120);
+  }), { threshold: .08 });
+  const seen = new WeakSet();
+  const watch = () => D.querySelectorAll(SEL).forEach(e => { if (!seen.has(e)) { seen.add(e); io.observe(e); } });
+  watch(); new MutationObserver(watch).observe(D.body, { childList: true, subtree: true });
+  D.querySelectorAll('[id^="v-"]').forEach(v => { let was = v.classList.contains('active');
+    new MutationObserver(() => { const is = v.classList.contains('active'); if (is && !was) v.querySelectorAll(SEL).forEach(e => { io.unobserve(e); io.observe(e); }); was = is; }).observe(v, { attributes: true, attributeFilter: ['class'] }); });
 }
 if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 })();
