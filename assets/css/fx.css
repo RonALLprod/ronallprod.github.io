@@ -40,3 +40,7 @@ html.lite #fx-grain{display:none}
 #fx-dbg input[type=range]{width:100%;accent-color:#fff}
 #fx-dbg button,#fx-dbg select{font:inherit;color:#fff;background:#1b1b1b;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:4px 8px;margin:2px 2px 0 0;cursor:pointer}
 #fx-dbg .st{margin-top:6px;color:#9a9a9a}
+
+/* restos de capas antiguas: marco desfasado tras la portada y cajas bajo los datos */
+html.fx-want:not(.fx-off) :is(.art-w,.art)::before,html.fx-want:not(.fx-off) :is(.art-w,.art)::after{display:none!important}
+html.fx-want:not(.fx-off) .info .meta span{border:0!important;background:none!important;box-shadow:none!important}

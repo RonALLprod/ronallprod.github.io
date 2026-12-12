@@ -7,13 +7,14 @@
   const D = document, root = D.documentElement;
   const { S, cfg, Spring, clamp, lerp, rnd, fbm } = FX;
   const TAU = Math.PI * 2;
-  const mv = () => (FX.reduce ? 0 : 1);          // prefers-reduced-motion: sin movimiento físico
+  const mv = () => (FX.reduce ? 0 : FX.soft ? 0.6 : 1);          // prefers-reduced-motion: sin movimiento físico
 
   const zoomS = new Spring(210, 19), rollS = new Spring(150, 16), tsS = new Spring(70, 11);
   const shakes = [];
   let tIdle = rnd(0, 200), kickRel = 0.12, prevX = 0, prevY = 0, first = true;
   const arts = new Set();                         // {el, rx, ry, spx, spy, hover}
   let eqs = [], eqT = 0, titleEls = [], titleT = 0;
+  const DEPTH = e => e.matches('h1') ? -0.55 : e.matches('.buy') ? 0.22 : e.matches('.marq') ? 0.35 : -0.28;
   const target = { x: 0, y: 0 };
 
   addEventListener('pointermove', e => {
@@ -31,9 +32,9 @@
       const heavy = clamp((105 - (h.hz || 70)) / 65, 0, 1);       // más grave = más pesado
       const long = clamp((h.len || 0) / 0.7, 0, 1);
       zoomS.v += 0.62 * s * (0.75 + 0.5 * heavy) * cfg.zoom * m;
-      const ang = rnd(0, TAU), amp = 0.0046 * s * (0.65 + 0.75 * heavy) * cfg.shake * m;
+      const ang = rnd(0, TAU), amp = 0.0110 * s * (0.65 + 0.75 * heavy) * cfg.shake * m;
       shakes.push({
-        ax: Math.cos(ang) * amp, ay: Math.sin(ang) * amp * 0.85, ar: rnd(-1, 1) * 0.0045 * s * cfg.shake * m,
+        ax: Math.cos(ang) * amp, ay: Math.sin(ang) * amp * 0.85, ar: rnd(-1, 1) * 0.0090 * s * cfg.shake * m,
         f: lerp(18, 7.5, heavy) * rnd(0.92, 1.08), tau: lerp(0.13, 0.34, heavy) * (1 + long * 0.35), t: 0, p: rnd(0, TAU), p2: rnd(0, TAU)
       });
       if (shakes.length > 10) shakes.shift();
@@ -91,8 +92,8 @@
 
       // cámara en mano: tres octavas de ruido suave
       const dr = cfg.drift * m;
-      let x = fbm(tIdle * 0.17) * 0.0082 * dr, y = fbm(tIdle * 0.13 + 50) * 0.0066 * dr, r = fbm(tIdle * 0.09 + 99) * 0.0034 * dr;
-      let z = fbm(tIdle * 0.07 + 7) * 0.012 * dr;
+      let x = fbm(tIdle * 0.36) * 0.038 * dr, y = fbm(tIdle * 0.29 + 50) * 0.030 * dr, r = fbm(tIdle * 0.21 + 99) * 0.013 * dr;
+      let z = fbm(tIdle * 0.16 + 7) * 0.036 * dr;
       for (let i = shakes.length - 1; i >= 0; i--) {
         const s = shakes[i]; s.t += dt;
         const e = Math.exp(-s.t / s.tau);
@@ -120,17 +121,16 @@
         const tx = fine ? S.py * -4.6 : fbm(tIdle * 0.2 + a.seed) * 2.6;
         const ty = fine ? S.px * 6.0 : fbm(tIdle * 0.17 + a.seed + 40) * 3.2;
         const rx = a.rx.step(dt, tx * m), ry = a.ry.step(dt, ty * m);
-        const px = c.x * H * 1.7, py = c.y * H * 1.7;
+        const px = c.x * H * 0.85, py = c.y * H * 0.85;
         const sc = 1 + c.z * 1.05;
         el.style.transform = `perspective(1300px) translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotate(${(c.r * 0.6).toFixed(5)}rad) scale(${sc.toFixed(4)})`;
         el.__fx = { rot: c.r * 0.6, scale: sc };
       }
       // título: contramovimiento mínimo (profundidad)
       titleT -= dt;
-      if (titleT <= 0) { titleT = 0.6; titleEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl')); }
+      if (titleT <= 0) { titleT = 0.6; titleEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl,.info .meta,.info .tgs,.info .acts,.buy,.marq,.sec-h')); }
       if (titleEls.length) {
-        const tx = (-c.x * H * 0.5).toFixed(2), ty = (-c.y * H * 0.5).toFixed(2);
-        for (const el of titleEls) el.style.translate = `${tx}px ${ty}px`;
+        for (const el of titleEls) { const k = DEPTH(el); el.style.translate = `${(c.x * H * k).toFixed(2)}px ${(c.y * H * k).toFixed(2)}px`; }
       }
       // ecualizadores reales (antes eran decorativos)
       eqT -= dt;

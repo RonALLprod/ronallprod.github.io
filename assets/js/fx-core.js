@@ -106,7 +106,7 @@
 
   const FX = window.FX = {
     v: '1.0', on: false, wanted, cfg, DEF, S, Q, TIERS, Spring, clamp, lerp, sstep, rnd, vn, fbm,
-    reduce: reduceOS, touch,
+    reduce: (() => { try { return localStorage.getItem('ronMotion') === 'off'; } catch (e) { return false; } })(), soft: reduceOS, touch,
     mods: [],                // módulos con update(dt) / draw()
     off(why) {
       if (!FX.on && root.classList.contains('fx-off')) return;

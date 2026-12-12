@@ -108,11 +108,12 @@ vec3 tx(sampler2D t,vec2 p,float lod,float sc){
   return textureLod(t,abs(mod(q+1.,2.)-1.),lod).rgb;
 }
 vec3 plate(sampler2D t,vec2 p0,vec2 cam){
-  vec3 far=tx(t,p0*.92+cam*.45,4.2,2.7);
-  vec3 mid=tx(t,p0+cam,2.3,1.75);
+  vec3 far=tx(t,p0*.92+cam*.6,6.6,3.1);
+  vec3 mid=tx(t,p0+cam,5.4,2.1);
   float foc=smoothstep(1.2,.1,length(p0-vec2(.30,.04)));
   vec3 col=far*.52+mid*(.26+.5*foc);
-  float hl=pow(max(luma(far),0.),1.5);
+  col*=smoothstep(.02,.6,luma(col))*.9+.1;
+  float hl=pow(max(luma(far),0.),1.7);
   col+=far*hl*(.30+uAud.x*1.5+uAud.y*.6);
   return col;
 }
@@ -122,7 +123,7 @@ void main(){
   p=rot(uCam.w)*p/uCam.z;
   vec3 col=plate(uCur,p,uCam.xy);
   if(uMix<.999&&uHasPrev>.5)col=mix(plate(uPrev,p,uCam.xy),col,uMix);
-  col=mix(vec3(luma(col)),col,.78);
+  col=mix(vec3(luma(col)),col,.22);
   col*=uBright;
   float sw=dot(p,vec2(.8,.6))-uSweep;
   col+=vec3(exp(-sw*sw*7.)*(.010+.085*uAud.z+.016*uAud.w));
@@ -174,7 +175,7 @@ uniform float uGain,uThr,uKnee,uAlpha,uRadius,uSheen,uSheenPos;
 in vec2 vUv;in vec2 vP;out vec4 o;
 float rr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){
-  float m=1.-smoothstep(-1.,.6,rr(vP,uHalf,uRadius));
+  float d=rr(vP,uHalf,uRadius);float m=1.-smoothstep(-1.,.6,d);
   vec3 c=vec3(1.);float w=1.;
   if(uMode==0){
     c=texture(uTex,vUv).rgb;
@@ -183,8 +184,9 @@ void main(){
     float band=exp(-pow((vUv.x*.8+vUv.y*.6)-uSheenPos,2.)*22.);
     w*=1.+uSheen*band;
   }else if(uMode==1){c=uColor;}
+  else if(uMode==3){c=uColor;m=smoothstep(-1.7,-.5,d)*(1.-smoothstep(-.3,1.1,d));}
   else{c=uColor*texture(uTex,vUv).a;}
-  o=vec4(c*w*uGain*m*uAlpha,uMode==2?0.:m*uAlpha);   // alfa 0 = texto: solo aporta al bloom, nunca como copia directa
+  o=vec4(c*w*uGain*m*uAlpha,uMode==0?m*uAlpha:0.);   // alfa 0 = texto: solo aporta al bloom, nunca como copia directa
 }`;
 
   const FS_COMP_GLOW = `
@@ -279,16 +281,16 @@ void main(){
       this.pass(this.scene, this.sceneF, W, H);
       const U = this.scene.U;
       gl.uniform2f(U.uRes, W, H);
-      gl.uniform4f(U.uCam, c.x, c.y, 1.045 + c.z, c.r);
+      gl.uniform4f(U.uCam, c.x * 3.5, c.y * 3.5, 1.06 + c.z * 1.5, c.r * 1.8);
       gl.uniform4f(U.uAud, S.kick, S.sub, S.hat, S.energy);
-      gl.uniform1f(U.uFlash, S.flash * 0.9); gl.uniform1f(U.uBright, 0.46 * cfg.bg * cfg.exposure);
+      gl.uniform1f(U.uFlash, S.flash * 0.9); gl.uniform1f(U.uBright, 0.24 * cfg.bg * cfg.exposure);
       gl.uniform1f(U.uMix, ease); gl.uniform1f(U.uVig, cfg.vignette); gl.uniform1f(U.uHasPrev, this.hasPrev ? 1 : 0);
       gl.uniform1f(U.uSweep, ((S.tA * 0.045) % 1) * 3.6 - 1.8);
       bindTex(gl, 0, this.cur); gl.uniform1i(U.uCur, 0);
       bindTex(gl, 1, this.prev || this.cur); gl.uniform1i(U.uPrev, 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       // 2 · bloom (solo lo que brilla de verdad)
-      const bl = this.bloom(this.sceneF, { pre: true, thr: 0.20, knee: 0.42, radius: 1, wide: 1.06 * cfg.wide });
+      const bl = this.bloom(this.sceneF, { pre: true, thr: 0.05, knee: 0.25, radius: 1, wide: 1.06 * cfg.wide });
       // 3 · composición: motion blur + CA + tonemap + grade + dither
       this.pass(this.comp, null, W, H);
       const C = this.comp.U;
@@ -312,23 +314,25 @@ void main(){
   /* mode 0 = imagen (glow por luces reales) · 1 = forma sólida · 2 = texto (con el color real del texto)
      chrome:true → fuera del escenario (rail, barra, dock), sin recorte; rs:true → tamaño tomado del rectángulo (escalas) */
   const RULES = [
-    { sel: '.art img', mode: 0, gain: 1.35, react: 'img' },
+    { sel: '.art img', mode: 0, gain: 1.15, react: 'img' },
     { sel: '.bc-i img', mode: 0, gain: 0.85, react: 'img' },
-    { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.78, react: 'title' },
-    { sel: '.view .h2,.sec-h', mode: 2, gain: 0.55, react: 'title' },
+    { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.45, react: 'title' },
+    { sel: '.view .h2,.sec-h', mode: 2, gain: 0.45, react: 'title' },
     { sel: '.kicker,.meta span,.tgs button,.tgs a', mode: 2, gain: 0.4, react: 'ui' },
     { sel: '.buy .tot,.bc-pr,.ci-p .nv', mode: 2, gain: 0.55, react: 'ui' },
     { sel: '.bc-b h3', mode: 2, gain: 0.45, react: 'ui' },
     { sel: '.lnk,.bc-go,.foot a', mode: 2, gain: 0.35, react: 'ui' },
     { sel: '#mq span', mode: 2, gain: 0.5, react: 'ui' },
-    { sel: '.play', mode: 1, color: [1, 1, 1], gain: 1.6, react: 'ui', circle: true },
-    { sel: '.btn.fill,.chip.on,.cnt', mode: 1, color: 'auto', gain: 0.8, react: 'ui' },
+    { sel: '.play', mode: 1, color: [1, 1, 1], gain: 0.3, react: 'ui', circle: true },
+    { sel: '.btn.fill,.chip.on,.cnt', mode: 1, color: 'auto', gain: 0.45, react: 'ui' },
+    { sel: '.ib svg,.cartb svg,.nav svg,.dock svg,.btn:not(.fill) svg,.sbx svg', mode: 2, svg: true, gain: 0.5, react: 'ui' },
+    { sel: '.glass,.pane,.buy,.priv,.btn:not(.fill),.ib,.cartb,.sbx,.chip,.seg,.lic,.bc,.play', mode: 3, gain: 0.55, react: 'ui' },
     { sel: '.eq i', mode: 1, color: [1, 1, 1], gain: 1.1, react: 'ui', rs: true },
-    { sel: '.brand b,.nav button span,.nav a span,.cartb .cl', mode: 2, gain: 0.4, react: 'ui', chrome: true },
-    { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.55, react: 'ui', chrome: true },
+    { sel: '.brand b,.nav button:not(.on) span,.nav a:not(.on) span,.cartb .cl', mode: 2, gain: 0.4, react: 'ui', chrome: true },
+    { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.12, react: 'ui', chrome: true },
     { sel: '.brand img', mode: 0, gain: 0.7, react: 'ui', chrome: true }
   ];
-  const MAXITEMS = 90;
+  const MAXITEMS = 260;
   const srgb2lin = v => Math.pow(v / 255, 2.2);
   const parseRGB = s => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const scratch = D.createElement('canvas'), tcanvas = D.createElement('canvas');
@@ -357,44 +361,68 @@ void main(){
       return t;
     }
     textTex(it) {
-      const el = it.el, cs = getComputedStyle(el);
-      const w = Math.max(8, Math.ceil(el.clientWidth || el.offsetWidth)), h = Math.max(8, Math.ceil(el.offsetHeight));
-      const raw = (el.textContent || '').trim(), text = cs.textTransform === 'uppercase' ? raw.toUpperCase() : raw;
-      const key = [text, w, h, cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing, cs.textAlign, cs.lineHeight].join('|');
-      if (it.key === key && it.tex) return it.tex;
-      if (it.tex) { this.gl.deleteTexture(it.tex); it.tex = null; }
-      it.key = key;
-      if (!text) return null;
-      const sc = Math.min(1, 2048 / w);
-      tcanvas.width = Math.max(2, Math.round(w * sc)); tcanvas.height = Math.max(2, Math.round(h * sc));
-      const x = tcanvas.getContext('2d'); x.setTransform(sc, 0, 0, sc, 0, 0); x.clearRect(0, 0, w, h);
-      const fs = parseFloat(cs.fontSize) || 16, lh = parseFloat(cs.lineHeight) || fs * 1.1;
-      x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      if ('letterSpacing' in x && cs.letterSpacing !== 'normal') x.letterSpacing = cs.letterSpacing;
-      x.fillStyle = '#fff'; x.textBaseline = 'middle';
-      const words = text.split(/\s+/), lines = []; let line = '';
-      for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (line && x.measureText(t).width > w) { lines.push(line); line = wd; } else line = t; }
-      lines.push(line);
-      const al = cs.textAlign === 'center' ? 'center' : (cs.textAlign === 'right' || cs.textAlign === 'end') ? 'right' : 'left';
-      x.textAlign = al; const px = al === 'center' ? w / 2 : al === 'right' ? w : 0;
-      const y0 = (h - lines.length * lh) / 2;
-      lines.forEach((l, i) => x.fillText(l, px, y0 + (i + 0.5) * lh));
-      it.tex = texAlpha(this.gl, tcanvas); it.tw = w; it.th = h;
+      const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
+      if (w < 4 || h < 4) return null;
+      const cs = getComputedStyle(el), raw = el.textContent || '';
+      if (!raw.trim() || raw.length > 140) return null;
+      const key = [raw, w, h, cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing].join('|');
+      if (it.key === key) return it.tex;
+      // esperar a que terminen las animaciones de letras (máx. 2,5 s) para no capturarlas a medio camino
+      const busy = el.getAnimations && el.getAnimations({ subtree: true }).some(n => n.playState === 'running' && n.effect.getTiming().iterations !== Infinity);
+      if (busy) { it.wait = it.wait || performance.now(); if (performance.now() - it.wait < 2500) return it.tex; }
+      it.wait = 0;
+      const er = el.getBoundingClientRect(), sc = Math.min(2, 2048 / w);
+      tcanvas.width = Math.ceil(w * sc); tcanvas.height = Math.ceil(h * sc);
+      const x = tcanvas.getContext('2d'); x.setTransform(sc, 0, 0, sc, 0, 0); x.fillStyle = '#fff';
+      const range = D.createRange(), walk = D.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walk.nextNode())) {
+        const c = getComputedStyle(n.parentElement);
+        x.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+        const asc = x.measureText('Hg').fontBoundingBoxAscent || parseFloat(c.fontSize) * 0.85;
+        for (let i = 0; i < n.data.length; i++) {
+          if (!n.data[i].trim()) continue;
+          range.setStart(n, i); range.setEnd(n, i + 1);
+          const r = range.getClientRects()[0]; if (!r) continue;
+          const ch = c.textTransform === 'uppercase' ? n.data[i].toUpperCase() : n.data[i];
+          x.fillText(ch, (r.left - er.left) * w / er.width, (r.top - er.top) * h / er.height + asc);
+        }
+      }
+      if (it.tex) this.gl.deleteTexture(it.tex);
+      it.key = key; it.tex = texAlpha(this.gl, tcanvas); it.tw = w; it.th = h;
+      return it.tex;
+    }
+    svgTex(it) {
+      const str = it.el.outerHTML;
+      if (it.key !== str) {
+        it.key = str;
+        const img = new Image();
+        img.onload = () => {
+          if (!it.el.isConnected) return;
+          tcanvas.width = tcanvas.height = 96;
+          tcanvas.getContext('2d').drawImage(img, 0, 0, 96, 96);
+          if (it.tex) this.gl.deleteTexture(it.tex);
+          it.tex = texAlpha(this.gl, tcanvas);
+        };
+        const svg = new XMLSerializer().serializeToString(it.el).replace(/currentColor/g, '#fff').replace(/ (width|height)="[^"]*"/g, '').replace('<svg', '<svg width="96" height="96"');
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
       return it.tex;
     }
 
     scan(force) {
       const seen = new Set();
-      for (const r of RULES) {
+      RULES.forEach((r, ri) => {
         D.querySelectorAll(r.sel).forEach(el => {
-          seen.add(el);
-          let it = this.items.get(el);
+          const ks = el.__fxk || (el.__fxk = []), k = ks[ri] || (ks[ri] = {});
+          seen.add(k);
+          let it = this.items.get(k);
           if (!it && this.items.size >= MAXITEMS) return;
-          if (!it) { it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: el.closest('.view') }; this.items.set(el, it); }
+          if (!it) { it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: el.closest('.view') }; this.items.set(k, it); }
           if (force) it.key = '';
         });
-      }
-      for (const [el, it] of this.items) if (!seen.has(el) || !el.isConnected) { if (it.tex) this.gl.deleteTexture(it.tex); this.items.delete(el); }
+      });
+      for (const [k, it] of this.items) if (!seen.has(k) || !it.el.isConnected) { if (it.tex) this.gl.deleteTexture(it.tex); this.items.delete(k); }
     }
 
     draw() {
@@ -411,8 +439,8 @@ void main(){
       gl.uniform2f(U.uView, vw, vh);
       let drawn = 0;
       const dt = S.dt;
-      for (const [el, it] of this.items) {
-        const v = it.view;
+      for (const [, it] of this.items) {
+        const el = it.el, v = it.view;
         const vis = !v || v.classList.contains('active') || v.classList.contains('leave');
         let rect = null;
         if (vis) {
@@ -433,7 +461,7 @@ void main(){
           radius = bw;
           const f = el.closest('.art'); if (f && f.__fx) { rot = f.__fx.rot; sc = f.__fx.scale; }
         } else if (r.mode === 2) {
-          tex = this.textTex(it); if (!tex) continue; hw = it.tw / 2; hh = it.th / 2;
+          tex = r.svg ? this.svgTex(it) : this.textTex(it); if (!tex) continue; if (r.svg) { hw = rect.width / 2; hh = rect.height / 2; } else { hw = it.tw / 2; hh = it.th / 2; }
           if (!it.cc || (this.frameN + it.seed * 7 | 0) % 24 === 0) {   // color real del texto (se relee de vez en cuando)
             const c = parseRGB(getComputedStyle(el).color), mx = c ? Math.max(c.r, c.g, c.b) / 255 : 0;
             it.cc = c && c.a > 0.2 && mx > 0.3 ? [srgb2lin(c.r) / srgb2lin(mx * 255), srgb2lin(c.g) / srgb2lin(mx * 255), srgb2lin(c.b) / srgb2lin(mx * 255)] : 'none';
@@ -442,6 +470,12 @@ void main(){
           const tc = parseRGB(getComputedStyle(el).color);
           if (tc) { const a = Math.min(1, tc.a); color = [srgb2lin(tc.r) * a, srgb2lin(tc.g) * a, srgb2lin(tc.b) * a]; }
           if (Math.max(color[0], color[1], color[2]) < 0.08) continue;     // texto oscuro: no emite
+        } else if (r.mode === 3) {
+          const cs = getComputedStyle(el), c = parseRGB(cs.borderTopColor);
+          if (!c || c.a < 0.05 || parseFloat(cs.borderTopWidth) < 0.5) continue;
+          const mx = Math.max(c.r, c.g, c.b, 1), k = Math.min(1, c.a * 3) * (mx > 64 ? 1 : 0.2);
+          color = [k * srgb2lin(c.r) / srgb2lin(mx), k * srgb2lin(c.g) / srgb2lin(mx), k * srgb2lin(c.b) / srgb2lin(mx)];
+          const br = cs.borderTopLeftRadius; radius = Math.min(br.includes('%') ? 1e4 : parseFloat(br) || 0, hw, hh);
         } else {
           const cs = getComputedStyle(el);
           if (r.color === 'auto' || r.color === 'text') {
