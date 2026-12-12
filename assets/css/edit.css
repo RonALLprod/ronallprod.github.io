@@ -1,0 +1,12 @@
+.ed-flash,.ed-lines,.ed-bar{position:fixed;pointer-events:none;z-index:46}
+.ed-flash{inset:0;background:#fff;opacity:0;mix-blend-mode:overlay}
+.ed-lines{inset:-20%;opacity:0;background:repeating-conic-gradient(from 0deg,transparent 0 4deg,rgba(255,255,255,.55) 4.3deg,transparent 4.7deg 11deg);-webkit-mask:radial-gradient(closest-side,transparent 55%,#000);mask:radial-gradient(closest-side,transparent 55%,#000)}
+.ed-bar{left:0;right:0;height:3.5vh;background:#000;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.ed-bar.t{top:0;transform:translateY(-100%)}.ed-bar.b{bottom:0;transform:translateY(100%)}
+html.ed.ed-play .ed-bar{transform:none}
+.ed-rgb{position:absolute;inset:0;z-index:5;border-radius:30px;background:center/cover;mix-blend-mode:screen;opacity:0;pointer-events:none}
+html:not(.ed) :is(.ed-rgb,.ed-lines,.ed-flash){display:none}
+.ed-toggle{position:fixed;top:12px;right:14px;z-index:60;font:600 12px/1 system-ui;color:#fff;background:#0b0b0dcc;border:1px solid #ffffff59;border-radius:99px;padding:8px 13px;cursor:pointer}
+html.ed-play body :is(.marq,.mq){visibility:hidden}
+html.bg-on body :is(.rail a,.rail button,.mini b,.mini small,.mini span,.sec-h,h2,h3){text-shadow:0 0 4px #fff9,0 0 16px #ffffff80,0 0 36px #ffffff40,0 4px 8px #000,0 12px 24px #000!important}
+html.bg-on body .rail :is(.on,.on *){text-shadow:none!important}

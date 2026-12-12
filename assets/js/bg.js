@@ -71,7 +71,7 @@ function boot() {
         r += p[i] * k; g += p[i + 1] * k; b += p[i + 2] * k; W += k;
       }
       const m = Math.max(r, g, b) / W || 1, bo = Math.min(2.4, 200 / m);
-      rfx.style.setProperty('--cov', [r, g, b].map(q => Math.min(255, Math.round(q / W * bo))).join(','));
+      root.style.setProperty('--cv', `url("${url}")`); rfx.style.setProperty('--cov', [r, g, b].map(q => Math.min(255, Math.round(q / W * bo))).join(','));
     } catch (e) { console.warn(e); }
   };
   if (img) { img.addEventListener('load', cover); cover(); }
@@ -108,8 +108,23 @@ function boot() {
   addEventListener('resize', where); addEventListener('hashchange', () => setTimeout(where, 400));
   const shakers = [['.art-w', 1], ['#ttl', .7], ['.mini .in', .25], ['.brand', .35]].map(([k, w]) => [$(k), w]).filter(a => a[0]);
   let x = 0, v = 0, pp = 0, dir = 1;
+  /* EDIT: cada golpe es un corte distinto */
+  let n = 0, lastCut = 0, lastFlash = 0;
+  const flash = el('ed-fl', D.body), clipEl = art && art.querySelector('.pf-clip');
+  const rgb = clipEl ? ['ed-r', 'ed-c'].map(c => el(c, clipEl)) : [];
+  const go = (e, k, ms) => e && e.animate && e.animate(k, { duration: ms, easing: 'cubic-bezier(.1,.8,.2,1)' });
+  const crops = [[1, 50, 50], [1.55, 54, 24], [1, 50, 50], [1.4, 46, 62]];
+  const cut = power => {
+    const now = performance.now(); if (now - lastCut < 170) return; lastCut = now; n++;
+    const d = n % 2 ? 1 : -1, z = 1 + Math.min(.11, .05 + power * .08), view = $('#v-home .hero');
+    go(view, [{ scale: z, rotate: `${d * 1.1}deg`, filter: 'blur(5px) brightness(1.5) contrast(1.25)' }, { filter: 'blur(0px) brightness(1) contrast(1)', offset: .45 }, { scale: 1, rotate: '0deg', filter: 'none' }], 330);
+    rgb.forEach((e, i) => { const m = i ? -d : d; go(e, [{ opacity: .85, transform: `translateX(${m * 30}px) scale(1.06)` }, { opacity: 0, transform: 'none' }], 280); });
+    go($('#ttl'), [{ textShadow: `${d * 14}px 0 #ff1f3d, ${-d * 14}px 0 #17e6ff`, transform: `skewX(${-d * 9}deg) scale(1.08)` }, { textShadow: '0 0 12px #fff', transform: 'none' }], 300);
+    if (n % 4 === 0 && clipEl) { const [sc, ox, oy] = crops[(n / 4) % crops.length]; clipEl.style.setProperty('--crop', sc); clipEl.style.setProperty('--org', `${ox}% ${oy}%`); }
+    if (n % 2 === 0 && now - lastFlash > 450) { lastFlash = now; go(flash, [{ opacity: .28 }, { opacity: 0 }], 200); }
+  };
   const shake = dt => {
-    if (pulse - pp > .12) { v += (pulse - pp) * 9; dir = -dir; }
+    if (pulse - pp > .12) { cut(pulse - pp); v += (pulse - pp) * 9; dir = -dir; }
     pp = pulse;
     for (let i = 0; i < 2; i++) { v += (-520 * x - 17 * v) * dt / 2; x += v * dt / 2; }
     const rest = Math.abs(x) < .001 && Math.abs(v) < .02;
@@ -137,7 +152,7 @@ function boot() {
     if (D.hidden || root.classList.contains('license-window-open')) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
     if (window.RonPost) hitV = window.RonHitV ? Math.pow(window.RonHitV, 2.2) : 0; else ownBass(now, dt);
-    shake(dt); pulse *= Math.exp(-dt / .17);
+    pulse *= Math.exp(-dt / .17);
     const p = q(pulse), h = q(hitV);
     if (p !== sP) { sP = p; hero.style.setProperty('--pulse', p); rfx.style.setProperty('--pulse', p); }
     if (h !== sH) { sH = h; rfx.style.setProperty('--hit', h); if (!window.RonPost) hero.style.setProperty('--hit', h); }
