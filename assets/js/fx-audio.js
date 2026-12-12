@@ -105,6 +105,13 @@
   };
   FX.audio = mod;
   FX.mods.push(mod);
-  addEventListener('pagehide', () => { try { worker && worker.terminate(); } catch (e) {} });
+  const revive = () => {
+    try { worker && worker.terminate(); } catch (e) {} worker = null;
+    jobs.forEach(j => j.rej(new Error('reinicio'))); jobs.clear();
+    for (const [k, v] of cache) if (v === 'pending' || v === 'fail') cache.delete(k);
+    curId = null; curSrc = ''; A = null;
+  };
+  addEventListener('pagehide', revive);
+  addEventListener('pageshow', e => { if (e.persisted) revive(); });
   D.addEventListener('seeked', () => resync(), true);
 })();

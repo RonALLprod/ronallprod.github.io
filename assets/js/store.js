@@ -13,6 +13,8 @@ const bump = v => { target = Math.max(target, v); };
 const hideIntro = async () => {
   if (hid) return; hid = true;
   const w = 750 - (performance.now() - t0); if (w > 0) await new Promise(r => setTimeout(r, w));
+  for (let i = 0; i < 80 && window.FX && FX.wanted && !FX.on; i++) await new Promise(r => setTimeout(r, 100));
+  if (window.FX && FX.on) await new Promise(r => setTimeout(r, 900));
   introDone = true; ifill.style.transform = 'scaleX(1)';
   setTimeout(() => {
     intro.classList.add('out'); setTimeout(() => intro.remove(), 1100);

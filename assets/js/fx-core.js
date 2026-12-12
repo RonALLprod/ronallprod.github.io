@@ -12,23 +12,23 @@
 
   /* ── Ajustes (se pueden mover en vivo con ?fx=debug) ── */
   const DEF = {
-    contrast: 1, line: 0.07, shadow: 1, shadowSize: 1, bgVig: 0.8, imgGray: 0.92, hdr: 0.6, hdrRadius: 12, hdrSat: 1.1,
+    contrast: 0.988, line: 0.0425, shadow: 1, shadowY: 10, shadowBlur: 16, redGlow: 1, bgVig: 0.77, imgGray: 0.92, hdr: 1.2, hdrRadius: 3.925, hdrSat: 1.08,
     punch: 1.035, release: 0.22, shakeSpeed: 0.5295, pendulum: 1, pendSpeed: 1.3115, pendDamp: 0.09,
-    bgBright: 0.075, bgBlur: 0.3, bgSat: 0.294, bgZoom: 1, bgY: 0.141, bgRadius: 0.9345, glowRadius: 0.3,
-    bloom: 3,      // intensidad del bloom del fondo
+    bgBright: 0.09, bgBlur: 0.21, bgSat: 0.234, bgZoom: 0.9, bgY: 0.12, bgRadius: 0.3, glowRadius: 0.075,
+    bloom: 0,      // intensidad del bloom del fondo
     glow: 1.29,       // intensidad del glow sobre imágenes y textos
-    thr: 0.24,       // umbral de extracción (lineal, canal máximo)
-    knee: 1.1665,      // suavidad del umbral
-    selfGlow: 0.99,  // realce HDR de las luces dentro de la propia imagen
-    wide: 1.5935,       // peso de los lóbulos anchos del bloom
+    thr: 0,       // umbral de extracción (lineal, canal máximo)
+    knee: 1.326,      // suavidad del umbral
+    selfGlow: 1,  // realce HDR de las luces dentro de la propia imagen
+    wide: 1.4115,       // peso de los lóbulos anchos del bloom
     bg: 1.375,        // brillo del fondo
-    exposure: 1.632,
+    exposure: 1.912,
     react: 1.1,      // reactividad global al audio
     shake: 2.055,
     zoom: 3,
     drift: 1.47,      // deriva de cámara en reposo
-    ramp: 2.79,       // rampas de velocidad
-    ca: 0.765,         // aberración cromática (solo bordes)
+    ramp: 2.175,       // rampas de velocidad
+    ca: 0.405,         // aberración cromática (solo bordes)
     grain: 3,
     vignette: 2,
     mblur: 3,

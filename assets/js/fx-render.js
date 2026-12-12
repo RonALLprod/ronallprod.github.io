@@ -325,6 +325,13 @@ void main(){
     { sel: '.glass,.pane,.buy,.priv,.btn:not(.fill),.ib,.cartb,.sbx,.chip,.seg,.lic,.bc,.play', mode: 3, gain: 0.55, react: 'ui' },
     { sel: '.eq i', mode: 1, color: [1, 1, 1], gain: 1.1, react: 'ui', rs: true },
     { sel: '.brand b,.nav button:not(.on) span,.nav a:not(.on) span,.cartb .cl', mode: 2, gain: 0.4, react: 'ui', chrome: true },
+    { sel: '.mini b,.mini small,#mt,#md', mode: 2, gain: 0.4, react: 'ui' },
+    { sel: '.mini svg', mode: 2, svg: true, gain: 0.55, react: 'ui' },
+    { sel: '.mini button,.mini .tk img', mode: 3, gain: 0.6, react: 'ui' },
+    { sel: '#mpp', mode: 1, color: [1, 1, 1], gain: 0.3, react: 'ui', circle: true },
+    { sel: '.mini .bar i,.mini input[type=range]', mode: 1, color: 'auto', gain: 1.2, react: 'ui', range: true },
+    { sel: '.license-launch,.btn,.lic.on,.lic.sel,.cnt,.window-led', mode: 1, color: 'auto', gain: 0.55, react: 'ui' },
+    { sel: '.license-launch,.lic.on,.lic.sel', mode: 3, gain: 1, react: 'ui' },
     { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.12, react: 'ui', chrome: true },
     { sel: '.brand img', mode: 0, gain: 0.7, react: 'ui', chrome: true }
   ];
@@ -450,7 +457,7 @@ void main(){
           if (rect.width < 4 || rect.height < 4 || rect.bottom < st.top - 260 || rect.top > st.bottom + 260 || rect.right < -260 || rect.left > vw + 260) rect = null;
         }
         if (rect && (it.op === undefined || ((this.frameN + it.seed * 5) | 0) % 4 === 0)) {   // el glow sigue la opacidad de la entrada (reveal)
-          const an = el.closest('.st,.rvb,.rv,.reveal,.bc'); const o = an ? parseFloat(getComputedStyle(an).opacity) : 1; it.op = isNaN(o) ? 1 : o;
+          const an = el.closest('.st,.rvb,.rv,.reveal,.bc,.mini'); const o = an ? parseFloat(getComputedStyle(an).opacity) : 1; it.op = isNaN(o) ? 1 : o;
         }
         it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 3.2 : 9)));
         if (!rect || it.a < 0.01) continue;
@@ -481,7 +488,9 @@ void main(){
         } else {
           const cs = getComputedStyle(el);
           if (r.color === 'auto' || r.color === 'text') {
-            const c = parseRGB(r.color === 'text' ? cs.color : cs.backgroundColor); if (!c || c.a < 0.25) continue;
+            let c = parseRGB(r.color === 'text' ? cs.color : cs.backgroundColor);
+            if (r.range) c = { r: 230, g: 30, b: 45, a: 1 };
+            else if (!c || c.a < 0.25) c = { r: 230, g: 30, b: 45, a: 1 };
             const l = (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255, mx = Math.max(c.r, c.g, c.b) / 255;
             if (l < 0.28 && mx < 0.5) continue;
             color = [srgb2lin(c.r), srgb2lin(c.g), srgb2lin(c.b)];
@@ -491,11 +500,23 @@ void main(){
           const f = el.closest('.art'); if (f && f.__fx) { rot = f.__fx.rot; sc = f.__fx.scale; }
         }
         if (r.mode === 2 && el.style.rotate) rot = parseFloat(el.style.rotate) || 0;
-        let boost = 1;
-        if (r.react === 'img') boost = 1 + S.pop * 0.55 + S.kick * 0.35 + S.flash * 0.5;
-        else if (r.react === 'title') boost = 1 + S.titleE * 1.5 + S.pop * 0.45 + S.kick * 0.25 + S.flash * 0.4;
-        else boost = 1 + S.pop * 0.3 + S.flash * 0.25;
-        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        let ox = 0;
+        if (r.range) {
+          const k = el.tagName === 'INPUT' ? el.value / (el.max || 100) : 1;
+          hw = rect.width * k / 2; ox = hw - rect.width / 2; hh = el.tagName === 'INPUT' ? 2 : rect.height / 2; radius = hh; if (hw < 1) continue;
+        }
+        if (modal) {
+          const box = (el.closest('.license-window-body') || el.closest('.license-window,.drawer') || modal).getBoundingClientRect();
+          if (rect.bottom < box.top + 4 || rect.top > box.bottom - 4 || (r.mode === 3 && el.matches('.glass,.pane,.buy'))) continue;
+          gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(Math.floor((box.left - 14) * sx), Math.floor((vh - box.bottom - 8) * sy), Math.ceil((box.width + 28) * sx), Math.ceil((box.height + 16) * sy));
+          scis = -1;
+        }
+        let boost = modal ? 0.6 : 1;
+        if (r.react === 'img') boost *= 1 + S.pop * 0.55 + S.kick * 0.35 + S.flash * 0.5;
+        else if (r.react === 'title') boost *= 1 + S.titleE * 1.5 + S.pop * 0.45 + S.kick * 0.25 + S.flash * 0.4;
+        else boost *= 1 + S.pop * 0.3 + S.flash * 0.25;
+        const cx = rect.left + rect.width / 2 + ox, cy = rect.top + rect.height / 2;
         gl.uniform4f(U.uRect, cx, cy, hw * sc, hh * sc); gl.uniform2f(U.uHalf, hw * sc, hh * sc);
         gl.uniform1f(U.uRot, rot); gl.uniform1i(U.uMode, r.mode); gl.uniform3f(U.uColor, color[0], color[1], color[2]);
         gl.uniform1f(U.uGain, r.gain * cfg.glow * boost); gl.uniform1f(U.uThr, cfg.thr); gl.uniform1f(U.uKnee, cfg.knee);
@@ -541,7 +562,7 @@ void main(){
   /* ajustes de página: contraste, línea de los contenedores, sombras y HDR de las imágenes */
   FX.look = () => {
     const st = root.style;
-    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shs', cfg.shadowSize);
+    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--grain', cfg.grain); st.setProperty('--red', cfg.redGlow);
     st.filter = Math.abs(cfg.contrast - 1) > 0.005 ? `contrast(${cfg.contrast})` : '';
     let svg = D.getElementById('fx-svg');
     if (!svg) { svg = D.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'fx-svg'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0'; D.body.appendChild(svg); }

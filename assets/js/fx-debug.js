@@ -4,7 +4,7 @@
   const FX = window.FX; if (!FX) return;
   const D = document, { cfg, DEF } = FX;
   const GROUPS = {
-    'Página': { contrast: [0.8, 1.6], line: [0, 0.5], shadow: [0, 1], shadowSize: [0, 2.5] },
+    'Página': { contrast: [0.8, 1.6], line: [0, 0.5], shadow: [0, 1], shadowY: [0, 40], shadowBlur: [0, 60], redGlow: [0, 3] },
     'Imágenes HDR': { imgGray: [0, 1], hdr: [0, 2], hdrRadius: [1, 40], hdrSat: [0, 2] },
     'Golpes': { react: [0, 2], punch: [0, 3], release: [0.05, 0.8], shake: [0, 3], shakeSpeed: [0.3, 2], zoom: [0, 3], ramp: [0, 3], lead: [0, 0.12] },
     'Péndulo y cámara': { pendulum: [0, 4], pendSpeed: [0.2, 1.5], pendDamp: [0.02, 0.5], drift: [0, 3] },
