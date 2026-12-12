@@ -1,0 +1,160 @@
+/* RONALL FX · dirección de movimiento
+   Cámara en mano (ruido suave), golpes con resortes, shakes con distinta velocidad según el peso del 808,
+   rampas de velocidad (slow-mo → snap), paralaje por capas e inclinación 3D de la portada. */
+(() => {
+  'use strict';
+  const FX = window.FX; if (!FX) return;
+  const D = document, root = D.documentElement;
+  const { S, cfg, Spring, clamp, lerp, rnd, fbm } = FX;
+  const TAU = Math.PI * 2;
+  const mv = () => (FX.reduce ? 0 : 1);          // prefers-reduced-motion: sin movimiento físico
+
+  const zoomS = new Spring(210, 19), rollS = new Spring(150, 16), tsS = new Spring(70, 11);
+  const shakes = [];
+  let tIdle = rnd(0, 200), kickRel = 0.12, prevX = 0, prevY = 0, first = true;
+  const arts = new Set();                         // {el, rx, ry, spx, spy, hover}
+  let eqs = [], eqT = 0, titleEls = [], titleT = 0;
+  const target = { x: 0, y: 0 };
+
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    target.x = (e.clientX / innerWidth) * 2 - 1; target.y = (e.clientY / innerHeight) * 2 - 1;
+  }, { passive: true });
+  D.addEventListener('pointerleave', () => { target.x = 0; target.y = 0; });
+
+  const M = FX.motion = {
+    name: 'motion',
+
+    /* Golpe de 808/kick. h = {s fuerza, hz tono, len sostenido} */
+    hit(h, r = 1) {
+      const m = mv(), s = clamp(h.s * r, 0, 1);
+      const heavy = clamp((105 - (h.hz || 70)) / 65, 0, 1);       // más grave = más pesado
+      const long = clamp((h.len || 0) / 0.7, 0, 1);
+      zoomS.v += 0.62 * s * (0.75 + 0.5 * heavy) * cfg.zoom * m;
+      const ang = rnd(0, TAU), amp = 0.0046 * s * (0.65 + 0.75 * heavy) * cfg.shake * m;
+      shakes.push({
+        ax: Math.cos(ang) * amp, ay: Math.sin(ang) * amp * 0.85, ar: rnd(-1, 1) * 0.0045 * s * cfg.shake * m,
+        f: lerp(18, 7.5, heavy) * rnd(0.92, 1.08), tau: lerp(0.13, 0.34, heavy) * (1 + long * 0.35), t: 0, p: rnd(0, TAU), p2: rnd(0, TAU)
+      });
+      if (shakes.length > 10) shakes.shift();
+      S.flash = Math.max(S.flash, (0.18 + 0.6 * s) * (0.85 + 0.3 * heavy) * (FX.reduce ? 0.35 : 1));
+      if (s > S.kick) kickRel = lerp(0.10, 0.42, long);
+      S.kick = Math.max(S.kick, s);
+      S.pop = Math.max(S.pop, s * (0.6 + 0.4 * heavy));
+      tsS.v += s * cfg.ramp * (10 + 16 * heavy) * m;
+      rollS.v += rnd(-1, 1) * 0.05 * s * cfg.shake * m;
+    },
+    /* Los golpes grandes "inhalan" unos ms antes: pequeño slow-mo y retroceso */
+    arm(h) {
+      const m = mv();
+      tsS.x = Math.min(tsS.x, -0.5 * cfg.ramp * m);
+      zoomS.x -= 0.0035 * cfg.zoom * m;
+    },
+    snare(h, r = 1) {
+      const s = clamp(h.s * r, 0, 1), m = mv();
+      S.pop = Math.max(S.pop, s * 0.32);
+      S.flash = Math.max(S.flash, s * 0.10);
+      const a = rnd(0, TAU); shakes.push({ ax: Math.cos(a) * 0.0011 * s * cfg.shake * m, ay: Math.sin(a) * 0.0011 * s * cfg.shake * m, ar: 0, f: 22, tau: 0.09, t: 0, p: rnd(0, TAU), p2: rnd(0, TAU) });
+      if (shakes.length > 10) shakes.shift();
+    },
+    drop(d, r = 1) {
+      const m = mv(), s = clamp(d.s * r, 0.4, 1);
+      S.flash = Math.max(S.flash, 0.95); S.pop = 1; S.titleE = Math.max(S.titleE, 0.9);
+      zoomS.v += 1.5 * s * cfg.zoom * m; tsS.v += 30 * cfg.ramp * m;
+      M.hit({ s: 1, hz: 42, len: 0.8 }, 1);
+    },
+    /* Cambio de beat: corte "de edit": quemado de exposición + empujón de zoom + entrada del título */
+    beatChange() {
+      const m = mv();
+      S.flash = Math.max(S.flash, 0.85); S.titleE = 1; S.pop = Math.max(S.pop, 0.7);
+      zoomS.v -= 0.9 * cfg.zoom * m; tsS.v += 12 * cfg.ramp * m;
+      S.mix = 0;
+    },
+    tilt(el) {
+      if (!el) return;
+      for (const a of arts) if (a.el === el) return;
+      arts.add({ el, rx: new Spring(90, 14), ry: new Spring(90, 14), seed: rnd(0, 100) });
+    },
+    untilt(el) { for (const a of arts) if (a.el === el) arts.delete(a); },
+
+    update(dt) {
+      const m = mv(), W = innerWidth, H = innerHeight;
+      // reloj animado: las rampas de velocidad lo aceleran/frenan
+      S.ts = clamp(1 + tsS.step(dt, 0), 0.32, 3.4);
+      tIdle += dt * S.ts * cfg.drift;
+      const zS = zoomS.step(dt, 0), rS = rollS.step(dt, 0);
+      S.tA += dt * S.ts;
+
+      // puntero suavizado
+      const k = 1 - Math.exp(-dt * 5);
+      S.px += (target.x - S.px) * k; S.py += (target.y - S.py) * k;
+
+      // cámara en mano: tres octavas de ruido suave
+      const dr = cfg.drift * m;
+      let x = fbm(tIdle * 0.17) * 0.0082 * dr, y = fbm(tIdle * 0.13 + 50) * 0.0066 * dr, r = fbm(tIdle * 0.09 + 99) * 0.0034 * dr;
+      let z = fbm(tIdle * 0.07 + 7) * 0.012 * dr;
+      for (let i = shakes.length - 1; i >= 0; i--) {
+        const s = shakes[i]; s.t += dt;
+        const e = Math.exp(-s.t / s.tau);
+        if (e < 0.012) { shakes.splice(i, 1); continue; }
+        const w1 = Math.sin(TAU * s.f * s.t + s.p), w2 = Math.sin(TAU * s.f * 1.37 * s.t + s.p2);
+        x += s.ax * w1 * e; y += s.ay * w2 * e; r += s.ar * w1 * e;
+      }
+      x += S.px * 0.005 * m; y += S.py * 0.004 * m;
+      const c = S.cam;
+      c.x = x; c.y = y; c.z = zS + z; c.r = r + rS;
+      S.vel.x = (x - prevX) / dt; S.vel.y = (y - prevY) / dt;
+      if (first) { S.vel.x = S.vel.y = 0; first = false; }
+      prevX = x; prevY = y;
+
+      // envolventes de golpe
+      S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
+      S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
+      if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.15);
+
+      // ── DOM: portada con inclinación 3D + paralaje ──
+      for (const a of arts) {
+        const el = a.el;
+        if (!el.isConnected) { arts.delete(a); continue; }
+        const fine = !FX.touch;
+        const tx = fine ? S.py * -4.6 : fbm(tIdle * 0.2 + a.seed) * 2.6;
+        const ty = fine ? S.px * 6.0 : fbm(tIdle * 0.17 + a.seed + 40) * 3.2;
+        const rx = a.rx.step(dt, tx * m), ry = a.ry.step(dt, ty * m);
+        const px = c.x * H * 1.7, py = c.y * H * 1.7;
+        const sc = 1 + c.z * 1.05;
+        el.style.transform = `perspective(1300px) translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotate(${(c.r * 0.6).toFixed(5)}rad) scale(${sc.toFixed(4)})`;
+        el.__fx = { rot: c.r * 0.6, scale: sc };
+      }
+      // título: contramovimiento mínimo (profundidad)
+      titleT -= dt;
+      if (titleT <= 0) { titleT = 0.6; titleEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl')); }
+      if (titleEls.length) {
+        const tx = (-c.x * H * 0.5).toFixed(2), ty = (-c.y * H * 0.5).toFixed(2);
+        for (const el of titleEls) el.style.translate = `${tx}px ${ty}px`;
+      }
+      // ecualizadores reales (antes eran decorativos)
+      eqT -= dt;
+      if (eqT <= 0) { eqT = 0.5; eqs = Array.from(D.querySelectorAll('.eq')); }
+      if (S.playing && eqs.length) {
+        const v = [S.sub, (S.sub + S.mid) * 0.5, S.mid, (S.mid + S.hat) * 0.5, S.hat];
+        for (const eq of eqs) {
+          const ch = eq.children;
+          for (let i = 0; i < ch.length && i < 5; i++) {
+            const h = clamp(0.16 + v[i] * (0.9 + 0.25 * fbm(S.t * 3 + i * 9)), 0.12, 1);
+            ch[i].style.transform = `scaleY(${h.toFixed(3)})`;
+          }
+        }
+      }
+    }
+  };
+  FX.mods.push(M);
+  (window.__fxTilt || []).forEach(el => M.tilt(el)); window.__fxTilt = [];
+
+  /* Atajos para probar/ajustar a mano (también los usa el panel ?fx=debug) */
+  FX.test = {
+    hit(s = 1, hz = 55, len = 0.5) { M.hit({ s, hz, len }, 1); },
+    big() { M.hit({ s: 1, hz: 44, len: 0.9 }, 1); },
+    snare() { M.snare({ s: 1 }, 1); },
+    drop() { M.drop({ s: 1 }, 1); }
+  };
+})();

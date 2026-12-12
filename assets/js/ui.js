@@ -46,6 +46,9 @@
   }
 
   let layer = 0, sceneSeq = 0;
+  /* Motor de postprocesado (assets/js/fx-*.js): si está disponible toma portada, inclinación 3D y reactividad */
+  const fxOn = () => !!(window.FX && window.FX.wanted);
+  const fxCover = u => { if (!fxOn() || !u) return; const a = absUrl(u); if (window.FX.scene) window.FX.scene.setCover(a); else window.__fxCover = a; };
   function bake(img) {
     const N = 128, c = D.createElement('canvas'); c.width = c.height = N;
     const x = c.getContext('2d'); try { x.filter = 'blur(5px)'; } catch (e) {}
@@ -62,6 +65,7 @@
     return { bg: c.toDataURL('image/jpeg', .82), glow: glow.toDataURL('image/jpeg', .8) };
   }
   function scene(url) {
+    fxCover(url);
     const bg = $$('.bgc'); if (bg.length < 2 || !url) return;
     const my = ++sceneSeq, i = new Image(), abs = absUrl(url);
     i.onload = () => {
@@ -75,6 +79,7 @@
   }
 
   function tilt(art) {
+    if (art && fxOn()) { if (window.FX.motion) window.FX.motion.tilt(art); else (window.__fxTilt = window.__fxTilt || []).push(art); return; }
     if (!art || !fine || reduce || art._t) return;
     art._t = 1;
     let raf = 0, px = 0, py = 0, rect = null;
@@ -189,6 +194,11 @@
   }
 
   function pulse(audio, o = {}) {
+    if (fxOn()) {   // el motor analiza el audio por su cuenta; aquí solo se mantiene la clase .live que usa el CSS
+      const on = () => root.classList.add('live'), off = () => root.classList.remove('live');
+      if (audio) { audio.addEventListener('play', on); audio.addEventListener('playing', on); audio.addEventListener('pause', off); audio.addEventListener('ended', off); if (!audio.paused) on(); }
+      return { on, off };
+    }
     let raf = 0, lastFrame = 0, bassS = 0, eqs = [], eqT = -1e9;
     let armed = true, quietMs = 0, hitPeak = 0, lastHit = -Infinity;
     const art = o.art, lv5 = [0, 0, 0, 0, 0]; window.RonBands = lv5;

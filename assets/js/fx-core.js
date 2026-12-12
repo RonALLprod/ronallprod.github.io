@@ -1,0 +1,152 @@
+/* RONALL FX · núcleo
+   Configuración, matemáticas, resortes, ruido, calidad adaptativa y bucle principal.
+   Todo el sistema cuelga de window.FX y falla en silencio: si algo no se puede usar,
+   el sitio sigue viéndose como antes (html.fx-off). */
+(() => {
+  'use strict';
+  const D = document, root = D.documentElement;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+
+  /* ── Ajustes (se pueden mover en vivo con ?fx=debug) ── */
+  const DEF = {
+    bloom: 1.0,      // intensidad del bloom del fondo
+    glow: 1.0,       // intensidad del glow sobre imágenes y textos
+    thr: 0.50,       // umbral de extracción (lineal, canal máximo)
+    knee: 0.60,      // suavidad del umbral
+    selfGlow: 0.34,  // realce HDR de las luces dentro de la propia imagen
+    wide: 1.0,       // peso de los lóbulos anchos del bloom
+    bg: 0.70,        // brillo del fondo
+    exposure: 1.0,
+    react: 1.0,      // reactividad global al audio
+    shake: 1.0,
+    zoom: 1.0,
+    drift: 1.0,      // deriva de cámara en reposo
+    ramp: 1.0,       // rampas de velocidad
+    ca: 1.0,         // aberración cromática (solo bordes)
+    grain: 1.0,
+    vignette: 1.0,
+    mblur: 1.0,
+    lead: 0.040      // anticipación (s) para compensar latencia de salida
+  };
+  const cfg = Object.assign({}, DEF);
+  try {
+    const sv = JSON.parse(localStorage.getItem('ronFxCfg') || 'null');
+    if (sv && typeof sv === 'object') for (const k in DEF) if (typeof sv[k] === 'number') cfg[k] = sv[k];
+  } catch (e) {}
+
+  /* ── Estado compartido por audio, movimiento y render ── */
+  const S = {
+    t: 0, dt: 1 / 60, ts: 1, tA: 0,            // reloj, escala de tiempo (rampas) y reloj animado
+    cam: { x: 0, y: 0, z: 0, r: 0 },           // cámara final (x,y en alturas de pantalla, z zoom, r radianes)
+    vel: { x: 0, y: 0 },                       // velocidad de cámara (motion blur)
+    kick: 0, sub: 0, mid: 0, hat: 0, lvl: 0, energy: 0,
+    flash: 0,                                  // quemado de exposición (HDR)
+    pop: 0,                                    // brillo extra de imágenes/títulos
+    titleE: 0,                                 // energía del título (entrada de beat)
+    mix: 1,                                    // crossfade del fondo
+    px: 0, py: 0,                              // puntero suavizado (-1..1)
+    playing: false
+  };
+
+  /* ── Matemática ── */
+  class Spring {
+    constructor(k = 170, c = 20) { this.x = 0; this.v = 0; this.k = k; this.c = c; }
+    step(dt, target = 0) {
+      const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+      for (let i = 0; i < n; i++) { this.v += (this.k * (target - this.x) - this.c * this.v) * h; this.x += this.v * h; }
+      return this.x;
+    }
+  }
+  const NT = new Float32Array(512);
+  for (let i = 0; i < 512; i++) NT[i] = Math.random() * 2 - 1;
+  const vn = x => { const i = Math.floor(x), f = x - i, u = f * f * f * (f * (f * 6 - 15) + 10); return NT[i & 511] + (NT[(i + 1) & 511] - NT[i & 511]) * u; };
+  const fbm = x => vn(x) * 0.6 + vn(x * 2.13 + 31.7) * 0.3 + vn(x * 4.7 + 9.1) * 0.1;
+
+  /* ── Calidad adaptativa ── */
+  const TIERS = {
+    low:  { name: 'low',  bg: 0.30, glow: 0.38, levels: 4, fps: 30, ca: 0, grain: 0, mb: 0 },
+    mid:  { name: 'mid',  bg: 0.42, glow: 0.50, levels: 5, fps: 60, ca: 1, grain: 1, mb: 6 },
+    high: { name: 'high', bg: 0.55, glow: 0.62, levels: 6, fps: 60, ca: 1, grain: 1, mb: 10 }
+  };
+  const ORDER = ['low', 'mid', 'high'];
+  const q = new URLSearchParams(location.search).get('fx');
+  const touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
+  const reduceOS = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let tierName = touch ? 'mid' : 'high';
+  try {
+    const c = navigator.connection || {};
+    if (root.classList.contains('lite') || c.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) tierName = 'low';
+    const forced = localStorage.getItem('ronFxTier');
+    if (forced && TIERS[forced]) tierName = forced;
+  } catch (e) {}
+  if (q && TIERS[q]) tierName = q;
+
+  const Q = {
+    tier: TIERS[tierName],
+    set(n) { if (!TIERS[n] || Q.tier.name === n) return; Q.tier = TIERS[n]; root.dataset.fxTier = n; if (FX.render && FX.render.rebuild) FX.render.rebuild(); },
+    down() { const i = ORDER.indexOf(Q.tier.name); if (i > 0) { Q.set(ORDER[i - 1]); return true; } return false; }
+  };
+  root.dataset.fxTier = tierName;
+
+  /* ¿Se puede (y se quiere) usar el motor? Se decide antes del primer cuadro para no parpadear con el fondo viejo. */
+  const wanted = (() => {
+    try {
+      if (q === 'off' || localStorage.getItem('ronFx') === 'off') return false;
+      const c = D.createElement('canvas'), g = c.getContext('webgl2');
+      if (!g) return false;
+      const ok = !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float'));
+      const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+      return ok;
+    } catch (e) { return false; }
+  })();
+  if (wanted) root.classList.add('fx-want'); else root.classList.add('fx-off');
+
+  const FX = window.FX = {
+    v: '1.0', on: false, wanted, cfg, DEF, S, Q, TIERS, Spring, clamp, lerp, sstep, rnd, vn, fbm,
+    reduce: reduceOS, touch,
+    mods: [],                // módulos con update(dt) / draw()
+    off(why) {
+      if (!FX.on && root.classList.contains('fx-off')) return;
+      FX.on = false; root.classList.remove('fx-on'); root.classList.add('fx-off');
+      console.warn('[RONALL FX] desactivado:', why);
+    }
+  };
+
+  /* ── Bucle principal ── */
+  let last = 0, acc = 0, running = false, warm = 0, ema = 16, slow = 0;
+  const frame = ts => {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    if (D.hidden) { last = 0; return; }
+    if (!last) last = ts;
+    let dt = (ts - last) / 1000; last = ts;
+    if (dt <= 0) return;
+    acc += dt;
+    const step = 1 / Q.tier.fps - 0.002;
+    if (Q.tier.fps < 60 && acc < step) return;      // limitador de fps
+    dt = Math.min(acc, 1 / 20); acc = 0;
+    const t0 = performance.now();
+    S.dt = dt; S.t += dt;
+    for (const m of FX.mods) { try { if (m.update) m.update(dt); } catch (e) { fail(m, e); } }
+    for (const m of FX.mods) { try { if (m.draw) m.draw(dt); } catch (e) { fail(m, e); } }
+    // medición para degradar calidad si la máquina no da
+    const ms = performance.now() - t0; ema = lerp(ema, dt * 1000, 0.04);
+    if (++warm > 150) {
+      if (ema > (Q.tier.name === 'high' ? 24 : 36)) { if (++slow > 40) { slow = 0; warm = 60; Q.down(); } } else slow = Math.max(0, slow - 1);
+    }
+    FX.fps = 1000 / ema; FX.ms = ms;
+  };
+  const failed = new Set();
+  function fail(m, e) {
+    if (failed.has(m)) return; failed.add(m);
+    console.warn('[RONALL FX] módulo falló:', m.name, e);
+    if (m.critical) FX.off(m.name + ': ' + (e && e.message));
+  }
+
+  FX.start = () => { if (running) return; running = true; last = 0; requestAnimationFrame(frame); };
+  FX.stop = () => { running = false; };
+  D.addEventListener('visibilitychange', () => { last = 0; });
+})();
