@@ -73,6 +73,8 @@ html body #v-home .acts .lnk::before,html body #v-home .acts .lnk::after{display
 .rfx .rf-a.on,.rfx .rf-b.on{opacity:1;filter:grayscale(.93) brightness(1.1)}
 @media (orientation:portrait){.rfx .rf-a,.rfx .rf-b{background-size:auto 100%}}
 /* V91 · fondo justo a la pantalla (sin zoom extra) y casi sin color */
-.rf-a,.rf-b{inset:0!important;scale:1!important;transform:none!important;animation:none!important;background-size:cover!important;background-position:center!important;-webkit-mask:none!important;mask:none!important}
+.rf-a,.rf-b{inset:0!important;transform:none!important;animation:none!important;background-size:cover!important;background-position:center!important;-webkit-mask:none!important;mask:none!important}
 .rf-a.on,.rf-b.on{filter:grayscale(.93) brightness(1.15)}
 .rfx .rf-gr{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.25) 60%,rgba(0,0,0,.35)),linear-gradient(180deg,rgba(0,0,0,.5),transparent 30%,rgba(0,0,0,.8))}
+
+.wd{display:inline-block;white-space:nowrap}.ch{display:inline-block}

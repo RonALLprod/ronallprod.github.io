@@ -135,6 +135,49 @@ function boot() {
   });
   float(); new MutationObserver(float).observe(D.body, { childList: true, subtree: true });
 
+  /* contenedores: balanceo más amplio y lento */
+  const boxes = new WeakSet();
+  const sway = () => D.querySelectorAll('.info,.rail,.mini,.marq,.mq,#comprar>*,#moreS,#lics,#grid,.sec-top,footer,.foot,#v-privado .wrap,#v-contacto .wrap,.rail svg,.acts svg,.ctl svg,#grid .bc img').forEach(e => {
+    if (calm || boxes.has(e)) return; boxes.add(e);
+    const big = !e.matches('.rail,.mini,svg'), img = e.matches('img');
+    const k = () => img ? { translate: `${rnd(-7, 7)}px ${rnd(-7, 7)}px`, scale: rnd(1.06, 1.13) }
+      : { translate: `${rnd(-1, 1) * (big ? 9 : 3)}px ${rnd(-1, 1) * (big ? 11 : 4)}px`, rotate: `${rnd(-1, 1) * (e.matches('svg') ? 8 : .5)}deg` };
+    const rest = { translate: '0 0', rotate: '0deg', scale: 1 };
+    e.animate([rest, k(), k(), k(), rest], { duration: rnd(7000, 13000), delay: -rnd(0, 7000), iterations: Infinity, easing: 'ease-in-out', composite: img ? 'replace' : 'add' });
+  });
+  sway(); new MutationObserver(sway).observe(D.body, { childList: true, subtree: true });
+
+  /* fondo: deriva aleatoria suave, siempre cubriendo la pantalla */
+  if (!calm) [A, B].forEach(e => {
+    const k = () => ({ translate: `${rnd(-2.5, 2.5)}% ${rnd(-2.5, 2.5)}%`, scale: rnd(1.08, 1.16), rotate: `${rnd(-1.2, 1.2)}deg` });
+    const first = k();
+    e.animate([first, k(), k(), k(), k(), first], { duration: rnd(38000, 52000), iterations: Infinity, easing: 'ease-in-out' });
+  });
+
+  /* títulos: entran letra por letra y quedan en ola */
+  const titles = () => D.querySelectorAll('#ttl,[id^="v-"] h1,.sec-h').forEach(h => {
+    if (calm || h.querySelector('.ch') || !h.textContent.trim()) return;
+    h.setAttribute('aria-label', h.textContent.trim());
+    const walk = D.createTreeWalker(h, NodeFilter.SHOW_TEXT), nodes = []; let t; while ((t = walk.nextNode())) nodes.push(t);
+    let i = 0;
+    nodes.forEach(node => {
+      const frag = D.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(word => {
+        if (!word.trim()) return frag.append(word);
+        const w = D.createElement('span'); w.className = 'wd'; w.setAttribute('aria-hidden', 'true');
+        for (const c of word) {
+          const l = D.createElement('span'); l.className = 'ch'; l.textContent = c; w.append(l);
+          l.animate([{ opacity: 0, translate: '0 .7em', rotate: `${rnd(-25, 25)}deg` }, { opacity: 1, translate: '0 0', rotate: '0deg' }], { duration: 750, delay: i * 45, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' });
+          l.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 -.07em', rotate: `${sg() * 2.5}deg` }, { translate: '0 0', rotate: '0deg' }], { duration: 2800, delay: 1200 + i * 110, iterations: Infinity, easing: 'ease-in-out', composite: 'add' });
+          i++;
+        }
+        frag.append(w);
+      });
+      node.replaceWith(frag);
+    });
+  });
+  titles(); new MutationObserver(titles).observe(D.body, { childList: true, subtree: true });
+
   /* entradas escalonadas: al cambiar de sección y al hacer scroll */
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const SEL = '.info>*,.art-w,.sec-h,.sec-top,#grid .bc,#more>*,.lic,.buy,.ldet,#v-privado .wrap>*,#v-contacto .wrap>*';
