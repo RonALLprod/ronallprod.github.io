@@ -1,6 +1,38 @@
 {
  "beats": [
   {
+   "id": "lucero-del-alba",
+   "slug": "lucero-del-alba",
+   "name": "LUCERO DEL ALBA",
+   "type": "",
+   "genre": "",
+   "bpm": 108,
+   "key": "E minor",
+   "duration": 145.4,
+   "preview": "public-audio/lucero-del-alba.bin",
+   "cover": "public-img/lucero-del-alba-1200.jpg",
+   "thumb": "public-img/lucero-del-alba-640.jpg",
+   "visibility": "public",
+   "active": true,
+   "exclusiveSold": false,
+   "licenses": [
+    "basic",
+    "premium",
+    "unlimited",
+    "exclusive"
+   ],
+   "prices": {
+    "basic": 20,
+    "premium": 35,
+    "unlimited": 70,
+    "exclusive": 500
+   },
+   "created": "2026-12-12",
+   "tags": [
+    "lucero del alba"
+   ]
+  },
+  {
    "id": "la-cama-vacia",
    "slug": "la-cama-vacia",
    "name": "LA CAMA VACÍA",

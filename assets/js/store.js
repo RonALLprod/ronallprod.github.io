@@ -101,6 +101,7 @@ function show(id, o = {}) {
     clearTimeout(vtTimer);
     vtTimer = setTimeout(() => root.classList.remove('vt'), 1600);
   }
+  if (!from) VIEWS.forEach(v => { if (v !== id) vEl(v).classList.remove('active', 'enter', 'leave'); }); // al recargar, el HTML trae Beats activa
   const dir = curView ? (ORD[id] >= ORD[curView] ? 1 : -1) : 1;
   if (from) { clearTimeout(from._leaveTimer); from.style.setProperty('--dir', dir); from.classList.remove('active', 'enter', 'leave'); from.classList.add('leave'); from._leaveTimer = setTimeout(() => from.classList.remove('leave'), 540); }
   clearTimeout(to._leaveTimer); to.classList.remove('leave');
