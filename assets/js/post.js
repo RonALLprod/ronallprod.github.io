@@ -7,15 +7,13 @@ if (root.classList.contains('lite') || root.classList.contains('rm')) return;
 const $ = s => D.querySelector(s);
 
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-const HEAD = 'precision mediump float;varying vec2 v;uniform sampler2D uS,uB1,uB2,uOld;';
-/* luces altas, conservando su color */
+const HEAD = 'precision mediump float;varying vec2 v;uniform sampler2D uS,uB1,uB2,uOld,uSt;';
 const BRIGHT = HEAD + `void main(){vec3 c=texture2D(uS,v).rgb;
  float l=max(dot(c,vec3(.299,.587,.114)),max(c.r,max(c.g,c.b))*.72);
- gl_FragColor=vec4(c*c*smoothstep(.32,.9,l),1.);}`;
+ gl_FragColor=vec4(c*(c*1.3+.25)*smoothstep(.24,.8,l),1.);}`;
 const BLUR = HEAD + `uniform vec2 uD;void main(){vec3 c=texture2D(uS,v).rgb*.227;
  c+=(texture2D(uS,v+uD*1.385).rgb+texture2D(uS,v-uD*1.385).rgb)*.316;
  c+=(texture2D(uS,v+uD*3.231).rgb+texture2D(uS,v-uD*3.231).rgb)*.070;gl_FragColor=vec4(c,1.);}`;
-/* comp final: zoom + sacudida con obturador (el blur sale de la velocidad), halación y curva fílmica */
 const COMP = HEAD + `uniform float uZ,uZv,uE,uMix,uT;uniform vec2 uO,uOv;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
@@ -25,20 +23,24 @@ void main(){
  for(int i=0;i<16;i++){
   float s=(float(i)+j)/15.-.5;
   vec2 u=.5+d/(uZ+uZv*s)+uO+uOv*s;
-  float ca=min(.012,abs(uZv)*.16)*dot(d,d)*4.;
-  vec3 c=vec3(texture2D(uS,u+d*ca).r,texture2D(uS,u).g,texture2D(uS,u-d*ca).b);
+  vec3 c=texture2D(uS,u).rgb;
   if(uMix<1.){vec3 o=texture2D(uOld,.5+(u-.5)/(1.+uMix*.35)).rgb;c=mix(o,c,smoothstep(0.,1.,uMix));}
   col+=c;
  }
  col/=16.;
  vec2 bu=.5+d/uZ+uO;
- vec3 bl=texture2D(uB1,bu).rgb*.55+texture2D(uB2,bu).rgb*.85;
- col*=1.+uE*.28;
- col=1.-(1.-min(col,1.))*(1.-min(bl*(.62+uE*.95),1.));
- col=mix(col,col*col*(3.-2.*col),.28);
- col*=1.-.38*pow(length(d)*1.3,3.);
- col+=j/160.;
- gl_FragColor=vec4(col,1.);}`;
+ vec3 bl=texture2D(uB1,bu).rgb*.95+texture2D(uB2,bu).rgb*1.2;
+ vec3 sk=max(texture2D(uSt,bu).rgb-.08,0.)*(.35+uE*1.4);
+ float sw=exp(-pow((fract(uT*.08+bu.x*.7-bu.y*.5)-.5)*6.,2.));
+ col*=1.+uE*.3;
+ col+=col*sw*.45*(.4+uE);
+ vec3 B=bl*(1.+uE*1.5)+sk;
+ col=1.-(1.-min(col,1.))*(1.-min(B*.9,1.));
+ col+=B*B*.35;
+ col=mix(col,col*col*(3.-2.*col),.3);
+ col*=1.-.4*pow(length(d)*1.3,3.);
+ col+=(h(v*733.+uT)-.5)*.04+j/160.;
+ gl_FragColor=vec4(max(col,0.),1.);}`;
 
 function makeArt(host) {
   const cv = D.createElement('canvas'); cv.className = 'post-art-cv'; cv.setAttribute('aria-hidden', 'true');
@@ -48,7 +50,7 @@ function makeArt(host) {
   const prog = fs => {
     const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
     gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
-    const u = {}; for (const k of ['uS', 'uB1', 'uB2', 'uOld', 'uD', 'uZ', 'uZv', 'uE', 'uMix', 'uT', 'uO', 'uOv']) u[k] = gl.getUniformLocation(p, k);
+    const u = {}; for (const k of ['uS', 'uB1', 'uB2', 'uOld', 'uSt', 'uD', 'uZ', 'uZv', 'uE', 'uMix', 'uT', 'uO', 'uOv']) u[k] = gl.getUniformLocation(p, k);
     return { p, u };
   };
   const tex = () => {
@@ -63,13 +65,13 @@ function makeArt(host) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     return { t, f, n };
   };
-  let bright, blur, comp, cur, old, a, b, c, d;
+  let bright, blur, comp, cur, old, a, b, c, d, e, f;
   try {
     bright = prog(BRIGHT); blur = prog(BLUR); comp = prog(COMP);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    cur = tex(); old = tex(); a = fbo(256); b = fbo(256); c = fbo(96); d = fbo(96);
+    cur = tex(); old = tex(); a = fbo(256); b = fbo(256); c = fbo(96); d = fbo(96); e = fbo(256); f = fbo(256);
   } catch (e) { console.warn(e); return null; }
   const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
   const pass = (pg, src, dst, dx, dy) => {
@@ -87,6 +89,8 @@ function makeArt(host) {
     put(old, prev || cn); put(cur, cn); prev = cn;
     /* el bloom solo se recalcula al cambiar de portada */
     pass(bright, cur, a);
+    pass(blur, a.t, e, 4 / a.n, 0);
+    for (let i = 0; i < 4; i++) { pass(blur, e.t, f, 4 / a.n, 0); pass(blur, f.t, e, 4 / a.n, 0); }
     for (let i = 1; i <= 2; i++) { pass(blur, a.t, b, i / a.n, 0); pass(blur, b.t, a, 0, i / a.n); }
     pass(blur, a.t, c, 1 / c.n, 0);
     for (let i = 1; i <= 3; i++) { pass(blur, c.t, d, 0, i * 1.4 / c.n); pass(blur, d.t, c, i * 1.4 / c.n, 0); }
@@ -95,8 +99,8 @@ function makeArt(host) {
   o.draw = (n, z, zv, e, mix, t, ox, oy, ovx, ovy) => {
     if (cv.width !== n) { cv.width = cv.height = n; }
     gl.useProgram(comp.p); const u = comp.u;
-    bind(0, cur); bind(1, a.t); bind(2, c.t); bind(3, old);
-    gl.uniform1i(u.uS, 0); gl.uniform1i(u.uB1, 1); gl.uniform1i(u.uB2, 2); gl.uniform1i(u.uOld, 3);
+    bind(0, cur); bind(1, a.t); bind(2, c.t); bind(3, old); bind(4, e.t);
+    gl.uniform1i(u.uS, 0); gl.uniform1i(u.uB1, 1); gl.uniform1i(u.uB2, 2); gl.uniform1i(u.uOld, 3); gl.uniform1i(u.uSt, 4);
     gl.uniform1f(u.uZ, z); gl.uniform1f(u.uZv, zv); gl.uniform1f(u.uE, e); gl.uniform1f(u.uMix, mix); gl.uniform1f(u.uT, t);
     gl.uniform2f(u.uO, ox, oy); gl.uniform2f(u.uOv, ovx, ovy);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, n, n); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -122,6 +126,7 @@ function edgeColors(img) {
 }
 
 function boot() {
+  window.RonPost = true;
   const art = $('#art'), img = $('#cimg'), scene = $('.scene');
   if (!art || !img || !scene) return;
   let A = null;
@@ -129,7 +134,7 @@ function boot() {
   const amb = D.createElement('div'); amb.className = 'post-amb'; amb.innerHTML = '<i></i><i></i><i></i><i></i>';
   scene.appendChild(amb); root.classList.add('post-bg');
 
-  let mix = 1, src = '', last = 0, T = 0, raf = 0, slow = 0;
+  let mix = 1, src = '', last = 0, T = 0, TT = 0, raf = 0, slow = 0;
   const load = () => {
     if (!img.complete || !img.naturalWidth || img.src === src) return;
     const first = !src; src = img.src;
@@ -191,21 +196,26 @@ function boot() {
   let shown = '';
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(.04, (now - last) / 1000 || .016); last = now; T = (T + dt) % 100;
+    const dt = Math.min(.04, (now - last) / 1000 || .016); last = now; T = (T + dt) % 100; TT += dt;
     const e = bass(now, dt);
     step(dt);
     mix = Math.min(1, mix + dt / .5);
-    const v = e.toFixed(2) + '|' + S.z.toFixed(3) + '|' + S.x.toFixed(3);
+    const by = Math.sin(TT * .6) * 6 + Math.sin(TT * 1.3) * 2;
+    const v = e.toFixed(2) + '|' + S.z.toFixed(3) + '|' + S.x.toFixed(3) + '|' + by.toFixed(1);
     if (v !== shown) {
       shown = v;
       root.style.setProperty('--hit', e.toFixed(2));
       root.style.setProperty('--z', Math.max(-.02, S.z).toFixed(4));
       root.style.setProperty('--sx', (S.x * 90).toFixed(2) + 'px');
+      root.style.setProperty('--by', by.toFixed(1) + 'px');
     }
     if (A && A.ready && art.offsetParent && !root.classList.contains('license-window-open')) {
       const n = Math.min(900, Math.round(art.offsetWidth * Math.min(devicePixelRatio || 1, 2)));
-      if (n > 1) A.draw(n, 1.045 + Math.max(-.03, S.z) * 1.5, S.zv * .045, e, mix, T,
-        S.x * .5, S.y * .5, S.xv * .011, S.yv * .011);
+      if (n > 1) {
+        const bz = Math.sin(TT * .53) * .007, bx = Math.sin(TT * .37) * .005 + Math.sin(TT * .91) * .003, byy = Math.cos(TT * .29) * .005 + Math.sin(TT * .73) * .003;
+        A.draw(n, 1.045 + Math.max(-.03, S.z) * 1.5 + bz, S.zv * .045, e, mix, T,
+          S.x * .5 + bx, S.y * .5 + byy, S.xv * .011, S.yv * .011);
+      }
     }
     slow = dt > .038 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 180) { cancelAnimationFrame(raf); if (A) A.cv.remove(); amb.remove(); root.classList.remove('post-art', 'post-bg'); root.style.removeProperty('--hit'); }
