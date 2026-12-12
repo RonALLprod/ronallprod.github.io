@@ -1,78 +1,73 @@
-/* V85 · fondo reflejo, marco de portada y postproceso de interfaz */
-:root{--cov:200,60,60;--tint:255,255,255;--hit:0;--pulse:0;
- --nz:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* V86 · fondo reflejo oscuro, marco de portada y postproceso de interfaz (barato: nada recalcula filtros por fotograma) */
+:root{--cov:200,60,60;
+ --nz:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
-/* ── fondo: reflejo oscuro y difuso de la portada ── */
-html.bg-on body .scene{background:#030304!important;filter:none!important;overflow:hidden}
+/* ── fondo ── */
+html.bg-on body .scene{background:#020203!important;filter:none!important;overflow:hidden}
 html.bg-on body .scene>:not(.rfx){display:none!important}
-.rfx{position:absolute;inset:0;overflow:hidden;--ax:72vw;--ay:46vh;background:#020203}
-.rf-a,.rf-b{position:absolute;inset:-25%;background:center/cover no-repeat;opacity:0;transition:opacity 1.8s ease;
- filter:blur(58px) saturate(1.5) brightness(calc(.36 + var(--hit)*.12)) contrast(1.2);transform:scaleY(-1) scale(1.35);will-change:opacity}
-.rf-a.on,.rf-b.on{opacity:.95}
+.rfx{position:absolute;inset:0;overflow:hidden;--ax:72vw;--ay:46vh;--hit:0;--pulse:0;background:#020203}
+.rf-a,.rf-b{position:absolute;inset:-22%;background:center/100% 100% no-repeat;opacity:0;transition:opacity 1.8s ease;transform:scaleY(-1);will-change:opacity,translate}
+.rf-a.on,.rf-b.on{opacity:1}
 .rf-a{animation:rfA 46s ease-in-out infinite alternate}.rf-b{animation:rfB 61s ease-in-out infinite alternate}
-@keyframes rfA{from{translate:-3% 2%;rotate:-1deg;scale:1}to{translate:3% -2%;rotate:2deg;scale:1.08}}
-@keyframes rfB{from{translate:3% -3%;rotate:2deg;scale:1.06}to{translate:-3% 3%;rotate:-1deg;scale:1}}
-.rf-big{position:absolute;left:var(--ax);top:var(--ay);width:min(105vmin,980px);aspect-ratio:1;translate:-50% -34%;border-radius:40px;
- background:var(--cv) center/cover;transform:scaleY(-1);filter:blur(22px) saturate(1.3) brightness(calc(.26 + var(--hit)*.1));
- -webkit-mask:radial-gradient(closest-side,#000 35%,transparent);mask:radial-gradient(closest-side,#000 35%,transparent);opacity:.9;animation:rfBig 9s ease-in-out infinite}
+@keyframes rfA{from{translate:-2.5% 1.5%;scale:1}to{translate:2.5% -1.5%;scale:1.07}}
+@keyframes rfB{from{translate:2.5% -2%;scale:1.06}to{translate:-2.5% 2%;scale:1}}
+.rf-big{position:absolute;left:var(--ax);top:var(--ay);width:min(105vmin,980px);aspect-ratio:1;translate:-50% -30%;border-radius:40px;
+ background:center/100% 100%;transform:scaleY(-1);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);opacity:.85;animation:rfBig 9s ease-in-out infinite}
 @keyframes rfBig{0%,100%{scale:1;rotate:0deg}50%{scale:1.04;rotate:.8deg}}
 .rf-gr{position:absolute;inset:0;
  background:
-  radial-gradient(60vmax 46vmax at var(--ax) var(--ay),rgba(var(--cov),calc(.13 + var(--pulse)*.06)),transparent 70%),
-  linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.2) 55%,transparent),
-  linear-gradient(180deg,rgba(0,0,0,.85),transparent 24%,transparent 56%,rgba(0,0,0,.92)),
-  radial-gradient(120% 95% at 50% 48%,transparent 40%,rgba(0,0,0,.82))}
-.rf-ln{position:absolute;inset:0;opacity:.9;
- background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px),linear-gradient(180deg,transparent,rgba(255,255,255,.04) 50%,transparent) 0 0/100% 42vh repeat-y;
- animation:rfLn 16s linear infinite}
-@keyframes rfLn{to{background-position:0 0,0 42vh}}
-.rf-gn{position:absolute;inset:-30%;background:var(--nz);opacity:.2;mix-blend-mode:overlay;animation:grain .55s steps(6) infinite}
-@keyframes grain{0%{translate:0 0}17%{translate:-4% 3%}33%{translate:3% -5%}50%{translate:-6% -2%}67%{translate:5% 4%}83%{translate:-2% 6%}100%{translate:0 0}}
+  radial-gradient(60vmax 46vmax at var(--ax) var(--ay),rgba(var(--cov),.12),transparent 70%),
+  linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.3) 55%,transparent),
+  linear-gradient(180deg,rgba(0,0,0,.85),transparent 22%,transparent 55%,rgba(0,0,0,.94)),
+  radial-gradient(120% 95% at 50% 48%,transparent 38%,rgba(0,0,0,.85))}
+.rf-fl{position:absolute;inset:0;background:radial-gradient(55vmax 42vmax at var(--ax) var(--ay),rgba(var(--cov),.3),transparent 70%);opacity:calc(var(--pulse)*.75 + var(--hit)*.25);will-change:opacity}
+.rf-gn{position:absolute;inset:-30%;background:var(--nz);opacity:.085;animation:grain .6s steps(5) infinite}
+@keyframes grain{0%{translate:0 0}20%{translate:-4% 3%}40%{translate:3% -5%}60%{translate:-6% -2%}80%{translate:5% 4%}100%{translate:0 0}}
 
-/* ── postproceso global: viñeta, líneas finas y grano sobre toda la interfaz ── */
-.pfx{position:fixed;inset:0;z-index:45;pointer-events:none;
- background:radial-gradient(130% 100% at 50% 45%,transparent 55%,rgba(0,0,0,.5)),repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 1px,transparent 1px 3px)}
-.pfx::before{content:"";position:absolute;inset:-30%;background:var(--nz);opacity:.1;mix-blend-mode:overlay;animation:grain .55s steps(6) infinite}
-.pfx::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 50%,rgba(255,255,255,.05),transparent);opacity:calc(var(--pulse)*.9)}
+/* ── postproceso global: viñeta y grano finos, sin líneas ── */
+.pfx{position:fixed;inset:0;z-index:45;pointer-events:none;background:radial-gradient(135% 105% at 50% 45%,transparent 60%,rgba(0,0,0,.45))}
+.pfx::before{content:"";position:absolute;inset:-30%;background:var(--nz);opacity:.05;animation:grain .6s steps(5) infinite}
 
-/* ── cuadro de la portada, desde cero ── */
+/* ── cuadro de la portada ── */
 html.pf body .art-w{overflow:visible}
-html.pf body :is(.art-w::before,.art-w::after,.art-sh,.art::before,.art::after,.art-fl){display:none!important}
+html.pf body .art-w::before,html.pf body .art-w::after,html.pf body .art-w .art-sh,html.pf body .art::before,html.pf body .art::after,html.pf body .art-fl,html.pf body .art-w .art-fl{display:none!important}
 html.pf body .art{--pr:30px;border-radius:var(--pr);overflow:visible;animation:pfFloat 9s ease-in-out infinite}
 @keyframes pfFloat{0%,100%{translate:0 0;rotate:0deg;scale:1}33%{translate:4px -10px;rotate:.6deg;scale:1.012}66%{translate:-5px -4px;rotate:-.5deg;scale:1.02}}
 .pf-fx{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.pf-fx>*{position:absolute;border-radius:36px}
-.pf-g2{inset:-16%;background:var(--cv) center/cover;filter:blur(78px) saturate(1.8) brightness(1.05);opacity:calc(.44 + var(--hit)*.22 + var(--pulse)*.2);scale:calc(1 + var(--pulse)*.05)}
-.pf-g1{inset:-4%;background:var(--cv) center/cover;filter:blur(26px) saturate(1.7) brightness(1.08);opacity:calc(.62 + var(--hit)*.25 + var(--pulse)*.2);scale:calc(1 + var(--pulse)*.04)}
-.pf-sh{inset:14% 6% -12%;background:#000;filter:blur(34px);opacity:.88;translate:0 22px}
-.pf-clip{position:relative;width:100%;height:100%;border-radius:var(--pr,30px);overflow:hidden;
- box-shadow:0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3);background:#050505;isolation:isolate}
+.pf-fx>*{position:absolute;border-radius:36px;background-size:100% 100%}
+.pf-g2{inset:-26%;-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);opacity:calc(.5 + var(--hit,0)*.25 + var(--pulse,0)*.2);will-change:opacity}
+.pf-g1{inset:-12%;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent);opacity:calc(.7 + var(--hit,0)*.2 + var(--pulse,0)*.2);will-change:opacity}
+.pf-sh{inset:16% 8% -14%;background:#000!important;filter:blur(30px);opacity:.9;translate:0 24px}
+.pf-clip{position:relative;width:100%;height:100%;border-radius:var(--pr,30px);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.3);background:#050505;isolation:isolate}
 html.pf body .art img#cimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1!important;border:0;border-radius:0;box-shadow:none;
- filter:contrast(1.06) saturate(1.1) brightness(1.02)!important;transform:scale(calc(1 + var(--pulse)*.05));transition:none;animation:pfKen 26s ease-in-out infinite alternate}
+ filter:contrast(1.06) saturate(1.1) brightness(1.02)!important;transform:scale(calc(1 + var(--pulse,0)*.05));transition:none;animation:pfKen 26s ease-in-out infinite alternate}
 @keyframes pfKen{from{scale:1.06;translate:-1.5% 1%}to{scale:1.15;translate:1.5% -1.5%}}
-.pf-sheen{position:absolute;inset:-20%;z-index:1;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);mix-blend-mode:soft-light;animation:pfSheen 7s ease-in-out infinite}
+.pf-sheen{position:absolute;inset:-20%;z-index:1;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.13) 50%,transparent 58%);animation:pfSheen 7s ease-in-out infinite}
 @keyframes pfSheen{0%{translate:-60% 0}60%,100%{translate:60% 0}}
-.pf-ln{position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);opacity:.55}
-.pf-gn{position:absolute;inset:-20%;z-index:3;background:var(--nz);opacity:.16;mix-blend-mode:overlay;animation:grain .5s steps(6) infinite}
-.pf-vg{position:absolute;inset:0;z-index:4;background:radial-gradient(100% 100% at 50% 40%,transparent 55%,rgba(0,0,0,.5));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.pf-gn{position:absolute;inset:-20%;z-index:2;background:var(--nz);opacity:.1;animation:grain .6s steps(5) infinite}
+.pf-vg{position:absolute;inset:0;z-index:3;background:radial-gradient(100% 100% at 50% 40%,transparent 58%,rgba(0,0,0,.45))}
 
-/* ── postproceso de interfaz: sombra marcada + brillo que late con el 808 ── */
-html.bg-on body :is([data-i],.ib,.cartb,.nav,.brand) svg,html.bg-on body .brand img{
- filter:drop-shadow(0 0 calc(4px + var(--hit)*9px) rgba(255,255,255,calc(.4 + var(--hit)*.4))) drop-shadow(0 2px 3px rgba(0,0,0,.95)) drop-shadow(0 9px 14px rgba(0,0,0,.85))}
-html.bg-on body :is(p,small,.sub,.lbl,.ldet,.trust li,.foot,.bc-i p,.bc-pr,.cl,.cnt2,.lnk,.meta span,.kicker,.tgs button){
- text-shadow:0 0 10px rgba(255,255,255,calc(.18 + var(--hit)*.2)),0 1px 2px rgba(0,0,0,.95),0 4px 14px rgba(0,0,0,.9),0 10px 30px rgba(0,0,0,.7)}
-html.bg-on body :is(h1,h2,h3,.sec-h,.tot,.bc-i h3,.brand b){
- text-shadow:0 0 3px rgba(255,255,255,.8),0 0 14px rgba(255,255,255,calc(.4 + var(--hit)*.4)),0 0 40px rgba(255,255,255,calc(.16 + var(--hit)*.3)),0 3px 8px rgba(0,0,0,.95),0 12px 34px rgba(0,0,0,.9),0 24px 60px rgba(0,0,0,.8)}
-html.bg-on body :is(.btn,.ib,.chip,.nav,.rail,.cartb,.lic,.buy,.mini,.dock,.glass){
- box-shadow:var(--edge),0 0 calc(10px + var(--hit)*18px) rgba(255,255,255,calc(.05 + var(--hit)*.1)),0 12px 28px -6px rgba(0,0,0,.95),0 30px 70px -14px rgba(0,0,0,.9)}
-html.bg-on body .btn.fill{box-shadow:var(--edge),0 0 14px rgba(255,255,255,.55),0 0 calc(34px + var(--hit)*40px) rgba(255,255,255,calc(.25 + var(--hit)*.3)),0 14px 30px -6px rgba(0,0,0,.95),0 32px 70px -14px #000}
-html.bg-on body :is(.btn,.ib,.chip,.lic,.bc,.cartb){transition:transform .35s var(--out,ease),box-shadow .35s,filter .35s}
-html.bg-on body :is(.btn,.ib,.chip,.cartb):hover{filter:brightness(1.25) contrast(1.05);transform:translateY(-2px)}
-html.bg-on body :is(.btn,.ib,.chip,.cartb):active{transform:translateY(0) scale(.97)}
-html.bg-on body .nav .ind{box-shadow:0 0 18px rgba(255,255,255,.5),0 0 44px rgba(255,255,255,calc(.2 + var(--hit)*.3)),0 8px 20px rgba(0,0,0,.9)}
-html.bg-on body #grid .bc{box-shadow:var(--edge),0 22px 46px -10px rgba(0,0,0,.95),0 46px 90px -24px #000}
-html.bg-on body #grid .bc img{filter:contrast(1.06) saturate(1.1)}
-html.bg-on body #grid .bc:hover{box-shadow:var(--edge),0 0 36px rgba(var(--cov),.35),0 0 90px -10px rgba(255,255,255,.22),0 30px 60px -10px #000}
-html.bg-on body :is(.rp,.kicker::before,.cnt){filter:drop-shadow(0 0 7px rgba(224,42,51,.9)) drop-shadow(0 5px 10px rgba(0,0,0,.9))}
-html.vt .rf-a,html.vt .rf-b,html.vt .rf-big,html.vt .rf-ln,html.vt .rf-gn,html.vt .pfx::before,html.vt :is(.pf-sheen,.pf-gn,.art,#cimg){animation-play-state:paused!important}
-@media (max-width:700px){.rf-a,.rf-b{filter:blur(40px) saturate(1.5) brightness(.36)}.pf-g2{filter:blur(50px)}.rf-gn,.pfx::before{display:none}}
+/* ── interfaz: bloom en todo + sombra marcada detrás ── */
+html.bg-on body .glass,html.bg-on body :is(.rail,.mini,.dock,.hdr.sc,.buy,.drawer,.nfp){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:rgba(7,7,9,.74)!important}
+/* todo el texto brilla (se hereda) y proyecta sombra dura debajo */
+html.bg-on body,html.bg-on body *{text-shadow:0 0 2px rgba(255,255,255,.4),0 0 9px rgba(255,255,255,.3),0 0 26px rgba(255,255,255,.16),0 1px 1px #000,0 3px 5px rgba(0,0,0,.95),0 9px 18px rgba(0,0,0,.9),0 18px 36px rgba(0,0,0,.75)!important}
+html.bg-on body :is(h1,h2,h3,.sec-h,.tot,.bc-i h3,.brand b){text-shadow:0 0 3px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.6),0 0 34px rgba(255,255,255,.34),0 0 70px rgba(255,255,255,.16),0 2px 2px #000,0 6px 10px rgba(0,0,0,.95),0 16px 30px rgba(0,0,0,.9),0 28px 56px rgba(0,0,0,.8)!important}
+html.bg-on body .nav a.on,html.bg-on body .nav button.on,html.bg-on body .nav a.on *,html.bg-on body .nav button.on *,html.bg-on body .btn.fill,html.bg-on body .btn.fill *{text-shadow:none!important}
+html.bg-on body :is(.ib,.cartb,.nav,.brand,.rail-act,.mini,.dock,.play,[data-i],.lic,.bc) svg{
+ filter:drop-shadow(0 0 3px rgba(255,255,255,.85)) drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 8px 12px rgba(0,0,0,.9))}
+html.bg-on body .brand img{filter:drop-shadow(0 0 8px rgba(255,255,255,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.95)) drop-shadow(0 12px 18px rgba(0,0,0,.85))}
+html.bg-on body :is(.btn,.ib,.chip,.cartb,.lic,.buy,.rail,.mini,.dock,.glass,.nav,.tgs button,.license-launch){
+ box-shadow:var(--edge),0 0 26px rgba(255,255,255,.1),0 2px 3px rgba(0,0,0,.75),0 12px 22px -4px rgba(0,0,0,.92),0 32px 56px -12px #000!important}
+html.bg-on body .btn.fill,html.bg-on body .play{box-shadow:var(--edge),0 0 16px rgba(255,255,255,.7),0 0 42px rgba(255,255,255,.4),0 0 90px rgba(255,255,255,.2),0 4px 6px rgba(0,0,0,.8),0 16px 28px -4px rgba(0,0,0,.95),0 36px 60px -12px #000!important}
+html.bg-on body .license-launch{box-shadow:var(--edge),0 0 20px rgba(224,42,51,.55),0 0 50px rgba(224,42,51,.25),0 4px 6px rgba(0,0,0,.8),0 16px 28px -4px rgba(0,0,0,.95),0 34px 56px -12px #000!important}
+html.bg-on body :is(.btn,.ib,.chip,.cartb):hover{filter:brightness(1.25)}
+html.bg-on body :is(.btn,.ib,.chip,.cartb){transition:transform .3s var(--out,ease),filter .3s}
+html.bg-on body :is(.btn,.ib,.chip,.cartb):hover{transform:translateY(-2px)}
+html.bg-on body :is(.btn,.ib,.chip,.cartb):active{transform:scale(.97)}
+html.bg-on body .nav .ind{box-shadow:0 0 18px rgba(255,255,255,.6),0 0 46px rgba(255,255,255,.28),0 8px 20px rgba(0,0,0,.9)!important}
+html.bg-on body #grid .bc{box-shadow:var(--edge),0 0 30px rgba(255,255,255,.08),0 4px 6px rgba(0,0,0,.8),0 24px 44px -8px rgba(0,0,0,.95),0 50px 90px -20px #000!important}
+html.bg-on body #grid .bc:hover{box-shadow:var(--edge),0 0 40px rgba(var(--cov),.4),0 0 100px -10px rgba(255,255,255,.25),0 30px 60px -10px #000!important}
+html.bg-on body :is(.rp,.kicker::before){filter:drop-shadow(0 0 7px rgba(224,42,51,.95)) drop-shadow(0 5px 8px rgba(0,0,0,.9))}
+html.bg-on body .cnt{box-shadow:0 0 16px rgba(224,42,51,.95),0 0 36px rgba(224,42,51,.5),0 6px 12px rgba(0,0,0,.9)!important}
+html.vt :is(.rf-a,.rf-b,.rf-big,.rf-gn,.pfx::before,.pf-sheen,.pf-gn,.art,#cimg){animation-play-state:paused!important}
+@media (max-width:700px){.rf-gn,.pfx::before,.pf-gn{display:none}}

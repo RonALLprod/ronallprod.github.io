@@ -198,23 +198,24 @@ function boot() {
   img.addEventListener('load', () => { load(); enter(); }); load();
   D.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.classList.contains('on')) punch(.45); }, true);
 
+  const HV = $('#v-home .hero') || root;
   let shown = '';
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.04, (now - last) / 1000 || .016); last = now; T = (T + dt) % 100; TT += dt;
     const e0 = bass(now, dt);
     eS += (e0 - eS) * (1 - Math.exp(-dt / (e0 > eS ? .03 : .14)));
-    const e = Math.min(1, eS);
+    const e = Math.min(1, eS); window.RonHitV = e;
     step(dt);
     mix = Math.min(1, mix + dt / .5);
     const by = Math.sin(TT * .6) * 6 + Math.sin(TT * 1.3) * 2;
     const v = e.toFixed(2) + '|' + S.z.toFixed(3) + '|' + S.x.toFixed(3) + '|' + by.toFixed(1);
     if (v !== shown) {
       shown = v;
-      root.style.setProperty('--hit', e.toFixed(2));
-      root.style.setProperty('--z', Math.max(-.02, S.z).toFixed(4));
-      root.style.setProperty('--sx', (S.x * 90).toFixed(2) + 'px');
-      root.style.setProperty('--by', by.toFixed(1) + 'px');
+      HV.style.setProperty('--hit', e.toFixed(2));
+      HV.style.setProperty('--z', Math.max(-.02, S.z).toFixed(4));
+      HV.style.setProperty('--sx', (S.x * 90).toFixed(2) + 'px');
+      HV.style.setProperty('--by', by.toFixed(1) + 'px');
     }
     if (A && A.ready && art.offsetParent && !root.classList.contains('license-window-open')) {
       const n = Math.min(1100, Math.round(art.offsetWidth * 1.36 * Math.min(devicePixelRatio || 1, 2)));
@@ -225,7 +226,7 @@ function boot() {
       }
     }
     slow = dt > .038 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 180) { cancelAnimationFrame(raf); if (A) A.cv.remove(); amb.remove(); root.classList.remove('post-art', 'post-bg'); root.style.removeProperty('--hit'); }
+    if (slow > 180) { cancelAnimationFrame(raf); if (A) A.cv.remove(); amb.remove(); root.classList.remove('post-art', 'post-bg'); HV.style.removeProperty('--hit'); }
   }
   raf = requestAnimationFrame(frame);
   D.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!D.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } });
