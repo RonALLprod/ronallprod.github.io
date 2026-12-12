@@ -7,7 +7,7 @@
     'Golpes': { react: [0, 2], punch: [0, 3], release: [0.05, 0.8], shake: [0, 3], shakeSpeed: [0.3, 2], zoom: [0, 3], ramp: [0, 3], lead: [0, 0.12] },
     'Péndulo y cámara': { pendulum: [0, 4], pendSpeed: [0.2, 1.5], pendDamp: [0.02, 0.5], drift: [0, 3] },
     'Fondo': { bgBright: [0, 1.5], bgBlur: [0, 6], bgSat: [0, 1.2], bgZoom: [0.9, 2], bgY: [-0.3, 0.3], vignette: [0, 2] },
-    'Bloom': { bloom: [0, 3], bgRadius: [0.3, 3], glow: [0, 3], glowRadius: [0.3, 3], wide: [0.3, 1.6], thr: [0, 1.5], knee: [0.05, 1.5], selfGlow: [0, 1], exposure: [0.4, 2] },
+    'Bloom': { bloom: [0, 3], bgRadius: [0.3, 3], glow: [0, 3], glowRadius: [0, 3], wide: [0.3, 1.6], thr: [0, 1.5], knee: [0.05, 1.5], selfGlow: [0, 1], exposure: [0.4, 2] },
     'Lente': { ca: [0, 3], grain: [0, 3], mblur: [0, 3] }
   };
   const p = D.createElement('div'); p.id = 'fx-dbg';

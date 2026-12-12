@@ -12,26 +12,26 @@
 
   /* ── Ajustes (se pueden mover en vivo con ?fx=debug) ── */
   const DEF = {
-    punch: 1.0, release: 0.22, shakeSpeed: 1.0, pendulum: 1.0, pendSpeed: 0.55, pendDamp: 0.09,
-    bgBright: 0.42, bgBlur: 2.0, bgSat: 0.22, bgZoom: 1.0, bgY: 0.0, bgRadius: 1.0, glowRadius: 1.0,
-    bloom: 1.0,      // intensidad del bloom del fondo
-    glow: 1.0,       // intensidad del glow sobre imágenes y textos
-    thr: 0.50,       // umbral de extracción (lineal, canal máximo)
-    knee: 0.60,      // suavidad del umbral
-    selfGlow: 0.34,  // realce HDR de las luces dentro de la propia imagen
-    wide: 1.0,       // peso de los lóbulos anchos del bloom
-    bg: 0.70,        // brillo del fondo
-    exposure: 1.0,
-    react: 1.0,      // reactividad global al audio
-    shake: 1.0,
-    zoom: 1.0,
-    drift: 1.0,      // deriva de cámara en reposo
-    ramp: 1.0,       // rampas de velocidad
-    ca: 1.0,         // aberración cromática (solo bordes)
-    grain: 1.0,
-    vignette: 1.0,
-    mblur: 1.0,
-    lead: 0.040      // anticipación (s) para compensar latencia de salida
+    punch: 1.035, release: 0.22, shakeSpeed: 0.5295, pendulum: 1, pendSpeed: 1.3115, pendDamp: 0.09,
+    bgBright: 0.075, bgBlur: 0.3, bgSat: 0.294, bgZoom: 1, bgY: 0.141, bgRadius: 0.9345, glowRadius: 0.3,
+    bloom: 3,      // intensidad del bloom del fondo
+    glow: 1.29,       // intensidad del glow sobre imágenes y textos
+    thr: 0.24,       // umbral de extracción (lineal, canal máximo)
+    knee: 1.1665,      // suavidad del umbral
+    selfGlow: 0.99,  // realce HDR de las luces dentro de la propia imagen
+    wide: 1.5935,       // peso de los lóbulos anchos del bloom
+    bg: 1.375,        // brillo del fondo
+    exposure: 1.632,
+    react: 1.1,      // reactividad global al audio
+    shake: 2.055,
+    zoom: 3,
+    drift: 1.47,      // deriva de cámara en reposo
+    ramp: 2.79,       // rampas de velocidad
+    ca: 0.765,         // aberración cromática (solo bordes)
+    grain: 3,
+    vignette: 2,
+    mblur: 3,
+    lead: 0.12      // anticipación (s) para compensar latencia de salida
   };
   const cfg = Object.assign({}, DEF);
   try {

@@ -508,7 +508,7 @@ void main(){
         if (this.idleN > 20) return;
       } else { this.idleN = 0; if (!this.shown) { this.c.style.visibility = ''; this.shown = true; } }
       // 3 · bloom + composición aditiva
-      const bl = this.bloom(this.E, { pre: false, radius: cfg.glowRadius, wide: 1.12 * cfg.wide });
+      const bl = this.bloom(this.E, { pre: false, radius: cfg.glowRadius, wide: 1.12 * cfg.wide * Math.min(1, 0.12 + cfg.glowRadius * 2.94) });
       this.pass(this.comp, null, W, H);
       const C = this.comp.U;
       gl.uniform1f(C.uSelf, cfg.selfGlow * cfg.glow); gl.uniform1f(C.uBloomI, 0.42 * cfg.glow);

@@ -44,3 +44,16 @@ html.lite #fx-grain{display:none}
 /* restos de capas antiguas: marco desfasado tras la portada y cajas bajo los datos */
 html.fx-want:not(.fx-off) :is(.art-w,.art)::before,html.fx-want:not(.fx-off) :is(.art-w,.art)::after{display:none!important}
 html.fx-want:not(.fx-off) .info .meta span{border:0!important;background:none!important;box-shadow:none!important}
+
+/* ── sombras: ninguna blanca (la luz la pone el bloom); todo proyecta una sombra oscura hacia abajo ── */
+html.fx-want:not(.fx-off):not(#_) *,html.fx-want:not(.fx-off):not(#_) *::before,html.fx-want:not(.fx-off):not(#_) *::after{box-shadow:none!important;text-shadow:none!important}
+html.fx-want:not(.fx-off):not(#_) .ring .rp{filter:none!important}
+html.fx-want:not(.fx-off):not(#_) :is(.rail,.dock,.mini,.glass,.pane,.buy,.priv,.bc,.lic,.ci,.drawer,.license-window,.toast,#fx-dbg){box-shadow:0 30px 60px -18px rgba(0,0,0,.92),0 12px 24px -10px rgba(0,0,0,.8)!important}
+html.fx-want:not(.fx-off):not(#_) :is(.btn,.ib,.cartb,.chip,.seg,.sbx,.play,.license-launch,.nav .ind,.cnt,.tk img,.brand img){box-shadow:0 16px 28px -8px rgba(0,0,0,.9),0 5px 10px -3px rgba(0,0,0,.75)!important}
+html.fx-want:not(.fx-off):not(#_) .art img{box-shadow:0 50px 80px -24px #000,0 20px 34px -14px rgba(0,0,0,.9)!important}
+html.fx-want:not(.fx-off):not(#_) :is(h1,h2,h3,p,small,b,span,a,label,li,.tot){text-shadow:0 4px 8px rgba(0,0,0,.85),0 12px 26px rgba(0,0,0,.7)!important}
+html.fx-want:not(.fx-off):not(#_) :is(.ib,.cartb,.btn,.nav,.dock,.lnk) svg{filter:drop-shadow(0 4px 5px rgba(0,0,0,.8))!important}
+
+/* marco doble alrededor de "Elegir licencia" */
+html.fx-want:not(.fx-off):not(#_) .license-launch{outline:0!important}
+html.fx-want:not(.fx-off):not(#_) .license-launch::before,html.fx-want:not(.fx-off):not(#_) .license-launch::after{display:none!important}
