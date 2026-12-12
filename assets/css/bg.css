@@ -2,3 +2,6 @@
 html.bg-on body .scene{background:#000!important;filter:none!important}
 html.bg-on body .scene>:not(.bgcv){display:none!important}
 .bgcv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* V84.1 · el fondo pasa a segundo plano: oscuro y difuso */
+.bgcv{filter:blur(5px) brightness(.55) saturate(.85);opacity:.7;transform:scale(1.05)}

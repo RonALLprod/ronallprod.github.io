@@ -183,7 +183,7 @@ function boot() {
   const setTint = () => {
     let r = 0, g = 0, b = 0;
     cols.forEach(c => { r += c[0]; g += c[1]; b += c[2]; });
-    const m = Math.max(r, g, b) || 1, k = 255 / m, mix = .55;
+    const m = Math.max(r, g, b) || 1, k = 255 / m, mix = .18;
     const s = [r, g, b].map(q => Math.round(255 * (1 - mix) + q * k * mix)).join(',');
     if (s !== tintStr) { tintStr = s; root.style.setProperty('--tint', s); }
   };

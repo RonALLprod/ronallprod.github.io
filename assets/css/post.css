@@ -1,5 +1,5 @@
 /* V82 · negro puro, luz con el color de la portada y movimiento solo con el bajo */
-.post-art-cv{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:2;pointer-events:none;display:block}
+.post-art-cv{position:absolute;inset:-18%;width:136%;height:136%;border-radius:0;z-index:2;pointer-events:none;display:block}
 html.post-art body .art img#cimg{opacity:0}
 
 /* fondo: sin fotos ni texturas */
@@ -50,10 +50,10 @@ html body #v-home .mq span{line-height:1.2;padding-block:2px}
 
 /* V84 · bloom con núcleo fuerte (mismo radio, más intensidad) tintado por la portada */
 :root{--tint:255,255,255}
-html body :is(#v-home #ttl .l,.view .h2 .l,#bp-ttl .l){text-shadow:0 0 2px rgba(255,255,255,.9),0 0 6px rgba(255,255,255,calc(.7 + var(--hit,0)*.3)),0 0 16px rgba(var(--tint),calc(.6 + var(--hit,0)*.4)),0 0 38px rgba(var(--tint),calc(.32 + var(--hit,0)*.45)),0 0 80px rgba(var(--tint),calc(.14 + var(--hit,0)*.3))!important}
-html body :is(.meta span,.kicker,.nav button.on,.nav a.on,.lic .ln,.bc-i h3,.tgs button){text-shadow:0 0 3px rgba(255,255,255,.7),0 0 12px rgba(var(--tint),calc(.45 + var(--hit,0)*.35)),0 0 28px rgba(var(--tint),.22)!important}
-html body .mq span:nth-child(3n){text-shadow:0 0 3px #fff,0 0 12px rgba(var(--tint),.85),0 0 34px rgba(var(--tint),.55),0 0 70px rgba(var(--tint),.28)!important}
-html body .play{box-shadow:0 0 6px rgba(255,255,255,.7),0 0 calc(18px + var(--hit,0)*30px) rgba(var(--tint),calc(.55 + var(--hit,0)*.4)),0 0 calc(50px + var(--hit,0)*70px) rgba(var(--tint),calc(.2 + var(--hit,0)*.3))!important}
+html body :is(#v-home #ttl .l,.view .h2 .l,#bp-ttl .l){text-shadow:0 0 2px rgba(255,255,255,.9),0 0 6px rgba(255,255,255,calc(.7 + var(--hit,0)*.3)),0 0 16px rgba(255,255,255,calc(.55 + var(--hit,0)*.4)),0 0 38px rgba(255,255,255,calc(.28 + var(--hit,0)*.4)),0 0 80px rgba(var(--tint),calc(.1 + var(--hit,0)*.2)),0 4px 14px rgba(0,0,0,.95),0 10px 36px rgba(0,0,0,.9),0 20px 70px rgba(0,0,0,.8)!important}
+html body :is(.meta span,.kicker,.nav button.on,.nav a.on,.lic .ln,.bc-i h3,.tgs button){text-shadow:0 0 3px rgba(255,255,255,.7),0 0 12px rgba(255,255,255,calc(.4 + var(--hit,0)*.3)),0 0 28px rgba(255,255,255,.2),0 3px 10px rgba(0,0,0,.95),0 8px 28px rgba(0,0,0,.85)!important}
+html body .mq span:nth-child(3n){text-shadow:0 0 3px #fff,0 0 12px rgba(255,255,255,.8),0 0 34px rgba(255,255,255,.5),0 0 70px rgba(255,255,255,.22),0 6px 20px rgba(0,0,0,.9)!important}
+html body .play{box-shadow:0 0 6px rgba(255,255,255,.7),0 0 calc(18px + var(--hit,0)*30px) rgba(255,255,255,calc(.5 + var(--hit,0)*.4)),0 0 calc(50px + var(--hit,0)*70px) rgba(255,255,255,calc(.18 + var(--hit,0)*.3)),0 14px 34px rgba(0,0,0,.9),0 28px 70px rgba(0,0,0,.8)!important}
 html body .btn.fill,html body .license-launch,html body .cartb .cnt{box-shadow:0 0 12px rgba(var(--tint),.5),0 0 34px rgba(var(--tint),calc(.22 + var(--hit,0)*.3))}
 html body .bc:hover{box-shadow:var(--edge),0 0 40px rgba(var(--tint),.45),0 0 110px -10px rgba(var(--tint),.35),0 50px 90px -30px #000}
 
@@ -74,5 +74,15 @@ html:not(.rm) body :is(.nav button,.nav a):nth-child(3n){animation-delay:-2.9s}
 html:not(.rm) body :is(.priv .btn,.ctc .btn,.btn.block,.lic){animation:rnBreath 5s ease-in-out infinite}
 html:not(.rm) body .lic:nth-child(2n){animation-delay:-1.7s}
 html:not(.rm) body :is(#v-home #ttl .l,.view .h2 .l){display:inline-block;animation:rnWave 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-170ms)}
-html:not(.rm) body .art-w{translate:0 var(--by,0px)}
+@keyframes rnFrame{0%,100%{translate:0 0;rotate:0deg;scale:1}25%{translate:5px -9px;rotate:.55deg;scale:1.012}50%{translate:-3px -4px;rotate:-.4deg;scale:1.02}75%{translate:-6px -10px;rotate:.3deg;scale:1.008}}
+html:not(.rm) body .art-w{animation:rnFrame 9s ease-in-out infinite}
+html.post-art body :is(.art,.art-w,.hero .art-w){overflow:visible}
 html.vt body :is(.bc,.chip,.tgs button,.meta span,.nav button,.nav a,.cartb,.ib,.btn,.lic,.l,.art-w){animation-play-state:paused!important}
+
+/* V84.1 · sombras fuertes detrás de todo, rojo solo en lo rojo */
+html body .btn.fill,html body .license-launch,html body .cartb .cnt{box-shadow:0 0 12px rgba(255,255,255,.4),0 0 30px rgba(255,255,255,calc(.18 + var(--hit,0)*.25)),0 12px 30px rgba(0,0,0,.9),0 26px 60px rgba(0,0,0,.75)}
+html body .cartb .cnt{box-shadow:0 0 14px rgba(224,42,51,.85),0 8px 22px rgba(0,0,0,.9)}
+html body .rp,html body .kicker::before{filter:drop-shadow(0 0 7px rgba(224,42,51,.85)) drop-shadow(0 6px 12px rgba(0,0,0,.9))}
+html body :is(.buy,.lic,.ib,.nav,.rail,.mini,.dock){box-shadow:var(--edge),0 18px 44px -8px rgba(0,0,0,.95),0 40px 90px -20px rgba(0,0,0,.9)}
+html body #grid .bc{box-shadow:var(--edge),0 20px 46px -10px rgba(0,0,0,.95),0 44px 90px -24px #000}
+html.post-art body .art{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 30px 60px -10px rgba(0,0,0,.95),0 60px 120px -20px #000}

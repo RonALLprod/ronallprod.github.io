@@ -14,11 +14,16 @@ const BRIGHT = HEAD + `void main(){vec3 c=texture2D(uS,v).rgb;
 const BLUR = HEAD + `uniform vec2 uD;void main(){vec3 c=texture2D(uS,v).rgb*.227;
  c+=(texture2D(uS,v+uD*1.385).rgb+texture2D(uS,v-uD*1.385).rgb)*.316;
  c+=(texture2D(uS,v+uD*3.231).rgb+texture2D(uS,v-uD*3.231).rgb)*.070;gl_FragColor=vec4(c,1.);}`;
-const COMP = HEAD + `uniform float uZ,uZv,uE,uMix,uT;uniform vec2 uO,uOv;
+const COMP = HEAD + `uniform float uZ,uZv,uE,uMix,uT,uK;uniform vec2 uO,uOv;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float rd(vec2 f){vec2 q=abs(f-.5)-vec2(.45);return length(max(q,0.))+min(max(q.x,q.y),0.)-.05;}
 void main(){
  float j=h(v*517.+uT)-.5;
- vec2 d=v-.5;
+ vec2 d=(v-.5)*uK;
+ vec2 f=d+.5;
+ float dist=rd(f);
+ float mk=1.-smoothstep(-.004,.004,dist);
+ float fall=exp(-max(dist,0.)*7.5);
  vec3 col=vec3(0.);
  for(int i=0;i<16;i++){
   float s=(float(i)+j)/15.-.5;
@@ -27,30 +32,31 @@ void main(){
   if(uMix<1.){vec3 o=texture2D(uOld,.5+(u-.5)/(1.+uMix*.35)).rgb;c=mix(o,c,smoothstep(0.,1.,uMix));}
   col+=c;
  }
- col/=16.;
+ col=col/16.*mk;
+ col*=1.-.38*pow(length(d)*1.3,3.);
  vec2 bu=.5+d/uZ+uO;
- vec3 bl=texture2D(uB1,bu).rgb*.95+texture2D(uB2,bu).rgb*1.2;
- vec3 sk=max(texture2D(uSt,bu).rgb-.08,0.)*(.35+uE*1.4);
- float sw=exp(-pow((fract(uT*.08+bu.x*.7-bu.y*.5)-.5)*6.,2.));
- col*=1.+uE*.3;
- col+=col*sw*.45*(.4+uE);
- vec3 B=bl*(1.+uE*1.5)+sk;
- col=1.-(1.-min(col,1.))*(1.-min(B*.9,1.));
- col+=B*B*.35;
+ vec3 bl=(texture2D(uB1,bu).rgb*.8+texture2D(uB2,bu).rgb*1.05)*fall;
+ vec3 sk=max(texture2D(uSt,bu).rgb-.08,0.)*(.3+uE*.55)*fall;
+ vec3 B=bl*(1.+uE*.45)+sk;
+ float lm=dot(B,vec3(.299,.587,.114));
+ B=max(mix(vec3(lm),B,1.35),0.);
+ B=B/(1.+B*.9)*1.55;
+ col=1.-(1.-min(col,1.))*(1.-min(B*.8,1.));
  col=mix(col,col*col*(3.-2.*col),.3);
- col*=1.-.4*pow(length(d)*1.3,3.);
- col+=(h(v*733.+uT)-.5)*.04+j/160.;
- gl_FragColor=vec4(max(col,0.),1.);}`;
+ col+=((h(v*733.+uT)-.5)*.04+j/160.)*(mk+fall*.3);
+ col=max(col,0.);
+ float a=clamp(max(mk,max(col.r,max(col.g,col.b))),0.,1.);
+ gl_FragColor=vec4(min(col,a),a);}`;
 
 function makeArt(host) {
   const cv = D.createElement('canvas'); cv.className = 'post-art-cv'; cv.setAttribute('aria-hidden', 'true');
-  const gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+  const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
   const prog = fs => {
     const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
     gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
-    const u = {}; for (const k of ['uS', 'uB1', 'uB2', 'uOld', 'uSt', 'uD', 'uZ', 'uZv', 'uE', 'uMix', 'uT', 'uO', 'uOv']) u[k] = gl.getUniformLocation(p, k);
+    const u = {}; for (const k of ['uS', 'uB1', 'uB2', 'uOld', 'uSt', 'uD', 'uZ', 'uZv', 'uK', 'uE', 'uMix', 'uT', 'uO', 'uOv']) u[k] = gl.getUniformLocation(p, k);
     return { p, u };
   };
   const tex = () => {
@@ -101,7 +107,7 @@ function makeArt(host) {
     gl.useProgram(comp.p); const u = comp.u;
     bind(0, cur); bind(1, a.t); bind(2, c.t); bind(3, old); bind(4, e.t);
     gl.uniform1i(u.uS, 0); gl.uniform1i(u.uB1, 1); gl.uniform1i(u.uB2, 2); gl.uniform1i(u.uOld, 3); gl.uniform1i(u.uSt, 4);
-    gl.uniform1f(u.uZ, z); gl.uniform1f(u.uZv, zv); gl.uniform1f(u.uE, e); gl.uniform1f(u.uMix, mix); gl.uniform1f(u.uT, t);
+    gl.uniform1f(u.uK, 1.36); gl.uniform1f(u.uZ, z); gl.uniform1f(u.uZv, zv); gl.uniform1f(u.uE, e); gl.uniform1f(u.uMix, mix); gl.uniform1f(u.uT, t);
     gl.uniform2f(u.uO, ox, oy); gl.uniform2f(u.uOv, ovx, ovy);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, n, n); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -161,7 +167,7 @@ function boot() {
   };
 
   /* seguidor del bajo: ataque inmediato, caída corta, normalizado al pico del propio beat */
-  let env = 0, floor = 0, peak = .12, prevE = 0, lastHit = 0, buf = null;
+  let eS = 0, env = 0, floor = 0, peak = .12, prevE = 0, lastHit = 0, buf = null;
   const bass = (now, dt) => {
     const P = window.RON && RON.P, au = P && P.audio, R = au && au._ron;
     let raw = 0;
@@ -197,7 +203,9 @@ function boot() {
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.04, (now - last) / 1000 || .016); last = now; T = (T + dt) % 100; TT += dt;
-    const e = bass(now, dt);
+    const e0 = bass(now, dt);
+    eS += (e0 - eS) * (1 - Math.exp(-dt / (e0 > eS ? .03 : .14)));
+    const e = Math.min(1, eS);
     step(dt);
     mix = Math.min(1, mix + dt / .5);
     const by = Math.sin(TT * .6) * 6 + Math.sin(TT * 1.3) * 2;
@@ -210,7 +218,7 @@ function boot() {
       root.style.setProperty('--by', by.toFixed(1) + 'px');
     }
     if (A && A.ready && art.offsetParent && !root.classList.contains('license-window-open')) {
-      const n = Math.min(900, Math.round(art.offsetWidth * Math.min(devicePixelRatio || 1, 2)));
+      const n = Math.min(1100, Math.round(art.offsetWidth * 1.36 * Math.min(devicePixelRatio || 1, 2)));
       if (n > 1) {
         const bz = Math.sin(TT * .53) * .007, bx = Math.sin(TT * .37) * .005 + Math.sin(TT * .91) * .003, byy = Math.cos(TT * .29) * .005 + Math.sin(TT * .73) * .003;
         A.draw(n, 1.045 + Math.max(-.03, S.z) * 1.5 + bz, S.zv * .045, e, mix, T,
