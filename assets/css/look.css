@@ -50,12 +50,10 @@ html body :is(#v-privado,#v-contacto) .wrap{max-width:760px;margin-inline:auto;t
 html body #v-catalogo .sec-h{margin-bottom:22px}
 @media (min-width:900px){html body #grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px}}
 /* ── movimiento base ── */
-@media (prefers-reduced-motion:no-preference){
-html.pf body .art{animation:v90float 10s ease-in-out infinite}
-html.pf body .art img#cimg{animation:v90ken 24s ease-in-out infinite alternate}
-.rf-a,.rf-b{animation:v90bg 30s ease-in-out infinite alternate}
-html body #grid .bc{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
-html body #grid .bc:hover{transform:translateY(-8px) scale(1.02)}
+html.pf:not(.rm) body .art{animation:v90float 10s ease-in-out infinite}
+html.pf:not(.rm) body .art img#cimg{animation:v90ken 24s ease-in-out infinite alternate}
+html:not(.rm) body #grid .bc{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+html:not(.rm) body #grid .bc:hover{transform:translateY(-8px) scale(1.02)}
 }
 @keyframes v90float{50%{translate:0 -12px;rotate:.5deg}}
 @keyframes v90ken{from{scale:1}to{scale:1.09;translate:-1% -1%}}

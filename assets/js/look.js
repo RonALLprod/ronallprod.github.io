@@ -82,44 +82,51 @@ function boot() {
   let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(tag, 400); }).observe(D.body, { childList: true, subtree: true }); setTimeout(tag, 600);
   const where = () => { const r = art && art.offsetParent ? art.getBoundingClientRect() : null; rfx.style.setProperty('--ax', (r ? r.left + r.width / 2 : innerWidth * .7) + 'px'); rfx.style.setProperty('--ay', (r ? r.top + r.height / 2 : innerHeight * .46) + 'px'); };
   addEventListener('resize', where); addEventListener('hashchange', () => setTimeout(where, 400)); setTimeout(where, 700);
-  /* 808: shake de cámara con resorte (posición y velocidad), leyendo lo más reciente del audio */
+  /* cámara viva + shake 808: ataque instantáneo, frenada larga, desenfoque en la dirección del golpe */
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const S = [0, 1, 2].map(() => ({ x: 0, v: 0 }));   /* x, y, giro */
-  let buf, avg = 0, prev = 0, last = 0, t0 = performance.now(), moving = false;
+  D.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="mb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0 0"/></filter></svg>');
+  const mb = $('#mb feGaussianBlur');
+  let buf, avg = 0, prev = 0, last = 0, amp = 0, hitAt = 0, dx = 0, dy = 1, spin = 1, px = 0, py = 0;
   const kick = k => {
-    const ang = Math.random() * 6.283;
-    S[0].v += Math.cos(ang) * 1500 * k; S[1].v += (Math.abs(Math.sin(ang)) * .6 + .5) * 1500 * k; S[2].v += (Math.random() < .5 ? -1 : 1) * 80 * k;
+    const a = Math.random() * 6.283; dx = Math.cos(a); dy = Math.sin(a); spin = Math.random() < .5 ? -1 : 1;
+    amp = Math.min(1.3, k); hitAt = performance.now();
   };
   addEventListener('look:kick', () => kick(1));
   const loop = now => {
     requestAnimationFrame(loop);
-    const dt = Math.min(.033, (now - t0) / 1000); t0 = now;
     if (D.hidden || calm) return;
     const au = window.RON && RON.P && RON.P.audio, an = au && au._ron && au._ron.detectors && au._ron.detectors.sub.analyser;
     if (an && !au.paused) {
       if (!buf || buf.length !== an.fftSize) buf = new Float32Array(an.fftSize);
       an.getFloatTimeDomainData(buf);
-      let sum = 0; const from = Math.max(0, buf.length - 512);
+      let sum = 0; const from = Math.max(0, buf.length - 384);
       for (let i = from; i < buf.length; i++) sum += buf[i] * buf[i];
       const v = Math.sqrt(sum / (buf.length - from));
-      if (v > .06 && v > avg * 1.3 && v > prev * 1.08 && now - last > 190) { last = now; kick(Math.min(1.25, .55 + (v - avg) * 2.2)); }
-      prev = v; avg += (v - avg) * (1 - Math.exp(-dt / .25));
+      if (v > .05 && v > avg * 1.25 && v > prev * 1.05 && now - last > 170) { last = now; kick(.7 + (v - avg) * 2.5); }
+      prev = v; avg += (v - avg) * .06;
     }
-    for (const q of S) for (let i = 0; i < 4; i++) { q.v += (-1500 * q.x - 17 * q.v) * dt / 4; q.x += q.v * dt / 4; }
-    const e = Math.abs(S[0].x) + Math.abs(S[1].x) + Math.abs(S[2].x) * 6;
-    if (e < .4 && !moving) return;
-    moving = e >= .4;
-    const speed = Math.hypot(S[0].v, S[1].v), blur = Math.min(3.5, speed / 420);
-    const set = (el, w, z, b) => {
+    const t = now / 1000, age = (now - hitAt) / 1000, env = amp * Math.exp(-age / .2), W = Math.min(1, innerWidth / 1100);
+    const wave = Math.cos(age * 52), side = Math.sin(age * 37);
+    const x = (dx * wave - dy * side * .45) * env * 75 * W, y = (dy * wave + dx * side * .45) * env * 75 * W, r = spin * wave * env * 3.2;
+    const vx = Math.min(16, Math.abs(x - px) * .35), vy = Math.min(16, Math.abs(y - py) * .35); px = x; py = y;
+    const blurOn = env > .12;
+    mb.setAttribute('stdDeviation', blurOn ? `${vx.toFixed(1)} ${vy.toFixed(1)}` : '0 0');
+    /* deriva de cámara, distinta por capa (profundidad) */
+    const cx = Math.sin(t * .53) + Math.sin(t * .91 + 2) * .5, cy = Math.cos(t * .47) + Math.sin(t * 1.13) * .5, cr = Math.sin(t * .37);
+    const set = (el, drift, shake, zoom, blur) => {
       if (!el) return;
-      el.style.translate = moving ? `${(S[0].x * w).toFixed(1)}px ${(S[1].x * w).toFixed(1)}px` : '';
-      el.style.rotate = moving ? `${(S[2].x * w * .6).toFixed(2)}deg` : '';
-      if (z) el.style.scale = moving ? (1 + Math.min(.06, e * z)).toFixed(4) : '';
-      if (b) el.style.filter = moving && blur > .5 ? `blur(${(blur * b).toFixed(1)}px)` : '';
+      el.style.translate = `${(cx * drift * W + x * shake).toFixed(1)}px ${(cy * drift * W + y * shake).toFixed(1)}px`;
+      el.style.rotate = `${(cr * drift * .045 + r * shake).toFixed(2)}deg`;
+      if (zoom) el.style.scale = (1 + env * zoom).toFixed(4);
+      if (blur) el.style.filter = blurOn ? 'url(#mb)' : '';
     };
-    set(D.querySelector('[id^="v-"].active'), .8, 0, 0);
-    set(artw, .7, .0012, 1); set($('#ttl'), .55, .0009, .6);
-    set(rfx, .6, .0022, 0); set($('.rail'), .2, 0, 0); set($('.mini .in'), .25, 0, 0);
+    set(D.querySelector('[id^="v-"].active'), 4, .55, 0, false);
+    set(artw, 17, .65, .07, true);
+    set($('#v-home .info'), -10, .4, .03, false);
+    set($('#ttl'), 7, .35, .09, true);
+    set(rfx, -14, .5, .09, false);
+    set($('.rail'), 2.5, .18, 0, false);
+    set($('.mini .in'), 3, .2, 0, false);
   };
   requestAnimationFrame(loop);
 
@@ -128,10 +135,10 @@ function boot() {
   const floated = new WeakSet(), rnd = (a, b) => a + Math.random() * (b - a), sg = () => Math.random() < .5 ? -1 : 1;
   const float = () => D.querySelectorAll(FL).forEach(e => {
     if (calm || floated.has(e)) return; floated.add(e);
-    const small = e.matches('a,button,input,.ctl,.vl,.tk'), ax = small ? 2 : 6, ay = small ? 3 : 8, r = small ? .4 : .9;
+    const small = e.matches('a,button,input,.ctl,.vl,.tk'), ax = small ? 5 : 16, ay = small ? 7 : 20, r = small ? 1 : 2.4;
     const k = () => ({ translate: `${sg() * rnd(1, ax)}px ${sg() * rnd(2, ay)}px`, rotate: `${sg() * rnd(.1, r)}deg` });
     e.animate([{ translate: '0 0', rotate: '0deg' }, k(), k(), k(), { translate: '0 0', rotate: '0deg' }],
-      { duration: rnd(6000, 11000), delay: -rnd(0, 6000), iterations: Infinity, easing: 'ease-in-out', composite: 'add' });
+      { duration: rnd(4200, 7500), delay: -rnd(0, 6000), iterations: Infinity, easing: 'ease-in-out', composite: 'add' });
   });
   float(); new MutationObserver(float).observe(D.body, { childList: true, subtree: true });
 
@@ -141,7 +148,7 @@ function boot() {
     if (calm || boxes.has(e)) return; boxes.add(e);
     const big = !e.matches('.rail,.mini,svg'), img = e.matches('img');
     const k = () => img ? { translate: `${rnd(-7, 7)}px ${rnd(-7, 7)}px`, scale: rnd(1.06, 1.13) }
-      : { translate: `${rnd(-1, 1) * (big ? 9 : 3)}px ${rnd(-1, 1) * (big ? 11 : 4)}px`, rotate: `${rnd(-1, 1) * (e.matches('svg') ? 8 : .5)}deg` };
+      : { translate: `${rnd(-1, 1) * (big ? 22 : 7)}px ${rnd(-1, 1) * (big ? 26 : 9)}px`, rotate: `${rnd(-1, 1) * (e.matches('svg') ? 8 : .5)}deg` };
     const rest = { translate: '0 0', rotate: '0deg', scale: 1 };
     e.animate([rest, k(), k(), k(), rest], { duration: rnd(7000, 13000), delay: -rnd(0, 7000), iterations: Infinity, easing: 'ease-in-out', composite: img ? 'replace' : 'add' });
   });
@@ -167,8 +174,8 @@ function boot() {
         const w = D.createElement('span'); w.className = 'wd'; w.setAttribute('aria-hidden', 'true');
         for (const c of word) {
           const l = D.createElement('span'); l.className = 'ch'; l.textContent = c; w.append(l);
-          l.animate([{ opacity: 0, translate: '0 .7em', rotate: `${rnd(-25, 25)}deg` }, { opacity: 1, translate: '0 0', rotate: '0deg' }], { duration: 750, delay: i * 45, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' });
-          l.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 -.07em', rotate: `${sg() * 2.5}deg` }, { translate: '0 0', rotate: '0deg' }], { duration: 2800, delay: 1200 + i * 110, iterations: Infinity, easing: 'ease-in-out', composite: 'add' });
+          l.animate([{ opacity: 0, translate: '0 1.4em', rotate: `${rnd(-55, 55)}deg`, scale: '.5 1.8' }, { opacity: 1, translate: '0 0', rotate: '0deg', scale: '1 1' }], { duration: 750, delay: i * 45, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' });
+          l.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 -.2em', rotate: `${sg() * 7}deg`, scale: '.96 1.12' }, { translate: '0 0', rotate: '0deg' }], { duration: 2800, delay: 1200 + i * 110, iterations: Infinity, easing: 'ease-in-out', composite: 'add' });
           i++;
         }
         frag.append(w);
@@ -179,7 +186,7 @@ function boot() {
   titles(); new MutationObserver(titles).observe(D.body, { childList: true, subtree: true });
 
   /* entradas escalonadas: al cambiar de sección y al hacer scroll */
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if (root.classList.contains('rm')) return;
   const SEL = '.info>*,.art-w,.sec-h,.sec-top,#grid .bc,#more>*,.lic,.buy,.ldet,#v-privado .wrap>*,#v-contacto .wrap>*';
   let n = 0, reset = 0;
   const io = new IntersectionObserver(es => es.forEach(x => {
