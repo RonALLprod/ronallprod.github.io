@@ -379,7 +379,7 @@ void main(){
       // de cada letra animada. El resto del texto conserva una caché más amplia.
       const follow = !!it.r.follow;
       const every = follow ? (FX.touch ? 4 : 3) : 6;
-      if (it.tex && it.key && (this.tick + ((it.seed * 7) | 0)) % every) return it.tex;
+      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % every) return it.tex;
       const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
       if (w < 4 || h < 4) return null;
       const cs = getComputedStyle(el), raw = el.textContent || '';
@@ -436,7 +436,7 @@ void main(){
     }
 
     svgTex(it) {
-      if (it.tex && it.key && (this.tick + ((it.seed * 11) | 0)) % 8) return it.tex;
+      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 11) | 0)) % 8) return it.tex;
       const str = it.el.outerHTML;
       if (it.key !== str) {
         it.key = str;
@@ -521,9 +521,9 @@ void main(){
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(this.emit.p);
       const U = this.emit.U;
-      if (root.classList.contains('vt') || root.classList.contains('fz') || root.classList.contains('license-window-open')) { this.snap = Math.max(this.snap, 2); return; }
+      if (root.classList.contains('license-window-open')) { this.snap = Math.max(this.snap, 2); return; }
       gl.uniform2f(U.uView, vw, vh);
-      let drawn = 0, made = 0;
+      let drawn = 0;
       const dt = S.dt;
       const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
       const zi = modal ? 240 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
@@ -557,12 +557,9 @@ void main(){
           it.op = isNaN(o) ? 1 : o;
         }
         const act = !v || v.classList.contains('active');
-        if (!act && vis) it.a = Math.min(it.a, 0.001 + it.a * Math.exp(-dt * 60));   // vista saliente: fuera de golpe
-        if (this.snap > 0) it.a = rect ? 1 : 0;
-        else if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 24 : 16)));
+        if (!act && vis) it.a *= Math.exp(-dt * 14);   // vista saliente: fundido corto
+        if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 7 : 14)));
         if (!rect || it.a < 0.01) continue;
-        // reparte el primer horneado en varios cuadros para no dar un tirón al entrar a una sección
-        if (!it.tried) { if (made >= 8) continue; it.tried = true; made++; }
         const r = it.r; scissor((r.chrome || it.ch) ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
         if (r.mode === 0 || r.mode === 4) {
@@ -701,8 +698,7 @@ let pw = 0, ph = 0, fall = 1;
       bg = new BG(bgC);
       bgC.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
       bgC.addEventListener('webglcontextrestored', () => { lost = false; R.rebuild(); });
-      if (FX.touch) root.classList.add('fx-noglow');
-      else try {
+      try {
         glowC = D.createElement('canvas'); glowC.id = 'fx-glow'; glowC.setAttribute('aria-hidden', 'true');
         D.body.appendChild(glowC);
         glow = new Glow(glowC);
@@ -781,8 +777,7 @@ let pw = 0, ph = 0, fall = 1;
       sizeAll();
       // durante el cambio de sección o con licencias abiertas el fondo va a media cadencia
       this.n = (this.n || 0) + 1;
-      const busy = root.classList.contains('vt') || root.classList.contains('fz');
-      if (firstDraw || !((busy && this.n % 2) || (root.classList.contains('license-window-open') && this.n % 3))) bg.draw();
+      if (firstDraw || !(root.classList.contains('license-window-open') && this.n % 3)) bg.draw();
       if (glow) { try { glow.draw(); } catch (e) { console.warn('[RONALL FX] glow:', e && e.message); glow = null; glowC && glowC.remove(); root.classList.add('fx-noglow'); } }
       if (firstDraw && (bg.cur || ++coverWait > 100)) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
     }

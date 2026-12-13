@@ -29,7 +29,7 @@
     { sel: '.btn:not(.license-launch),.ib,.chip,.cartb,.seg,.sbx,.bc-pl,.play', cam: 0.08, drift: 1.4, shake: 0.35, pend: 0.25, origin: '50% 0' },
     { sel: '.bc', cam: 0.05, drift: 1.6, shake: 0.3, pend: 0.18, origin: '50% 0' }
   ];
-  let beatT = 0, beatEls = [];
+  let beatT = 0, beatEls = [], accT0 = 0;
   function gRefresh() {
     const Hh = innerHeight, Ww = innerWidth, next = new Set(), list = [];
     for (const g of GROUPS) D.querySelectorAll(g.sel).forEach(el => {
@@ -208,8 +208,8 @@
 
       // acento de la interfaz por beat (--ac*): transición suave hacia el color de la portada
       {
-        const A = S.acc, T = S.accT, ka = 1; let ch = false;
-        for (const key of ['c', 'l', 'd', 'd2']) for (let i = 0; i < 3; i++) { const d = T[key][i] - A[key][i]; if (Math.abs(d) > 0.05) { A[key][i] += d * ka; ch = true; } else A[key][i] = T[key][i]; }
+        accT0 -= dt; const A = S.acc, T = S.accT, ka = 1 - Math.exp(-0.12 * 3.2); let ch = false;
+        if (accT0 <= 0) { accT0 = 0.12; for (const key of ['c', 'l', 'd', 'd2']) for (let i = 0; i < 3; i++) { const d = T[key][i] - A[key][i]; if (Math.abs(d) > 0.05) { A[key][i] += d * ka; ch = true; } else A[key][i] = T[key][i]; } }
         if (ch || !M._acc) {
           M._acc = 1; const st = root.style, f = v => v.map(n => Math.round(n)).join(',');
           st.setProperty('--ac', f(A.c)); st.setProperty('--ac-l', f(A.l)); st.setProperty('--ac-d', f(A.d)); st.setProperty('--ac-d2', f(A.d2));
