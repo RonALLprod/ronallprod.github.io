@@ -11,7 +11,7 @@
 
   const zoomS = new Spring(210, 19), rollS = new Spring(150, 16), tsS = new Spring(70, 11);
   const shakes = [];
-  let tIdle = rnd(0, 200), kickRel = 0.12, prevX = 0, prevY = 0, first = true;
+  let tIdle = rnd(0, 200), tCalm = rnd(0, 200), tClock = 0, kickRel = 0.12, prevX = 0, prevY = 0, first = true;
   const arts = new Set();                         // {el, rx, ry, spx, spy, hover}
   let eqs = [], eqT = 0, gEls = [], gT = 0;
   const gPrev = new Set();
@@ -141,7 +141,7 @@
     beatChange() {
       const m = mv();
       S.flash = Math.max(S.flash, 0.85); S.titleE = 1; S.pop = Math.max(S.pop, 0.7);
-      zoomS.v -= 0.9 * cfg.zoom * m; tsS.v += 12 * cfg.ramp * m;
+      tsS.v += 12 * cfg.ramp * m;   // sin empujón de zoom: la portada no hace zoom-out al abrir un beat
       S.mix = 0;
     },
     tilt(el) {
@@ -172,6 +172,7 @@
       tIdle += dt * (1 + (S.ts - 1) * 0.2) * cfg.drift * 0.75;   // deriva más lenta y casi sin acelerarse con las rampas (sin tirones)
       const zS = zoomS.step(dt, 0), rS = rollS.step(dt, 0);
       S.tA += dt * S.ts;
+      tCalm += dt * cfg.drift * 0.75; tClock += dt;   // relojes que no aceleran ni frenan con los golpes
 
       // puntero suavizado
       const k = 1 - Math.exp(-dt * 5);
@@ -196,12 +197,23 @@
       const w = TAU * cfg.pendSpeed, h = Math.min(dt, 0.033);
       pv += (-w * w * pa - 2 * cfg.pendDamp * w * pv) * h; pa = clamp(pa + pv * h, -0.12, 0.12);
       const swing = pa + Math.sin(S.tA * w * 0.5) * 0.014 * cfg.pendulum * m;
+      const swingCalm = Math.sin(tClock * w * 0.5) * 0.014 * cfg.pendulum * m;
+      const calmX = x - shx, calmY = y - shy - punch * 0.014 * cfg.punch;   // deriva + puntero, sin golpes
       const c = S.cam;
       c.x = x; c.y = y; c.z = zS + z + punch * 0.055 * cfg.punch; c.r = r + rS;
       S.vel.x = (x - prevX) / dt; S.vel.y = (y - prevY) / dt;
       if (first) { S.vel.x = S.vel.y = 0; first = false; }
       prevX = x; prevY = y;
 
+      // acento de la interfaz por beat (--ac*): transición suave hacia el color de la portada
+      {
+        const A = S.acc, T = S.accT, ka = 1 - Math.exp(-dt * 3.2); let ch = false;
+        for (const key of ['c', 'l', 'd', 'd2']) for (let i = 0; i < 3; i++) { const d = T[key][i] - A[key][i]; if (Math.abs(d) > 0.05) { A[key][i] += d * ka; ch = true; } else A[key][i] = T[key][i]; }
+        if (ch || !M._acc) {
+          M._acc = 1; const st = root.style, f = v => v.map(n => Math.round(n)).join(',');
+          st.setProperty('--ac', f(A.c)); st.setProperty('--ac-l', f(A.l)); st.setProperty('--ac-d', f(A.d)); st.setProperty('--ac-d2', f(A.d2));
+        }
+      }
       // envolventes de golpe
       S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
       S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
@@ -231,14 +243,15 @@
       for (let i = 0; i < gEls.length; i++) {
         const e = gEls[i], el = e[0], g = e[1], sd = e[2];
         const hs = 0.6 + 0.8 * ((sd * 7.3) % 1);
-        const tx = c.x * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs;
-        const modalEl = el.closest('.license-window');
-        const licenseLift = el.matches('.license-launch') ? 8 * Math.sin(S.tA * 2.15 + sd) : modalEl ? 6 * Math.sin(S.tA * 1.65 + sd) : 0;
-        const ty = c.y * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs + licenseLift * em;
+        const modalEl = el.closest('.license-window');   // el panel de licencias NO responde a shakes, golpes ni péndulo del 808
+        const gx = modalEl ? calmX : c.x, gy = modalEl ? calmY : c.y, gt = modalEl ? tCalm : tIdle, gk = modalEl ? 0 : 1;
+        const tx = gx * H * g.cam * (em ? 1 : 0) + fbm(gt * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs * gk;
+        const licenseLift = el.matches('.license-launch') ? 8 * Math.sin(S.tA * 2.15 + sd) : modalEl ? 6 * Math.sin(tClock * 1.65 + sd) : 0;
+        const ty = gy * H * g.cam * (em ? 1 : 0) + fbm(gt * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs * gk + licenseLift * em;
         const move = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
         if (el.style.translate !== move) el.style.translate = move;
         if (g.pend) {
-          const rr = swing * g.pend * ps * (0.8 + 0.4 * hs) + fbm(tIdle * 0.3 + sd + 60) * 0.01 * g.pend * ps;
+          const rr = (modalEl ? swingCalm : swing) * g.pend * ps * (0.8 + 0.4 * hs) + fbm(gt * 0.3 + sd + 60) * 0.01 * g.pend * ps;
           const rotate = `${rr.toFixed(5)}rad`;
           const origin = g.origin || '50% 50%';
           if (el.style.transformOrigin !== origin) el.style.transformOrigin = origin;
@@ -247,7 +260,7 @@
       }
       // el 808 responde en todas las secciones, no solo en la portada
       const bt = clamp(Math.max(S.kick, S.sub * 0.6), 0, 1) * m;
-      for (const el of D.querySelectorAll('.view.active .h2,.view.active .bc.playing .bc-i,#mi')) el.style.scale = (1 + bt * 0.045).toFixed(4);
+      for (const el of D.querySelectorAll('.view.active .h2,.view.active .bc.playing .bc-i,#mi')) if (!el.closest('.license-window')) el.style.scale = (1 + bt * 0.045).toFixed(4);
       // ecualizadores reales (antes eran decorativos)
       eqT -= dt;
       if (eqT <= 0) { eqT = 0.5; eqs = Array.from(D.querySelectorAll('.eq')).filter(eq => { const card = eq.closest('.bc'); return !card || card.classList.contains('playing'); }); }

@@ -203,8 +203,7 @@ void main(){
   vec4 e=texture(uE,uv);
   vec3 x=e.rgb*uSelf*step(.5,e.a)+bl;
   float m=max(x.r,max(x.g,x.b));
-  x*=m>1e-4?(1.-exp(-m))/m:1.;
-  x=pow(x,vec3(uGamma));
+  if(m>1e-4)x*=pow(1.-exp(-m),uGamma)/m;   // curva sobre el canal máximo: tono y saturación intactos (rojo sigue siendo rojo)
   o=vec4(x,1.);
 }`;
 
@@ -318,7 +317,7 @@ void main(){
      chrome:true → fuera del escenario (rail, barra, dock), sin recorte; rs:true → tamaño tomado del rectángulo (escalas) */
   const RULES = [
     { sel: '.art img', mode: 0, gain: 1.15, react: 'img' },
-    { sel: '.bc-i img', mode: 0, gain: 0.85, react: 'img' },
+    { sel: '.bc-i img', mode: 0, gain: 0.6, react: 'img' },
     { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.5, react: 'title', follow: true },
     { sel: '.view .h2,.sec-h', mode: 2, gain: 0.42, react: 'title' },
     { sel: '.license-window h2,.license-window .window-mark span,.license-window .window-foot span', mode: 2, gain: 0.54, react: 'title' },
@@ -594,8 +593,9 @@ void main(){
           const cs = this.sty(it, el);
           if (r.color === 'auto' || r.color === 'text') {
             let c = parseRGB(r.color === 'text' ? cs.color : cs.backgroundColor);
-            if (r.range) c = { r: 230, g: 30, b: 45, a: 1 };
-            else if (!c || c.a < 0.25) c = { r: 230, g: 30, b: 45, a: 1 };
+            const ac = S.acc.c;
+            if (r.range) c = { r: ac[0], g: ac[1], b: ac[2], a: 1 };
+            else if (!c || c.a < 0.25) c = { r: ac[0], g: ac[1], b: ac[2], a: 1 };
             const l = (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255, mx = Math.max(c.r, c.g, c.b) / 255;
             if (l < 0.28 && mx < 0.5) continue;
             color = [srgb2lin(c.r), srgb2lin(c.g), srgb2lin(c.b)];
@@ -658,6 +658,7 @@ let pw = 0, ph = 0, fall = 1;
   }
 
   /* ───────── orquestación ───────── */
+  const grain = { el: null, n: 0 };
   let coverWait = 0, bg = null, glow = null, bgC = null, glowC = null, lost = false, pendingCover = null, firstDraw = true, rsT = 0;
 
   const dims = (scale) => {
@@ -674,7 +675,7 @@ let pw = 0, ph = 0, fall = 1;
   /* ajustes de página: contraste, línea de los contenedores, sombras y HDR de las imágenes */
   FX.look = () => {
     const st = root.style;
-    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--red', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--ivg', cfg.imgVig); st.setProperty('--ivs', cfg.imgVigSize); st.setProperty('--bbl', cfg.btnBloom); st.setProperty('--bsp', Math.max(0.05, cfg.btnSpeed)); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
+    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1.6, cfg.shadow)); st.setProperty('--vig', Math.min(1.6, cfg.vignette * 0.5)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--redk', cfg.redGlow); st.setProperty('--grain', cfg.grain); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--ivg', cfg.imgVig); st.setProperty('--ivs', cfg.imgVigSize); st.setProperty('--bbl', cfg.btnBloom); st.setProperty('--bsp', Math.max(0.05, cfg.btnSpeed)); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
     st.filter = '';
     let svg = D.getElementById('fx-svg');
     if (!svg) {
@@ -714,6 +715,13 @@ let pw = 0, ph = 0, fall = 1;
         const v = D.createElement('div'); v.id = 'fx-vig'; v.setAttribute('aria-hidden', 'true');
         D.body.appendChild(v);
       }
+      // grano fino a resolución real: tesela de ruido que salta de sitio cada 4 cuadros (barato: solo un transform)
+      if (!D.getElementById('fx-grain')) {
+        const g = D.createElement('div'); g.id = 'fx-grain'; g.setAttribute('aria-hidden', 'true'); D.body.appendChild(g); grain.el = g;
+        const c = D.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d'), id = x.createImageData(192, 192);
+        for (let i = 0; i < id.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; id.data[i] = id.data[i + 1] = id.data[i + 2] = n > 128 ? 255 : 0; id.data[i + 3] = Math.min(255, Math.abs(n - 128) * 2.2); }
+        x.putImageData(id, 0, 0); g.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
+      } else grain.el = D.getElementById('fx-grain');
       let scanFrame = 0, scanForce = false;
       const scheduleScan = (force = false) => {
         scanForce = scanForce || force;
@@ -766,6 +774,7 @@ let pw = 0, ph = 0, fall = 1;
     update() {},
     draw() {
       if (lost || !bg) return;
+      if (grain.el && !FX.reduce && (++grain.n & 3) === 0) grain.el.style.transform = `translate3d(${((Math.random() * 160) | 0) - 80}px,${((Math.random() * 160) | 0) - 80}px,0)`;
       sizeAll();
       // durante el cambio de sección o con licencias abiertas el fondo va a media cadencia
       this.n = (this.n || 0) + 1;
@@ -776,6 +785,28 @@ let pw = 0, ph = 0, fall = 1;
   };
   let lastCoverImg = null;
 
+  /* Acento de la interfaz a partir de la portada: tono dominante entre los píxeles saturados (media circular),
+     rosas/magentas desplazados al rojo de la marca, portadas casi grises → rojo de la marca. */
+  const hsl2rgb = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; };
+  const accentFrom = img => {
+    let h = 355;
+    try {
+      const c = D.createElement('canvas'); c.width = c.height = 32;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 32, 32);
+      const d = x.getImageData(0, 0, 32, 32).data; let sx = 0, sy = 0, W = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), dd = mx - mn, l = (mx + mn) / 2;
+        if (dd < 0.06) continue;
+        const s = dd / (1 - Math.abs(2 * l - 1) + 1e-6);
+        let hh = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; hh = (hh * 60 + 360) % 360;
+        const w = Math.pow(Math.min(1, s), 1.6) * Math.max(0, 1 - Math.abs(l - 0.5) * 1.7) * dd;
+        sx += Math.cos(hh * Math.PI / 180) * w; sy += Math.sin(hh * Math.PI / 180) * w; W += w;
+      }
+      if (W > 4) { h = (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360; if (h > 295 && h < 350) h = 352; }
+    } catch (e) {}
+    return { c: hsl2rgb(h, 0.8, 0.45), l: hsl2rgb(h, 0.86, 0.58), d: hsl2rgb(h, 0.7, 0.085), d2: hsl2rgb(h, 0.72, 0.22) };
+  };
+
   /* Portada → fondo cinematográfico */
   FX.scene = {
     setCover(url) {
@@ -784,6 +815,7 @@ let pw = 0, ph = 0, fall = 1;
       const img = new Image(); img.decoding = 'async';
       img.onload = () => {
         lastCoverImg = img;
+        try { const t = accentFrom(img); for (const k in t) S.accT[k] = t[k]; } catch (e) {}
         if (!bg) { pendingCover = img; return; }
         const had = !!bg.cur;
         try { bg.setCover(img); } catch (e) { console.warn('[RONALL FX] portada:', e && e.message); return; }

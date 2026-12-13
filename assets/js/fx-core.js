@@ -35,7 +35,7 @@
     elDrift: 1.8,
     elShake: 0,
     elPend: 1.11,
-    bgVig: 0.82,
+    bgVig: 1,
     imgGray: 0.945,
     hdr: 1.4,
     hdrRadius: 2.365,
@@ -67,6 +67,7 @@
     drift: 1.4,
     ramp: 2.205,
     ca: 0.705,
+    grain: 0.255,
     vignette: 2,
     mblur: 0,
     lead: 0.12
@@ -84,7 +85,10 @@
     titleE: 0,                                 // energía del título (entrada de beat)
     mix: 1,                                    // crossfade del fondo
     px: 0, py: 0,                              // puntero suavizado (-1..1)
-    playing: false
+    playing: false,
+    /* acento de la interfaz: sale de la portada del beat y se interpola (c = color base, l = claro, d = fondo oscuro, d2 = rojo profundo) */
+    acc:  { c: [207, 23, 37], l: [236, 52, 64], d: [31, 5, 8], d2: [112, 14, 22] },
+    accT: { c: [207, 23, 37], l: [236, 52, 64], d: [31, 5, 8], d2: [112, 14, 22] }
   };
 
   /* ── Matemática ── */
@@ -198,7 +202,7 @@
     FX.stop(); FX.off(why || 'usuario');
     try { FX.motion && FX.motion.reset && FX.motion.reset(); } catch (e) {}
     root.classList.remove('fx-want', 'fx-hdr', 'fx-on'); root.classList.add('fx-off');
-    for (const id of ['fx-bg', 'fx-glow', 'fx-vig', 'fx-svg']) { const e = D.getElementById(id); if (e) e.remove(); }
+    for (const id of ['fx-bg', 'fx-glow', 'fx-vig', 'fx-grain', 'fx-svg']) { const e = D.getElementById(id); if (e) e.remove(); }
   };
   D.addEventListener('visibilitychange', () => { last = 0; });
 })();

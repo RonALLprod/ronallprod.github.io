@@ -203,10 +203,10 @@ html body h1 .l{will-change:translate,scale}
 #modeSel p{margin:6px 0 0;font-size:12px;opacity:.55}
 #modeSel .mo-b{position:relative;display:grid;gap:4px;text-align:left;padding:16px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;cursor:pointer;font:inherit;transition:background-color .3s,border-color .3s,transform .3s}
 #modeSel .mo-b:hover,#modeSel .mo-b:focus-visible{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5);outline:0;transform:translateY(-2px)}
-#modeSel .mo-b[data-m=normal]{border-color:rgba(255,70,90,.55)}
+#modeSel .mo-b[data-m=normal]{border-color:rgba(var(--ac,207,23,37),.6)}
 #modeSel .mo-b b{font-size:18px}
 #modeSel .mo-b span{font-size:13px;opacity:.7;line-height:1.4}
-#modeSel .mo-b em{position:absolute;top:14px;right:16px;font-style:normal;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#ff4a5c}
+#modeSel .mo-b em{position:absolute;top:14px;right:16px;font-style:normal;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgb(var(--ac-l,236,52,64))}
 .mo-sw{margin-left:auto;background:none;border:0;color:inherit;opacity:.6;font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .mo-sw:hover{opacity:1}
 
