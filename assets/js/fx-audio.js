@@ -62,14 +62,16 @@
     update(dt) {
       const P = window.RON && window.RON.P, a = P && P.audio;
       if (!a) return;
-      const src = a.currentSrc || a.src || '', id = P.cur && P.cur.id;
+      const id = a.dataset.fxBeatId || (P.cur && P.cur.id);
+      const src = a.dataset.fxBeatSrc || a.currentSrc || a.src || '';
       if (id !== curId || src !== curSrc) {
         curId = id; curSrc = src; A = null; hi = si = di = 0; armed = -1;
+        S.sub = S.mid = S.hat = S.lvl = S.energy = 0;
+        S.kick = S.flash = S.pop = S.titleE = 0;
         const key = src.startsWith('blob:') ? src : '', c = key && cache.get(key);
         if (c && typeof c === 'object') bind(c);
         else if (key && c !== 'pending') { if (c === 'fail') cache.delete(key); request(key, src); }
-        else if (!key) curSrc = '';   // aún cargando: reintentar el próximo cuadro
-        clock = a.currentTime || 0;
+        clock = src.startsWith('pending:') ? 0 : (a.currentTime || 0);
       }
       const playing = !a.paused && !a.ended && a.readyState > 2;
       S.playing = playing;
