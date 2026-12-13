@@ -22,6 +22,8 @@
     { sel: '.marq', cam: 0.35, drift: 0, shake: 0.5 },
     { sel: '.h2,.sec-h,.bc-b h3,.tot,.license-window h2', cam: -0.2, drift: 2.5, shake: 1.1 },
     { sel: '.kicker,.lbl,.lnk,.foot a,.bc-pr,.cnt2', cam: -0.12, drift: 2, shake: 0.9 },
+    { sel: '.btn:not(.license-launch),.ib,.chip,.cartb,.seg,.sbx,.bc-pl,.play', cam: 0.08, drift: 1.4, shake: 0.35, pend: 0.25, origin: '50% 0' },
+    { sel: '.bc', cam: 0.05, drift: 1.6, shake: 0.3, pend: 0.18, origin: '50% 0' }
   ];
   function gRefresh() {
     const Hh = innerHeight, Ww = innerWidth, next = new Set(), list = [];
@@ -32,7 +34,7 @@
       next.add(el); if (el.__fxs === undefined) el.__fxs = rnd(0, 200);
       list.push([el, g, el.__fxs]);
     });
-    const cap = FX.touch ? 32 : 64;
+    const cap = FX.touch ? 14 : 34;
     if (list.length > cap) list.length = cap;
     next.clear(); for (const e of list) next.add(e[0]);
     for (const el of gPrev) if (!next.has(el)) { el.style.translate = ''; el.style.rotate = ''; el.style.willChange = ''; }
@@ -106,6 +108,14 @@
       arts.add({ el, rx: new Spring(90, 14), ry: new Spring(90, 14), seed: rnd(0, 100) });
     },
     untilt(el) { for (const a of arts) if (a.el === el) arts.delete(a); },
+    refresh() { gT = 0; gRefresh(); },
+    sourceChange() {
+      shakes.length = 0; punch = 0; pa = 0; pv = 0;
+      S.kick = S.sub = S.mid = S.hat = S.lvl = S.energy = 0;
+      S.flash = S.pop = S.titleE = 0;
+      zoomS.x = zoomS.v = rollS.x = rollS.v = tsS.x = tsS.v = 0;
+      first = true; prevX = prevY = 0;
+    },
     reset() {
       for (const el of gPrev) { el.style.translate = ''; el.style.rotate = ''; el.style.willChange = ''; }
       gPrev.clear(); gEls = [];
@@ -181,10 +191,14 @@
         const hs = 0.6 + 0.8 * ((sd * 7.3) % 1);
         const tx = c.x * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs;
         const ty = c.y * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs;
-        el.style.translate = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
+        const move = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
+        if (el.style.translate !== move) el.style.translate = move;
         if (g.pend) {
           const rr = swing * g.pend * ps * (0.8 + 0.4 * hs) + fbm(tIdle * 0.3 + sd + 60) * 0.01 * g.pend * ps;
-          el.style.transformOrigin = g.origin || '50% 50%'; el.style.rotate = `${rr.toFixed(5)}rad`;
+          const rotate = `${rr.toFixed(5)}rad`;
+          const origin = g.origin || '50% 50%';
+          if (el.style.transformOrigin !== origin) el.style.transformOrigin = origin;
+          if (el.style.rotate !== rotate) el.style.rotate = rotate;
         }
       }
       // ecualizadores reales (antes eran decorativos)
