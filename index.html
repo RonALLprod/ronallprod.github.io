@@ -8,13 +8,14 @@
 <link rel="preconnect" href="https://kwmofbiiwvpojtkvlmxz.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/kosmos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V71.0"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G1"><link rel="stylesheet" href="assets/css/clean.css?v=V79.0"><link rel="stylesheet" href="assets/css/fx.css?v=G1">
+<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V71.0"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G2"><link rel="stylesheet" href="assets/css/clean.css?v=V79.0"><link rel="stylesheet" href="assets/css/fx.css?v=G2">
 <script>window.__FXV="FX9"</script>
-<script src="assets/js/fx-core.js?v=G1"></script>
-<script defer src="assets/js/fx-motion.js?v=G1"></script><script defer src="assets/js/fx-audio.js?v=G1"></script><script defer src="assets/js/fx-render.js?v=G1"></script>
+<script src="assets/js/fx-core.js?v=G2"></script>
+<script src="assets/js/mode.js?v=G2"></script>
+<script defer src="assets/js/fx-motion.js?v=G2"></script><script defer src="assets/js/fx-audio.js?v=G2"></script><script defer src="assets/js/fx-render.js?v=G2"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 17 y compra desde el carrito."}</script>
 <script>
-(function(){var d=document.documentElement;d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
+(function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
 </script></head>
@@ -881,7 +882,7 @@ const swr='serviceWorker'in navigator?navigator.serviceWorker.register('sw.js').
 const tellSW=()=>swr.then(r=>{try{r&&r.active&&r.active.postMessage({type:'known',ids:[...known]})}catch(e){}});
 const bgSync=async()=>{try{const r=await swr;if(r&&r.periodicSync)await r.periodicSync.register('ron-beats',{minInterval:6*36e5})}catch(e){}};
 const ping=async b=>{
- const t='Nuevo beat · '+R.S.brand.name,o={body:`${b.name}${b.type?' · '+b.type:''} — ya disponible`,icon:b.thumb,badge:'favicon.png',tag:'ron-'+b.id,data:{url:'#'+b.id}};
+ const t='Nuevo beat · '+R.S.brand.name,o={body:`${b.name}${b.type?' · '+b.type:''} — ya disponible`,icon:b.thumb,badge:'favicon.png',tag:'ron-'+b.id,data:{url:'beats/'+(b.slug||b.id)+'/'}};
  try{if(!('Notification'in window)||Notification.permission!=='granted')return;const r=await swr;if(r&&r.showNotification)return r.showNotification(t,o);new Notification(t,o)}catch(e){}
 };
 sw.onchange=async()=>{
@@ -1014,7 +1015,7 @@ function navSync() {
   $$('.nav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === curView));
   placeNav();
 }
-const urlFor = v => v === 'home' ? (cur ? '#' + cur.slug : location.pathname + location.search) : '#' + v;
+const urlFor = v => v === 'home' ? (cur ? 'beats/' + cur.slug + '/' : './') : '#' + v;   // links limpios (sin #) para que WhatsApp muestre la portada
 function show(id, o = {}) {
   if (!VIEWS.includes(id)) id = 'home';
   const to = vEl(id), from = curView && vEl(curView);
@@ -1038,6 +1039,7 @@ function show(id, o = {}) {
 }
 function route(first) {
   let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {}
+  if (!h) { const pm = /\/beats\/([^\/]+)\/?$/.exec(location.pathname); if (pm) h = pm[1]; }
   if (!h) { show(st.q ? 'catalogo' : 'home', { first, push: false }); return; }
   if (h === 'beats' || h === 'catalogo') { show('catalogo', { first, push: false }); return; }
   if (h === 'hero') { show('home', { first, push: false }); return; }
@@ -1112,9 +1114,11 @@ const refresh = k => {
 const paintBuy = k => {
   if (k) {
     U.count(tot, R.price(cur, k)); const L = S.licenses[k];
-    $('#b-lic').innerHTML = `Licencia ${esc(L.name)} · ${L.formats.map(esc).join(' + ')}${R.was(cur, k) ? ` · <s class="wp">${money(R.was(cur, k))}</s>` : ''}`;
-    $('#ldet').innerHTML = R.licDetails(k);
-  } else { tot._v = 0; tot.textContent = '—'; $('#b-lic').textContent = ''; $('#ldet').innerHTML = ''; }
+    const lbl = `Licencia ${esc(L.name)} · ${L.formats.map(esc).join(' + ')}${R.was(cur, k) ? ` · <s class="wp">${money(R.was(cur, k))}</s>` : ''}`, bl = $('#b-lic');
+    if (bl._h !== lbl) { bl._h = lbl; bl.innerHTML = lbl; }
+    const ld = $('#ldet'), lk = cur.id + '|' + k;
+    if (ld._k !== lk) { ld._k = lk; ld.innerHTML = R.licDetails(k); ld.classList.remove('swapin'); requestAnimationFrame(() => ld.classList.add('swapin')); }
+  } else { tot._v = 0; tot.textContent = '—'; $('#b-lic').textContent = ''; $('#ldet').innerHTML = ''; $('#ldet')._k = ''; }
   refresh(k);
 };
 const renderLics = () => { lui = R.licUI(cur, $('#lics'), paintBuy); };
@@ -1131,7 +1135,7 @@ function select(b, o = {}) {
   $('#b-pg').href = `beats/${b.slug}/`; $('#sold').hidden = !b.exclusiveSold;
   renderLics(); sync(); drawMore();
   $$('.bc').forEach(c => c.classList.toggle('sel', c.dataset.id === b.id));
-  if (!o.noHash) { try { history.replaceState(null, '', '#' + b.slug); } catch (e) {} }
+  if (!o.noHash) { try { history.replaceState(null, '', 'beats/' + b.slug + '/'); } catch (e) {} }
   P.preload(b);
   if (o.scroll) vEl('home').scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1197,6 +1201,7 @@ draw();
 U.tilt(art); U.sheen(); U.pulse(P.audio, { art });
 if (beats.length) {
   let h0 = location.hash.slice(1); try { h0 = decodeURIComponent(h0); } catch (e) {}
+  if (!h0) { const pm0 = /\/beats\/([^\/]+)\/?$/.exec(location.pathname); if (pm0) h0 = pm0[1]; }
   select(beats.find(b => b.slug === h0 || b.id === h0) || beats[0], { noHash: true });
 } else { U.letters($('#ttl'), 'RONALL PROD'); $('.acts').hidden = true; }
 route(true);

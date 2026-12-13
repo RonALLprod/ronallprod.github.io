@@ -12,7 +12,7 @@ async function check() {
     if (!known) return;
     for (const b of all.filter(b => !known.has(b.id)))
       await self.registration.showNotification('Nuevo beat · RONALL PROD', {
-        body: `${b.name}${b.type ? ' · ' + b.type : ''} — ya disponible`, icon: b.thumb, badge: 'favicon.png', tag: 'ron-' + b.id, data: { url: '#' + b.id }
+        body: `${b.name}${b.type ? ' · ' + b.type : ''} — ya disponible`, icon: b.thumb, badge: 'favicon.png', tag: 'ron-' + b.id, data: { url: 'beats/' + (b.slug || b.id) + '/' }
       });
   } catch (e) {}
 }

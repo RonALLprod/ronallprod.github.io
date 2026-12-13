@@ -82,3 +82,23 @@ html.fx-want:not(.fx-off):not(#_):not(#__) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2
 
 /* línea roja del kicker (BEAT / género): bloom suave rojo */
 html.fx-want:not(.fx-off):not(#_):not(#__) .kicker::before{box-shadow:0 0 calc(var(--red,1)*6px) rgba(255,40,60,.85),0 0 calc(var(--red,1)*18px) rgba(255,30,50,.5),0 0 calc(var(--red,1)*44px) rgba(255,20,40,.26)!important}
+
+/* ───────── móvil: orden y limpieza (se carga al final, gana a las capas anteriores) ───────── */
+@media (max-width:899px){
+  html body{--gut:18px}
+  html body .hero{gap:18px;padding-top:6px}
+  html body .art-w{width:min(66%,300px);margin-inline:auto}
+  html body #v-home .info{text-align:center;align-items:center;gap:14px}
+  html body #v-home .info>*{max-width:100%}
+  html body #v-home h1,html body #v-home h1.long{font-size:clamp(38px,11.4vw,58px);line-height:.95;text-align:center}
+  html body #v-home .kicker,html body #v-home .meta,html body #v-home .tgs,html body #v-home .acts{justify-content:center}
+  html body #v-home .acts{gap:12px}
+  html body .sec-h,html body .h2{font-size:clamp(22px,6.4vw,28px)}
+  html body .split{gap:18px}
+  html body .buy{padding:20px;border-radius:22px}
+  html body .lics{gap:10px}
+  html body .lic{padding:14px 16px;border-radius:16px}
+  html body .btn{min-height:48px}
+  html body .foot{padding:22px 0 8px;gap:12px 18px;flex-wrap:wrap;justify-content:center}
+  html body .license-layer .license-window{max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+}

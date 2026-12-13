@@ -109,6 +109,12 @@
       arts.add({ el, rx: new Spring(90, 14), ry: new Spring(90, 14), seed: rnd(0, 100) });
     },
     untilt(el) { for (const a of arts) if (a.el === el) arts.delete(a); },
+    reset() {
+      for (const el of gPrev) { el.style.translate = ''; el.style.rotate = ''; el.style.willChange = ''; }
+      gPrev.clear(); gEls = [];
+      for (const a of arts) { a.el.style.transform = ''; } arts.clear();
+      for (const e of wvEls) { e.style.removeProperty('--wa'); e.style.removeProperty('--wk'); }
+    },
 
     update(dt) {
       const m = mv(), W = innerWidth, H = innerHeight;
@@ -153,7 +159,7 @@
       if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.15);
       // ondulación del título: la amplitud respira con el beat
       wvT -= dt; if (wvT <= 0) { wvT = 0.5; wvEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl')); }
-      if (wvEls.length) { const v = (0.06 + S.titleE * 0.05 + S.kick * 0.035).toFixed(3) + 'em'; if (v !== wvV) { wvV = v; for (const e of wvEls) e.style.setProperty('--wa', v); } }
+      if (wvEls.length) { const v = (0.11 + S.titleE * 0.08 + S.kick * 0.07).toFixed(3) + 'em'; if (v !== wvV) { wvV = v; const k = (S.kick * 0.5 + S.titleE * 0.4).toFixed(3); for (const e of wvEls) { e.style.setProperty('--wa', v); e.style.setProperty('--wk', k); } } }
 
       // ── DOM: portada con inclinación 3D + paralaje ──
       for (const a of arts) {

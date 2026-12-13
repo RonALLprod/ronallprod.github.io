@@ -33,7 +33,7 @@
     return { m, sr: ab.sampleRate };
   }
 
-  function request(id, url) {
+  function request(id, url) {   // id = URL blob del audio: cada pista tiene la suya, así nunca se mezcla con el beat anterior
     if (cache.has(id)) return;
     cache.set(id, 'pending');
     (async () => {
@@ -41,9 +41,9 @@
         const { m, sr } = await decodeMono(url);
         const a = await new Promise((res, rej) => { const w = getWorker(), k = ++jid; jobs.set(k, { res, rej }); w.postMessage({ id: k, samples: m, sr }, [m.buffer]); });
         cache.set(id, a);
-        if (curId === id) bind(a);
+        if (curSrc === id) bind(a);
       } catch (e) { cache.set(id, 'fail'); console.warn('[RONALL FX] análisis de audio no disponible:', e && e.message); }
-      if (cache.size > 8) for (const [k, v] of cache) { if (k !== curId && v !== 'pending') { cache.delete(k); break; } }
+      if (cache.size > 8) for (const [k, v] of cache) { if (k !== curSrc && v !== 'pending') { cache.delete(k); break; } }
     })();
   }
 
@@ -65,10 +65,10 @@
       const src = a.currentSrc || a.src || '', id = P.cur && P.cur.id;
       if (id !== curId || src !== curSrc) {
         curId = id; curSrc = src; A = null; hi = si = di = 0; armed = -1;
-        const c = id && cache.get(id);
+        const key = src.startsWith('blob:') ? src : '', c = key && cache.get(key);
         if (c && typeof c === 'object') bind(c);
-        else if (id && src.startsWith('blob:') && !c) request(id, src);
-        else if (id && !src.startsWith('blob:')) curSrc = '';   // aún cargando: reintentar el próximo cuadro
+        else if (key && c !== 'pending') { if (c === 'fail') cache.delete(key); request(key, src); }
+        else if (!key) curSrc = '';   // aún cargando: reintentar el próximo cuadro
         clock = a.currentTime || 0;
       }
       const playing = !a.paused && !a.ended && a.readyState > 2;

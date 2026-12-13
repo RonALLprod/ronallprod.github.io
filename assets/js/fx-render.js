@@ -385,7 +385,7 @@ void main(){
       if (it.key === key) return it.tex;
       // esperar a que terminen las animaciones de letras (máx. 2,5 s) para no capturarlas a medio camino
       const busy = el.getAnimations && el.getAnimations({ subtree: true }).some(n => n.playState === 'running' && n.effect.getTiming().iterations !== Infinity);
-      if (busy) { it.wait = it.wait || performance.now(); if (performance.now() - it.wait < 2500) return it.tex; }
+      if (busy) { it.wait = it.wait || performance.now(); if (performance.now() - it.wait < 1400) return it.tex; }
       it.wait = 0;
       const turn = el.style.rotate; el.style.rotate = '';
       const er = el.getBoundingClientRect(), sc = Math.min(2, 2048 / w);
@@ -481,16 +481,30 @@ void main(){
         const vis = !v || v.classList.contains('active') || v.classList.contains('leave');
         let rect = null;
         if (vis) {
-          rect = el.getBoundingClientRect();
-          if (rect.width < 4 || rect.height < 4 || rect.bottom < -260 || rect.top > vh + 260 || rect.right < -260 || rect.left > vw + 260) rect = null;
+          // fuera de pantalla: solo se vuelve a medir cada 5 cuadros (menos lecturas de layout)
+          if (it.off && this.snap <= 0 && ((this.tick + ((it.seed * 5) | 0)) % 5)) rect = null;
+          else {
+            rect = el.getBoundingClientRect();
+            if (rect.width < 4 || rect.height < 4 || rect.bottom < -260 || rect.top > vh + 260 || rect.right < -260 || rect.left > vw + 260) rect = null;
+            it.off = !rect;
+          }
         }
-        if (rect && (modal || it.op === undefined || ((this.tick + it.seed * 5) | 0) % 4 === 0)) {   // el glow sigue la opacidad de la entrada (reveal)
-          const an = el.closest('.st,.rvb,.rv,.reveal,.bc,.mini,.license-window,.drawer'); const o = an ? parseFloat(getComputedStyle(an).opacity) : 1; it.op = isNaN(o) ? 1 : o;
+        if (rect && (modal || it.op === undefined || it.op < 0.999 || ((this.tick + it.seed * 5) | 0) % 2 === 0)) {
+          // el glow sigue la opacidad REAL del elemento (producto de la de sus ancestros): no brilla antes de que aparezca
+          let o = 1, n = el, d = 0;
+          while (n && n !== D.body && d++ < 7) {
+            const cs = getComputedStyle(n), v = parseFloat(cs.opacity);
+            if (v < 1) o *= v;
+            if (cs.visibility === 'hidden' || cs.display === 'none') { o = 0; break; }
+            if (n === it.view) break;
+            n = n.parentElement;
+          }
+          it.op = isNaN(o) ? 1 : o;
         }
         const act = !v || v.classList.contains('active');
         if (!act && vis) it.a = Math.min(it.a, 0.001 + it.a * Math.exp(-dt * 60));   // vista saliente: fuera de golpe
         if (this.snap > 0) it.a = rect ? 1 : 0;
-        else if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 3.2 : 14)));
+        else if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 9 : 16)));
         if (!rect || it.a < 0.01) continue;
         const r = it.r; scissor((r.chrome || it.ch) ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
@@ -586,7 +600,7 @@ let pw = 0, ph = 0, fall = 1;
   }
 
   /* ───────── orquestación ───────── */
-  let bg = null, glow = null, bgC = null, glowC = null, lost = false, pendingCover = null, firstDraw = true, rsT = 0;
+  let coverWait = 0, bg = null, glow = null, bgC = null, glowC = null, lost = false, pendingCover = null, firstDraw = true, rsT = 0;
   const grain = { el: null, n: 0 };
 
   const dims = (scale) => {
@@ -669,7 +683,7 @@ let pw = 0, ph = 0, fall = 1;
       if (glow) { try { glow.draw(); } catch (e) { console.warn('[RONALL FX] glow:', e && e.message); glow = null; glowC && glowC.remove(); root.classList.add('fx-noglow'); } }
       // grano: 12 fps de pasos, sin gasto de GPU
       if (grain.el && !FX.reduce && (++grain.n & 3) === 0) grain.el.style.transform = `translate3d(${((Math.random() * 160) | 0) - 80}px,${((Math.random() * 160) | 0) - 80}px,0)`;
-      if (firstDraw) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
+      if (firstDraw && (bg.cur || ++coverWait > 100)) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
     }
   };
   let lastCoverImg = null;
@@ -692,7 +706,7 @@ let pw = 0, ph = 0, fall = 1;
   };
 
   /* Arranque */
-  const kill = (() => { try { return localStorage.getItem('ronFx') === 'off' || new URLSearchParams(location.search).get('fx') === 'off'; } catch (e) { return false; } })();
+  const kill = (() => { try { return !FX.wanted || localStorage.getItem('ronMode') === 'opt' || localStorage.getItem('ronFx') === 'off' || new URLSearchParams(location.search).get('fx') === 'off'; } catch (e) { return false; } })();
   const boot = () => {
     if (kill) { root.classList.add('fx-off'); return; }
     try {

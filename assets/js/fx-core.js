@@ -125,14 +125,14 @@
   const Q = {
     tier: TIERS[tierName],
     set(n) { if (!TIERS[n] || Q.tier.name === n) return; Q.tier = TIERS[n]; root.dataset.fxTier = n; if (FX.render) { if (FX.render.resize) FX.render.resize(); else if (FX.render.rebuild) FX.render.rebuild(); } },
-    down() { const i = ORDER.indexOf(Q.tier.name); if (i > 0) { Q.set(ORDER[i - 1]); return true; } return false; }
+    down() { const i = ORDER.indexOf(Q.tier.name); if (i > 1) { Q.set(ORDER[i - 1]); return true; } return false; }
   };
   root.dataset.fxTier = tierName;
 
   /* ¿Se puede (y se quiere) usar el motor? Se decide antes del primer cuadro para no parpadear con el fondo viejo. */
   const wanted = (() => {
     try {
-      if (q === 'off' || localStorage.getItem('ronFx') === 'off') return false;
+      if (q === 'off' || localStorage.getItem('ronFx') === 'off' || localStorage.getItem('ronMode') === 'opt') return false;
       const c = D.createElement('canvas'), g = c.getContext('webgl2');
       if (!g) return false;
       const ok = !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float'));
@@ -190,5 +190,12 @@
 
   FX.start = () => { if (running) return; running = true; last = 0; requestAnimationFrame(frame); };
   FX.stop = () => { running = false; };
+  /* modo Optimizado: apaga el postprocesado y devuelve el aspecto sin motor */
+  FX.disable = why => {
+    FX.stop(); FX.off(why || 'usuario');
+    try { FX.motion && FX.motion.reset && FX.motion.reset(); } catch (e) {}
+    root.classList.remove('fx-want', 'fx-hdr', 'fx-on'); root.classList.add('fx-off');
+    for (const id of ['fx-bg', 'fx-glow', 'fx-vig', 'fx-grain', 'fx-svg']) { const e = D.getElementById(id); if (e) e.remove(); }
+  };
   D.addEventListener('visibilitychange', () => { last = 0; });
 })();

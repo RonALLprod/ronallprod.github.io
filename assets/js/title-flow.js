@@ -19,7 +19,7 @@
     sad: 50, vhs: 38, cinema: 40, jamaica: 50, aurora: 51
   };
 
-  let lqSkip = false;
+  let lqSkip = false, frameN = 0;
   let raf = 0;
   let disposed = false;
 
@@ -34,7 +34,8 @@
   function render(now) {
     if (disposed) return;
     raf = requestAnimationFrame(render);
-    if (doc.hidden) return;
+    if (doc.hidden || !title.offsetParent) return;
+    if ((frameN = (frameN + 1) | 0) & 1) return;   // 30 fps: el desplazamiento es lento y el filtro es caro
     // calidad baja: sigue moviéndose, pero actualiza un fotograma sí y otro no
     if (doc.documentElement.hasAttribute("data-lq") && (lqSkip = !lqSkip)) return;
 
