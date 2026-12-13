@@ -8,10 +8,9 @@
 /* lienzo de glow: luz aditiva sobre toda la interfaz (menú incluido); por debajo del carrito, reproductor y toasts */
 #fx-glow{position:fixed;inset:0;width:100%;height:100%;z-index:85;pointer-events:none;mix-blend-mode:screen;display:block}
 
-/* acabado: viñeta suave y grano fino a resolución real */
+/* acabado: viñeta suave estática */
 #fx-vig{position:fixed;inset:0;z-index:86;pointer-events:none;
   background:radial-gradient(120% 95% at 50% 46%,transparent 58%,rgba(0,0,0,.34) 100%)}
-#fx-grain{position:fixed;inset:-192px;z-index:201;pointer-events:none;opacity:min(.9,calc(var(--grain,1)*.16));will-change:transform;background-size:192px 192px}
 
 /* ── con el motor activo se retira la escena antigua (orbes, líneas de escaneo, capas de portada) ── */
 html.fx-want:not(.fx-off) .scene{background:#000!important}
@@ -38,15 +37,15 @@ html.fx-want:not(.fx-off) .info .meta span{border:0!important;background:none!im
 
 /* ── sombras oscuras regulables (shadow, shadowY, shadowBlur); ninguna blanca ── */
 html.fx-want:not(.fx-off):not(#_) *,html.fx-want:not(.fx-off):not(#_) *::before,html.fx-want:not(.fx-off):not(#_) *::after{box-shadow:none!important;text-shadow:none!important}
-html.fx-want:not(.fx-off):not(#_) :is(.rail,.dock,.mini,.glass,.pane,.buy,.priv,.bc,.lic,.ci,.drawer,.license-window,.toast,.btn,.ib,.cartb,.chip,.seg,.sbx,.play,.license-launch,.nav .ind,.cnt,.tk img,.art img){box-shadow:0 calc(var(--shy,10px)*2) calc(var(--shb,16px)*2) rgba(0,0,0,var(--sh,1)),0 var(--shy,10px) var(--shb,16px) rgba(0,0,0,var(--sh,1))!important}
-html.fx-want:not(.fx-off):not(#_) :is(h1,h2,h3,p,small,b,span,a,label,li,.tot,.lbl,button){text-shadow:0 calc(var(--shy,10px)*.45) calc(var(--shb,16px)*.3) rgba(0,0,0,var(--sh,1)),0 var(--shy,10px) var(--shb,16px) rgba(0,0,0,var(--sh,1))!important}
-html.fx-want:not(.fx-off):not(#_) :is(svg:not(.ring):not(.lockbg):not(#fx-svg),.brand img){filter:drop-shadow(0 calc(var(--shy,10px)*.5) calc(var(--shb,16px)*.3) rgba(0,0,0,var(--sh,1)))!important}
+html.fx-want:not(.fx-off):not(#_) :is(.rail,.dock,.mini,.glass,.pane,.buy,.priv,.bc,.lic,.ci,.drawer,.license-window,.toast,.btn,.ib,.cartb,.chip,.seg,.sbx,.play,.license-launch,.nav .ind,.cnt,.tk img,.art img){box-shadow:0 12px 26px -20px rgba(0,0,0,.82)!important}
+html.fx-want:not(.fx-off):not(#_) :is(h1,h2,h3,p,small,b,span,a,label,li,.tot,.lbl,button){text-shadow:none!important}
+html.fx-want:not(.fx-off):not(#_) :is(svg:not(.ring):not(.lockbg):not(#fx-svg),.brand img){filter:none!important}
 html.fx-want:not(.fx-off):not(#_) .ring .rp{filter:none!important}
 
 /* línea de los contenedores: oscura y regulable */
 html.fx-want:not(.fx-off):not(#_) :is(.rail,.dock,.mini,.glass,.pane,.buy,.priv,.bc,.lic:not(.on):not(.sel),.ci,.drawer,.license-window,.license-window-head,.ldet,.btn:not(.fill),.ib,.cartb,.chip:not(.on),.seg,.sbx,.fm input){border-color:rgba(255,255,255,var(--line-a,.07))!important}
 /* HDR tipo Photoshop en portadas y miniaturas */
-html.fx-hdr:not(.fx-off):not(#_) .art img{filter:grayscale(var(--gray,.92)) contrast(1.18) brightness(.98) url(#fx-hdr)!important}
+html.fx-hdr:not(.fx-off):not(#_) .art img{filter:grayscale(var(--gray,.92)) contrast(1.12) brightness(.99)!important}
 
 /* botón de licencias: camuflaje BAPE oscuro; la textura se desliza con transform (barato, sin repintar) y el rojo vivo lleva un bloom ya difuminado */
 html.fx-want:not(.fx-off):not(#_) .acts{flex-wrap:wrap}
@@ -101,4 +100,11 @@ html.fx-want:not(.fx-off):not(#_):not(#__) .kicker::before{box-shadow:0 0 calc(v
   html body .btn{min-height:48px}
   html body .foot{padding:22px 0 8px;gap:12px 18px;flex-wrap:wrap;justify-content:center}
   html body .license-layer .license-window{max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+}
+
+
+/* Rendimiento: superficies planas en lugar de recalcular desenfoques del fondo animado. */
+html.fx-want:not(.fx-off) :is(.glass,.pane,.buy,.priv,.bc,.lic,.rail,.dock,.mini,.drawer,.nfp,.license-layer,.license-backdrop,.license-window,.sbx,.chip,.seg,.btn,.ib,.motion-toggle){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
 }
