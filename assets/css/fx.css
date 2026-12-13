@@ -28,9 +28,6 @@ html.fx-want:not(.fx-off) :is(.art::before,.art::after,.art-sh,.art-fl){display:
 /* ecualizadores: el motor escribe transform en cada barra */
 html.fx-on .eq i{animation:none!important;transform-origin:50% 100%;transition:transform .06s linear}
 
-
-
-
 /* restos de capas antiguas: marco desfasado tras la portada y cajas bajo los datos */
 html.fx-want:not(.fx-off) :is(.art-w,.art)::before,html.fx-want:not(.fx-off) :is(.art-w,.art)::after{display:none!important}
 html.fx-want:not(.fx-off) .info .meta span{border:0!important;background:none!important;box-shadow:none!important}
@@ -62,13 +59,12 @@ html.fx-want:not(.fx-off):not(#_) .license-launch:hover{filter:brightness(1.18)}
 /* viñeta de la imagen del cuadro (imgVig, imgVigSize) */
 html.fx-want:not(.fx-off):not(#_) .art::after{display:block!important;content:"";position:absolute;inset:0;border-radius:var(--ar,24px);pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent calc(var(--ivs,.5)*100%),rgba(0,0,0,var(--ivg,.55)) 100%)}
 /* glow rojo propio: redGlow (intensidad), redSize (radio), redSpread (alcance del halo exterior), redGain (glow WebGL) */
-html.fx-want:not(.fx-off):not(#_) :is(.btn.fill,.lic.on,.lic.sel,.cnt){box-shadow:0 0 calc(var(--red,1)*14px*var(--reds,1)) rgba(255,35,55,calc(var(--red,1)*.75)),0 0 calc(var(--red,1)*42px*var(--reds,1)*var(--redp,1)) rgba(255,25,45,calc(var(--red,1)*.45)),0 var(--shy,10px) var(--shb,16px) rgba(0,0,0,var(--sh,1))!important}
+html.fx-want:not(.fx-off):not(#_) :is(.btn.fill,.lic.on,.lic.sel,.cnt){box-shadow:0 0 18px rgba(255,35,55,.24)!important}
 html.fx-want:not(.fx-off):not(#_) .mini .bar i{box-shadow:0 0 calc(var(--red,1)*12px*var(--reds,1)) rgba(255,35,55,.9)!important}
-html.fx-want:not(.fx-off):not(#_) :is(.lic.on,.lic.sel) :is(.lp,.ln){text-shadow:0 0 calc(var(--red,1)*14px*var(--reds,1)) rgba(255,45,65,.7)!important}
-html.fx-want:not(.fx-off):not(#_) :is(.cnt,.window-led,.lic.on .radio,.rp){filter:drop-shadow(0 0 calc(var(--red,1)*6px*var(--reds,1)) rgba(255,40,60,.8))!important}
+html.fx-want:not(.fx-off):not(#_) :is(.lic.on,.lic.sel) :is(.lp,.ln){text-shadow:none!important}
+html.fx-want:not(.fx-off):not(#_) :is(.cnt,.window-led,.lic.on .radio,.rp){filter:none!important}
 
 /* sombra de títulos, aparte (titleShadow, titleShadowY, titleShadowBlur): 3 capas para que se note sobre fondo oscuro */
-html.fx-want:not(.fx-off):not(#_):not(#__) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2,.sec-h,.license-window h2,.bc-b h3,.tot){text-shadow:0 calc(var(--tshy,6px)*.3) calc(var(--tshb,14px)*.2) rgba(0,0,0,var(--tsh,1)),0 var(--tshy,6px) var(--tshb,14px) rgba(0,0,0,var(--tsh,1)),0 calc(var(--tshy,6px)*2) calc(var(--tshb,14px)*2.2) rgba(0,0,0,var(--tsh,1))!important}
 
 /* móvil: la columna de texto ocupa todo el ancho (antes se encogía al contenido) */
 @media (max-width:900px){
@@ -80,7 +76,7 @@ html.fx-want:not(.fx-off):not(#_):not(#__) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2
 }
 
 /* línea roja del kicker (BEAT / género): bloom suave rojo */
-html.fx-want:not(.fx-off):not(#_):not(#__) .kicker::before{box-shadow:0 0 calc(var(--red,1)*6px) rgba(255,40,60,.85),0 0 calc(var(--red,1)*18px) rgba(255,30,50,.5),0 0 calc(var(--red,1)*44px) rgba(255,20,40,.26)!important}
+html.fx-want:not(.fx-off):not(#_):not(#__) .kicker::before{box-shadow:0 0 14px rgba(255,35,55,.42)!important}
 
 /* ───────── móvil: orden y limpieza (se carga al final, gana a las capas anteriores) ───────── */
 @media (max-width:899px){
@@ -102,13 +98,11 @@ html.fx-want:not(.fx-off):not(#_):not(#__) .kicker::before{box-shadow:0 0 calc(v
   html body .license-layer .license-window{max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
 }
 
-
 /* Rendimiento: superficies planas en lugar de recalcular desenfoques del fondo animado. */
 html.fx-want:not(.fx-off) :is(.glass,.pane,.buy,.priv,.bc,.lic,.rail,.dock,.mini,.drawer,.nfp,.license-layer,.license-backdrop,.license-window,.sbx,.chip,.seg,.btn,.ib,.motion-toggle){
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
 }
-
 
 /* Acabado ligero: una sola sombra suave, sin triple sombra en títulos ni halos en capas. */
 html.fx-want:not(.fx-off):not(#_) :is(#ttl,#bp-ttl,#ttl * ,#bp-ttl *,.h2,.sec-h,.license-window h2,.bc-b h3,.tot){
@@ -124,15 +118,13 @@ html.fx-want:not(.fx-off):not(#_) :is(.cnt,.window-led,.lic.on .radio,.rp){
   filter:none!important;
 }
 
-
 /* Especificidad igual a las reglas antiguas: neutraliza también sus triples sombras. */
-html.fx-want:not(.fx-off):not(#_):not(#__) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2,.sec-h,.license-window h2,.bc-b h3,.tot){
+
   text-shadow:0 3px 12px rgba(0,0,0,.42)!important;
 }
 html.fx-want:not(.fx-off):not(#_):not(#__) .kicker::before{
   box-shadow:0 0 14px rgba(255,35,55,.42)!important;
 }
-
 
 /* El grano era solo ruido animado: ocultarlo también en modo normal/compatibilidad. */
 html body .scene .grain{
