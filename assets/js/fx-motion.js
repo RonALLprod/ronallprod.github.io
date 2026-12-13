@@ -7,12 +7,11 @@
   const D = document, root = D.documentElement;
   const { S, cfg, Spring, clamp, lerp, rnd, fbm } = FX;
   const TAU = Math.PI * 2;
-  const ACCENT_KEYS = ['c', 'l', 'd', 'd2'];
   const mv = () => (FX.reduce ? 0 : FX.soft ? 0.6 : 1);          // prefers-reduced-motion: sin movimiento físico
 
   const zoomS = new Spring(210, 19), rollS = new Spring(150, 16), tsS = new Spring(70, 11);
   const shakes = [];
-  let tIdle = rnd(0, 200), tCalm = rnd(0, 200), kickRel = 0.12, prevX = 0, prevY = 0, first = true;
+  let tIdle = rnd(0, 200), kickRel = 0.12, prevX = 0, prevY = 0, first = true;
   const arts = new Set();                         // {el, rx, ry, spx, spy, hover}
   let eqs = [], eqT = 0, gEls = [], gT = 0;
   const gPrev = new Set();
@@ -141,8 +140,8 @@
     /* Cambio de beat: corte "de edit": quemado de exposición + empujón de zoom + entrada del título */
     beatChange() {
       const m = mv();
-      S.flash = Math.max(S.flash, 0.72); S.titleE = 1; S.pop = Math.max(S.pop, 0.58);
-      tsS.v += 8 * cfg.ramp * m;
+      S.flash = Math.max(S.flash, 0.85); S.titleE = 1; S.pop = Math.max(S.pop, 0.7);
+      zoomS.v -= 0.9 * cfg.zoom * m; tsS.v += 12 * cfg.ramp * m;
       S.mix = 0;
     },
     tilt(el) {
@@ -170,8 +169,7 @@
       const m = mv(), W = innerWidth, H = innerHeight;
       // reloj animado: las rampas de velocidad lo aceleran/frenan
       S.ts = clamp(1 + tsS.step(dt, 0), 0.32, 3.4);
-      tIdle += dt * (1 + (S.ts - 1) * 0.2) * cfg.drift * 0.75;   // deriva musical de la escena
-      tCalm += dt * cfg.drift * 0.62;                                  // reloj aislado: el panel no sigue rampas ni golpes
+      tIdle += dt * (1 + (S.ts - 1) * 0.2) * cfg.drift * 0.75;   // deriva más lenta y casi sin acelerarse con las rampas (sin tirones)
       const zS = zoomS.step(dt, 0), rS = rollS.step(dt, 0);
       S.tA += dt * S.ts;
 
@@ -194,32 +192,16 @@
       x += S.px * 0.005 * m; y += S.py * 0.004 * m;
       punch *= Math.exp(-dt / Math.max(0.04, cfg.release));
       y += punch * 0.014 * cfg.punch;
-      const calmX = x - shx;
-      const calmY = y - shy - punch * 0.014 * cfg.punch;
       // péndulo amortiguado + vaivén suave en reposo
       const w = TAU * cfg.pendSpeed, h = Math.min(dt, 0.033);
       pv += (-w * w * pa - 2 * cfg.pendDamp * w * pv) * h; pa = clamp(pa + pv * h, -0.12, 0.12);
       const swing = pa + Math.sin(S.tA * w * 0.5) * 0.014 * cfg.pendulum * m;
-      const swingCalm = Math.sin(tCalm * w * 0.5) * 0.014 * cfg.pendulum * m;
       const c = S.cam;
       c.x = x; c.y = y; c.z = zS + z + punch * 0.055 * cfg.punch; c.r = r + rS;
       S.vel.x = (x - prevX) / dt; S.vel.y = (y - prevY) / dt;
       if (first) { S.vel.x = S.vel.y = 0; first = false; }
       prevX = x; prevY = y;
 
-      // El color del catálogo sigue la portada con una transición estable, independiente del audio.
-      {
-        const A = S.acc, T = S.accT, ease = 1 - Math.exp(-dt * 3.4);
-        let changed = false;
-        for (const key of ACCENT_KEYS) for (let i = 0; i < 3; i++) {
-          const delta = T[key][i] - A[key][i];
-          if (Math.abs(delta) > 0.08) { A[key][i] = lerp(A[key][i], T[key][i], ease); changed = true; }
-          else if (A[key][i] !== T[key][i]) { A[key][i] = T[key][i]; changed = true; }
-        }
-        if (changed) {
-          for (const key of ACCENT_KEYS) root.style.setProperty('--ac' + (key === 'c' ? '' : '-' + ({l:'l',d:'d',d2:'d2'}[key])), A[key].map(Math.round).join(','));
-        }
-      }
       // envolventes de golpe
       S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
       S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
@@ -249,16 +231,14 @@
       for (let i = 0; i < gEls.length; i++) {
         const e = gEls[i], el = e[0], g = e[1], sd = e[2];
         const hs = 0.6 + 0.8 * ((sd * 7.3) % 1);
+        const tx = c.x * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs;
         const modalEl = el.closest('.license-window');
-        const gx = modalEl ? calmX : c.x, gy = modalEl ? calmY : c.y;
-        const gt = modalEl ? tCalm : tIdle, shakeGate = modalEl ? 0 : 1;
-        const tx = gx * H * g.cam * (em ? 1 : 0) + fbm(gt * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs * shakeGate;
-        const licenseLift = el.matches('.license-launch') ? 8 * Math.sin(S.tA * 2.15 + sd) : modalEl ? 5 * Math.sin(tCalm * 1.65 + sd) : 0;
-        const ty = gy * H * g.cam * (em ? 1 : 0) + fbm(gt * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs * shakeGate + licenseLift * em;
+        const licenseLift = el.matches('.license-launch') ? 8 * Math.sin(S.tA * 2.15 + sd) : modalEl ? 6 * Math.sin(S.tA * 1.65 + sd) : 0;
+        const ty = c.y * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs + licenseLift * em;
         const move = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
         if (el.style.translate !== move) el.style.translate = move;
         if (g.pend) {
-          const rr = (modalEl ? swingCalm : swing) * g.pend * ps * (0.8 + 0.4 * hs) + fbm(gt * 0.3 + sd + 60) * 0.01 * g.pend * ps;
+          const rr = swing * g.pend * ps * (0.8 + 0.4 * hs) + fbm(tIdle * 0.3 + sd + 60) * 0.01 * g.pend * ps;
           const rotate = `${rr.toFixed(5)}rad`;
           const origin = g.origin || '50% 50%';
           if (el.style.transformOrigin !== origin) el.style.transformOrigin = origin;
@@ -267,7 +247,7 @@
       }
       // el 808 responde en todas las secciones, no solo en la portada
       const bt = clamp(Math.max(S.kick, S.sub * 0.6), 0, 1) * m;
-      for (const el of D.querySelectorAll('.view.active .h2,.view.active .bc.playing .bc-i,#mi')) if (!el.closest('.license-window')) el.style.scale = (1 + bt * 0.045).toFixed(4);
+      for (const el of D.querySelectorAll('.view.active .h2,.view.active .bc.playing .bc-i,#mi')) el.style.scale = (1 + bt * 0.045).toFixed(4);
       // ecualizadores reales (antes eran decorativos)
       eqT -= dt;
       if (eqT <= 0) { eqT = 0.5; eqs = Array.from(D.querySelectorAll('.eq')).filter(eq => { const card = eq.closest('.bc'); return !card || card.classList.contains('playing'); }); }
