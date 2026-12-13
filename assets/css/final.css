@@ -137,3 +137,50 @@ html body .license-layer.is-open .license-window::before{content:""!important;di
 html body .license-layer .license-window{overflow:hidden!important}
 @keyframes lgrain{0%{transform:translate(0,0)}20%{transform:translate(-37px,23px)}40%{transform:translate(29px,-41px)}60%{transform:translate(-23px,-31px)}80%{transform:translate(41px,37px)}100%{transform:translate(0,0)}}
 @media(prefers-reduced-motion:reduce){html body .license-layer.is-open .license-window::before{animation:none!important}}
+/* grano del panel: más oscuro y discreto */
+html body .license-layer.is-open .license-window::before{opacity:.14!important}
+/* ahorro: nada se anima donde no se ve */
+.view:not(.active):not(.leave) *{animation-play-state:paused!important}
+body.license-window-open :is(.view,.mini,.dock) *,body.license-window-open #fx-grain{animation-play-state:paused!important}
+@keyframes ronArtIn{from{opacity:0}}
+@keyframes artin{from{opacity:0}}
+.hstep{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+/* menús desplegables */
+.sel2.dd{position:relative;z-index:30}
+.dd-t{white-space:nowrap}
+.dd-m{position:absolute;right:0;top:calc(100% + 8px);min-width:170px;display:grid;gap:2px;padding:6px;border-radius:14px;background:#101012;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.8);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.95);transform-origin:top right;transition:opacity .22s,transform .28s cubic-bezier(.2,.9,.2,1),visibility 0s .28s}
+.dd.open .dd-m{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .32s cubic-bezier(.2,.9,.2,1),visibility 0s}
+.dd-m button{all:unset;cursor:pointer;padding:11px 14px;border-radius:9px;font-size:13px}
+.dd-m button[aria-selected=true]{background:rgba(var(--ac),.35)}
+.dd-m button:focus-visible{outline:2px solid #fff}
+.dd.open .dd-m button{animation:rin .3s backwards;animation-delay:calc(var(--i)*35ms)}
+.tools:has(.dd.open),.fl:has(.dd.open),.fr:has(.dd.open){overflow:visible!important;z-index:30}
+details[open]>:not(summary){animation:rin .35s cubic-bezier(.2,.8,.2,1)}
+#nfb[aria-expanded=true]~*{animation:rin .3s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:899px){
+  body *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  /* portada limpia: sin mini reproductor encima (ya hay controles) */
+  body:has(#v-home.active) .mini{display:none!important}
+  html body #v-home>.wrap:first-child{height:calc(100% - var(--tab))!important}
+  html body #v-home .hero{gap:10px!important;align-content:center}
+  html body #v-home .hero .art-w{width:min(74vw,36dvh)!important;margin-bottom:8px!important}
+  html body #v-home .acts :is(.eq,.eqs,[class*=eqb]){display:none!important}
+  html:not(#_):not(#__) body #v-home .acts{gap:9px;row-gap:14px}
+  html body .mini :is(#mpv,#mnx){display:grid!important;place-items:center;width:38px;height:38px}
+  /* filtros que se despliegan con animación */
+  html body #v-catalogo .tools .chips{display:flex!important;flex-wrap:wrap;max-height:0!important;opacity:0;overflow:hidden!important;visibility:hidden;margin-block:0!important;padding-block:0!important;transition:max-height .38s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility 0s .38s}
+  html body #v-catalogo .tools.filters-open .chips{max-height:320px!important;opacity:1;visibility:visible;transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s}
+}
+@media(prefers-reduced-motion:reduce){.dd-m,.dd-m button,html body #v-catalogo .tools .chips{transition:none!important;animation:none!important}}
+@media(max-width:899px){
+  html body #v-home .hero .art-w{width:min(72vw,33dvh)!important;margin-bottom:22px!important}
+  html body .license-window .buy{background:#121214!important}
+  /* saltar beats también desde el mini reproductor */
+  html body .mini .in{position:relative}
+  html body .mini .tk{padding-right:128px;min-width:0}
+  html body .mini :is(.mid,.ctl){display:contents!important}
+  html body .mini :is(#mpv,#mpp,#mnx){display:grid!important;place-items:center;position:absolute;top:8px;width:36px!important;height:36px!important;margin:0}
+  html body .mini #mpv{right:88px}html body .mini #mpp{right:48px}html body .mini #mnx{right:8px}
+}
+@media(max-width:899px){html:not(#_):not(#__):not(#___) body .mini button:is(#mpv,#mnx){display:grid!important;visibility:visible!important;opacity:1!important}}
+html:has(.dd.open) #fx-glow{opacity:0!important}

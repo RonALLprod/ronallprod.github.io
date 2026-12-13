@@ -18,7 +18,7 @@
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
-</script><link rel="stylesheet" href="assets/css/final.css?v=11">
+</script><link rel="stylesheet" href="assets/css/final.css?v=14">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Product", "name": "LUCERO DEL ALBA", "image": "https://ronallprod.github.io/public-img/lucero-del-alba-v2-1200.jpg", "description": "Instrumental de RONALL PROD", "url": "https://ronallprod.github.io/?beat=lucero-del-alba", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Product", "name": "LA CAMA VACÍA", "image": "https://ronallprod.github.io/public-img/la-cama-vacia-1200.jpg", "description": "Instrumental Detroit trap de RONALL PROD", "url": "https://ronallprod.github.io/?beat=la-cama-vacia", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}, {"@type": "ListItem", "position": 3, "item": {"@type": "Product", "name": "CLICK CLACK", "image": "https://ronallprod.github.io/public-img/click-clack-1200.jpg", "description": "Instrumental Detroit trap de RONALL PROD", "url": "https://ronallprod.github.io/?beat=click-clack", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}, {"@type": "ListItem", "position": 4, "item": {"@type": "Product", "name": "CAMBIO DE PAREJA", "image": "https://ronallprod.github.io/public-img/cambio-de-pareja-1200.jpg", "description": "Instrumental Detroit trap de RONALL PROD", "url": "https://ronallprod.github.io/?beat=cambio-de-pareja", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}]}</script>
 </head>
 <body>
@@ -215,7 +215,7 @@ const P=(()=>{
   a.dataset.fxBeatId=String(b.id);a.dataset.fxBeatSrc='pending:'+b.id;
   if(window.FX&&FX.motion&&FX.motion.sourceChange)FX.motion.sourceChange();
   emit('load',b);ui(b);
-  try{const u=await blob(b);if(my!==tok)return false;a.dataset.fxBeatSrc=u;a.src=u;await a.play();track('play',{beat:b.id});const n=nextOf(1);n&&blob(n).catch(()=>{});return true}
+  try{const u=await blob(b);if(my!==tok)return false;a.dataset.fxBeatSrc=u;a.src=u;await a.play();track('play',{beat:b.id});return true}
   catch(e){if(my!==tok)return false;if(e.name==='NotAllowedError'){emit('state',{paused:true});return false}emit('error',b);toast('No se pudo reproducir');return false}}
  const nextOf=d=>{if(!q.length||!cur)return null;const i=q.findIndex(x=>x.id===cur.id);return q[(i+d+q.length)%q.length]};
  const step=d=>{const n=nextOf(d);n&&play(n)};
@@ -224,7 +224,7 @@ const P=(()=>{
  let pr=0;
  const prog=()=>{pr=0;if(a.paused||D.hidden)return;const d=a.duration||0,k=d?a.currentTime/d:0,bar=$('.mini .bar i'),sk=$('#msk');if(bar)bar.style.setProperty('--w',(k*100).toFixed(2)+'%');if(sk&&!sk._d){sk.value=k*1000;sk.style.setProperty('--p',(k*100).toFixed(2)+'%')}emit('time',{t:a.currentTime,d});pr=requestAnimationFrame(prog)};
  const runProg=()=>{if(!pr&&!a.paused&&!D.hidden)pr=requestAnimationFrame(prog)};
- a.addEventListener('play',runProg);a.addEventListener('playing',runProg);D.addEventListener('visibilitychange',runProg);
+ a.addEventListener('timeupdate',()=>{if(a.duration-a.currentTime<15&&!(navigator.connection&&navigator.connection.saveData)){const n=nextOf(1);n&&blob(n).catch(()=>{})}});a.addEventListener('play',runProg);a.addEventListener('playing',runProg);D.addEventListener('visibilitychange',runProg);
  function ui(b){const m=$('.mini');$('#mi').src=ROOT+b.thumb;$('#mn').textContent=b.name;$('#ms').textContent=[b.type,b.bpm&&b.bpm+' BPM',b.key].filter(Boolean).join(' · ');m.classList.add('on');D.body.classList.add('has-mini');
   if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:b.name,artist:S.brand.name,artwork:[{src:new URL(ROOT+b.cover,location.href).href,sizes:'1200x1200',type:'image/jpeg'}]});
    try{navigator.mediaSession.setActionHandler('play',()=>a.play());navigator.mediaSession.setActionHandler('pause',()=>a.pause());const product=D.body.classList.contains('beat-product');navigator.mediaSession.setActionHandler('nexttrack',product?null:()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',product?null:()=>step(-1))}catch(e){}}}
@@ -1113,6 +1113,37 @@ function sync() {
   syncCardStates();
 }
 P.ev.addEventListener('state', sync); P.ev.addEventListener('load', sync);
+/* al pasar de beat (botones, teclado, fin de pista o controles del teléfono) la interfaz lo sigue */
+P.ev.addEventListener('load', e => {
+  const x = beats.find(v => v.id === e.detail.id);
+  if (!x || (cur && cur.id === x.id)) return;
+  select(x, { noHash: curView !== 'home' });
+  if (!U.reduce) for (const el of D.querySelectorAll('#v-home .art-w, #v-home .info')) el.animate([{ opacity: 0, transform: 'translateX(26px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+});
+/* anterior / siguiente junto al play de la portada */
+for (const [id, dir, icon, label] of [['hpv', -1, 'prev', 'Beat anterior'], ['hnx', 1, 'next', 'Beat siguiente']]) {
+  const k = D.createElement('button');
+  k.type = 'button'; k.id = id; k.className = 'ib hstep'; k.setAttribute('aria-label', label); k.innerHTML = R.svg(icon, 20);
+  k.onclick = () => { if (!P.cur) return cplay.click(); U.vib(8); P.step(dir); };
+  cplay.insertAdjacentElement(dir < 0 ? 'beforebegin' : 'afterend', k);
+}
+/* menú de orden propio, animado (el <select> sigue mandando) */
+{
+  const s = $('#f-sort'), box = s && s.parentElement;
+  if (box) {
+    const t = D.createElement('button'), m = D.createElement('div');
+    t.type = 'button'; t.className = 'dd-t chip'; t.setAttribute('aria-haspopup', 'listbox'); t.setAttribute('aria-expanded', 'false');
+    m.className = 'dd-m'; m.setAttribute('role', 'listbox');
+    const set = v => { box.classList.toggle('open', v); t.setAttribute('aria-expanded', String(v)); };
+    const paint = () => { t.textContent = s.options[s.selectedIndex].text + ' ▾'; [...m.children].forEach((o, i) => o.setAttribute('aria-selected', String(i === s.selectedIndex))); };
+    [...s.options].forEach((o, i) => { const b = D.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option'); b.textContent = o.text; b.style.setProperty('--i', i);
+      b.onclick = () => { s.value = o.value; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); paint(); set(false); }; m.appendChild(b); });
+    t.onclick = () => set(!box.classList.contains('open'));
+    D.addEventListener('click', e => { if (!box.contains(e.target)) set(false); });
+    D.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+    s.hidden = true; box.classList.add('dd'); box.append(t, m); paint();
+  }
+}
 P.ev.addEventListener('time', e => { if (cur && P.cur && P.cur.id === cur.id && e.detail.d) ring.style.setProperty('--p', (e.detail.t / e.detail.d).toFixed(4)); });
 
 soldPromise.then(sold => {
@@ -1175,7 +1206,7 @@ if (cur) {
 }
 const ready = () => { bump(1); hideIntro(); };
 /* portadas decodificadas de antemano: el bloom y el cambio de sección no esperan a las imágenes */
-(window.requestIdleCallback || setTimeout)(() => beats.forEach(b => [b.thumb, b.cover].forEach(u => { if (u) { const i = new Image(); i.src = u; i.decode && i.decode().catch(() => {}); } })));
+(window.requestIdleCallback || setTimeout)(() => beats.slice(0, 6).forEach(b => [b.thumb].forEach(u => { if (u) { const i = new Image(); i.src = u; i.decode && i.decode().catch(() => {}); } })));
 if (im.complete && im.naturalWidth) ready(); else { im.addEventListener('load', ready, { once: true }); im.addEventListener('error', ready, { once: true }); }
 })();
 ;
