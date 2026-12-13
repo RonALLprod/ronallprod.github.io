@@ -67,7 +67,6 @@
     drift: 1.4,
     ramp: 2.205,
     ca: 0.705,
-    grain: 0.255,
     vignette: 2,
     mblur: 0,
     lead: 0.12
@@ -105,9 +104,9 @@
 
   /* ── Calidad adaptativa ── */
   const TIERS = {
-    low:  { name: 'low',  bg: 0.30, glow: 0.38, levels: 4, fps: 30, ca: 0, grain: 0, mb: 0 },
-    mid:  { name: 'mid',  bg: 0.42, glow: 0.50, levels: 5, fps: 60, ca: 1, grain: 1, mb: 6 },
-    high: { name: 'high', bg: 0.55, glow: 0.62, levels: 6, fps: 60, ca: 1, grain: 1, mb: 10 }
+    low:  { name: 'low',  bg: 0.27, glow: 0.23, levels: 3, fps: 30, ca: 1, mb: 0 },
+    mid:  { name: 'mid',  bg: 0.35, glow: 0.30, levels: 4, fps: 60, ca: 1, mb: 0 },
+    high: { name: 'high', bg: 0.46, glow: 0.40, levels: 4, fps: 60, ca: 1, mb: 0 }
   };
   const ORDER = ['low', 'mid', 'high'];
   const q = new URLSearchParams(location.search).get('fx');
@@ -195,7 +194,7 @@
     FX.stop(); FX.off(why || 'usuario');
     try { FX.motion && FX.motion.reset && FX.motion.reset(); } catch (e) {}
     root.classList.remove('fx-want', 'fx-hdr', 'fx-on'); root.classList.add('fx-off');
-    for (const id of ['fx-bg', 'fx-glow', 'fx-vig', 'fx-grain', 'fx-svg']) { const e = D.getElementById(id); if (e) e.remove(); }
+    for (const id of ['fx-bg', 'fx-glow', 'fx-vig', 'fx-svg']) { const e = D.getElementById(id); if (e) e.remove(); }
   };
   D.addEventListener('visibilitychange', () => { last = 0; });
 })();
