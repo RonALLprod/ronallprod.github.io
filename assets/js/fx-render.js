@@ -710,7 +710,9 @@ let pw = 0, ph = 0, fall = 1;
       };
       const main = D.body;
       if (main && glow && 'MutationObserver' in window)
-        new MutationObserver(() => scheduleScan(false)).observe(main, { childList: true, subtree: true });
+        new MutationObserver(() => scheduleScan(false)).observe(main, {
+          childList: true, subtree: true, attributes: true, attributeFilter: ['class']
+        });
       if (glow && 'MutationObserver' in window) {
         const vo = new MutationObserver(() => scheduleScan(false));
         D.querySelectorAll('.view').forEach(v => vo.observe(v, { attributes: true, attributeFilter: ['class'] }));
