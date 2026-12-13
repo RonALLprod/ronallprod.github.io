@@ -60,7 +60,11 @@
     requestAnimationFrame(licenseFallbackFrame);
     if (D.hidden || FX.on) return;
     const motion = (FX.reduce || root.classList.contains('rm')) ? 0 : (FX.soft ? 0.78 : 1);
-    if (!motion) return;
+    if (!motion) {
+      if (licenseButton) { licenseButton.style.translate = '0px 0px'; licenseButton.style.rotate = '0deg'; }
+      for (const el of licenseParts) { el.style.translate = '0px 0px'; el.style.rotate = '0deg'; }
+      return;
+    }
     const t = ts * 0.001;
     if (licenseButton && licenseButton.isConnected) {
       const x = Math.sin(t * 1.35) * 1.3 * motion;
