@@ -166,6 +166,7 @@ void main(){
   c=pow(max(c,0.),vec3(1./2.2));
   c=clamp((c-.5)*uCon+.5,0.,1.);
   c=mix(c,c*c*(3.-2.*c),.22);
+  c+=(hash(gl_FragCoord.xy+uTime)-.5)*(1.7/255.);   // dither: sin bandas
   o=vec4(c,1.);
 }`;
 
@@ -278,7 +279,7 @@ void main(){
     draw() {
       const gl = this.gl, T = Q.tier, W = this.W, H = this.H;
       if (!this.cur || !this.sceneF) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
-      const c = S.cam, ease = sstep(0, 1, S.mix);
+      const c = S.cam, mt = S.mix, ease = mt * mt * mt * (mt * (mt * 6 - 15) + 10);
       // 1 · escena HDR
       this.pass(this.scene, this.sceneF, W, H);
       const U = this.scene.U;
@@ -316,8 +317,7 @@ void main(){
   /* mode 0 = imagen (glow por luces reales) · 1 = forma sólida · 2 = texto (con el color real del texto)
      chrome:true → fuera del escenario (rail, barra, dock), sin recorte; rs:true → tamaño tomado del rectángulo (escalas) */
   const RULES = [
-    { sel: '.art img', mode: 0, gain: 1.15, react: 'img' },
-    { sel: '.bc-i img', mode: 0, gain: 0.6, react: 'img' },
+    { sel: '.art img:not(.art-x)', mode: 0, gain: 1.15, react: 'img' },
     { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.5, react: 'title', follow: true },
     { sel: '.view .h2,.sec-h', mode: 2, gain: 0.42, react: 'title' },
     { sel: '.license-window h2,.license-window .window-mark span,.license-window .window-foot span', mode: 2, gain: 0.54, react: 'title' },
@@ -456,7 +456,7 @@ void main(){
 
     scan(force) {
       const seen = new Set(), vh = innerHeight, vw = innerWidth;
-      const marginY = Math.max(340, vh * 0.45), marginX = 260;
+      const marginY = Math.max(520, vh * 0.85), marginX = 320;
       const keep = (it) => {
         const el = it.el, v = el.closest('.view');
         if (!el.isConnected || (v && !v.classList.contains('active') && !v.classList.contains('leave'))) return false;
@@ -563,7 +563,12 @@ void main(){
         const r = it.r; scissor((r.chrome || it.ch) ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
         if (r.mode === 0 || r.mode === 4) {
-          tex = this.imgTex(el); if (!tex) continue;
+          tex = this.imgTex(el);
+          if (!tex && it.lt) tex = it.lt;                                   // mientras carga la nueva, sigue la anterior
+          if (tex && it.lt && tex !== it.lt) { it.pt = it.lt; it.xf = 0; }  // portada nueva: fundido cruzado del glow
+          if (tex) it.lt = tex;
+          if (!tex) continue;
+          if (it.pt) { it.xf = Math.min(1, (it.xf || 0) + dt / 1.0); if (it.xf >= 1) it.pt = null; }
           const sv = this.sty(it, el);
           let bw = parseFloat(sv.borderTopLeftRadius) || 0;
           if (!bw) bw = parseFloat(sv.pRadius) || 0;
@@ -629,8 +634,13 @@ let pw = 0, ph = 0, fall = 1;
         gl.uniform1f(U.uRot, rot); gl.uniform1i(U.uMode, r.mode); gl.uniform3f(U.uColor, color[0], color[1], color[2]);
         const redK = (color[0] > 1.6 * Math.max(color[1], color[2], 1e-3) && color[0] > 0.3) ? cfg.redGain : 1;
         gl.uniform1f(U.uGain, r.gain * cfg.glow * boost * redK * (r.mode === 4 ? cfg.imgBloom : 1)); gl.uniform1f(U.uThr, cfg.thr); gl.uniform1f(U.uKnee, cfg.knee);
-        gl.uniform1f(U.uAlpha, it.a * it.a * (3 - 2 * it.a) * (it.op === undefined ? 1 : it.op)); gl.uniform1f(U.uRadius, radius * sc);
+        const A0 = it.a * it.a * (3 - 2 * it.a) * (it.op === undefined ? 1 : it.op); gl.uniform1f(U.uAlpha, A0); gl.uniform1f(U.uRadius, radius * sc);
         gl.uniform1f(U.uSheen, r.react === 'img' ? 0.9 : 0); gl.uniform1f(U.uSheenPos, ((S.tA * 0.06 + it.seed) % 1.6) - 0.3 + S.px * 0.12);
+        if (it.pt && r.mode === 0) {
+          const xe = it.xf * it.xf * (3 - 2 * it.xf);
+          gl.uniform1f(U.uAlpha, A0 * (1 - xe)); bindTex(gl, 0, it.pt); gl.uniform1i(U.uTex, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl.uniform1f(U.uAlpha, A0 * xe);
+        }
         if (tex) { bindTex(gl, 0, tex); gl.uniform1i(U.uTex, 0); }
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         drawn++;

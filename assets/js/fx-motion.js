@@ -42,8 +42,11 @@
     const cap = FX.touch ? 14 : 34;
     if (list.length > cap) list.length = cap;
     next.clear(); for (const e of list) next.add(e[0]);
-    for (const el of gPrev) if (!next.has(el)) { el.style.translate = ''; el.style.rotate = ''; el.style.willChange = ''; }
-    for (const e of list) if (!gPrev.has(e[0])) e[0].style.willChange = 'translate, rotate';
+    for (const el of gPrev) if (!next.has(el)) {
+      if (el.__gl && el.isConnected) { if (!gOut.some(o => o.el === el)) gOut.push({ el, w: 1, l: el.__gl }); }
+      else { el.style.translate = ''; el.style.rotate = ''; el.style.willChange = ''; }
+    }
+    for (const e of list) if (!gPrev.has(e[0])) { e[0].style.willChange = 'translate, rotate'; const k = gOut.findIndex(o => o.el === e[0]); if (k >= 0) { e[0].__gw = 1; gOut.splice(k, 1); } }
     gPrev.clear(); next.forEach(e => gPrev.add(e)); gEls = list;
     for (const a of arts) { const im = a.el.querySelector('img'); if (im) a.el.style.setProperty('--ar', getComputedStyle(im).borderTopLeftRadius); }
   }
@@ -86,7 +89,8 @@
     }
   }
   const target = { x: 0, y: 0 };
-  let wvT = 0, wvEls = [], wvV = '';
+  let wvT = 0, wvEls = [], wvV = '', swellT = 1, calm = 0;
+  const gOut = [];
   let punch = 0, pa = 0, pv = 0, side = 1;   // golpe instantáneo y péndulo (ángulo, velocidad)
 
   addEventListener('pointermove', e => {
@@ -140,9 +144,9 @@
     },
     /* Cambio de beat: corte "de edit": quemado de exposición + empujón de zoom + entrada del título */
     beatChange() {
+      // sin golpe seco: una "marea" suave de brillo (sube y baja con la mezcla del fondo) en vez de un flash
       const m = mv();
-      S.flash = Math.max(S.flash, 0.85); S.titleE = 1; S.pop = Math.max(S.pop, 0.7);
-      tsS.v += 12 * cfg.ramp * m;   // sin empujón de zoom: la portada no hace zoom-out al abrir un beat
+      swellT = 0; tsS.v += 5 * cfg.ramp * m;
       S.mix = 0;
     },
     tilt(el) {
@@ -153,15 +157,13 @@
     untilt(el) { for (const a of arts) if (a.el === el) arts.delete(a); },
     refresh() { gT = 0; gRefresh(); refreshLicenseTargets(); },
     sourceChange() {
-      shakes.length = 0; punch = 0; pa = 0; pv = 0;
-      S.kick = S.sub = S.mid = S.hat = S.lvl = S.energy = 0;
-      S.flash = S.pop = S.titleE = 0;
-      zoomS.x = zoomS.v = rollS.x = rollS.v = tsS.x = tsS.v = 0;
-      first = true; prevX = prevY = 0;
+      // al cambiar de pista las energías se disipan en ~0.4 s en lugar de cortarse de golpe
+      calm = 0.8; first = true; prevX = prevY = 0;
     },
     reset() {
       for (const el of gPrev) { el.style.translate = ''; el.style.rotate = ''; el.style.willChange = ''; }
-      gPrev.clear(); gEls = [];
+      for (const o of gOut) { o.el.style.translate = ''; o.el.style.rotate = ''; o.el.style.willChange = ''; }
+      gOut.length = 0; gPrev.clear(); gEls = [];
       for (const a of arts) { a.el.style.transform = ''; } arts.clear();
       for (const e of wvEls) { e.style.removeProperty('--wa'); e.style.removeProperty('--wk'); }
     },
@@ -215,10 +217,16 @@
           st.setProperty('--ac', f(A.c)); st.setProperty('--ac-l', f(A.l)); st.setProperty('--ac-d', f(A.d)); st.setProperty('--ac-d2', f(A.d2));
         }
       }
+      if (calm > 0) {
+        calm -= dt; const k = Math.exp(-dt / 0.13);
+        punch *= k; pa *= k; pv *= k; zoomS.v *= k; zoomS.x *= k; rollS.v *= k; rollS.x *= k; tsS.v *= k; tsS.x *= k;
+        S.kick *= k; S.flash *= k; for (const sk of shakes) { sk.ax *= k; sk.ay *= k; sk.ar *= k; }
+      }
       // envolventes de golpe
       S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
       S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
-      if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.15);
+      if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.9);
+      if (swellT < 1) { swellT = Math.min(1, swellT + dt / 1.9); const e = Math.sin(Math.PI * swellT) ** 2; S.flash = Math.max(S.flash, e * 0.2); S.pop = Math.max(S.pop, e * 0.38); S.titleE = Math.max(S.titleE, e * 0.75); }
       // ondulación del título: la amplitud respira con el beat
       wvT -= dt; if (wvT <= 0) { wvT = 0.5; wvEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl')); }
       if (wvEls.length) { const v = (0.11 + S.titleE * 0.08 + S.kick * 0.07).toFixed(3) + 'em'; if (v !== wvV) { wvV = v; const k = (S.kick * 0.5 + S.titleE * 0.4).toFixed(3); for (const e of wvEls) { e.style.setProperty('--wa', v); e.style.setProperty('--wk', k); } } }
@@ -244,20 +252,29 @@
       for (let i = 0; i < gEls.length; i++) {
         const e = gEls[i], el = e[0], g = e[1], sd = e[2];
         const hs = 0.6 + 0.8 * ((sd * 7.3) % 1);
+        const gw = el.__gw = Math.min(1, (el.__gw || 0) + dt / 0.5), wg = gw * gw * (3 - 2 * gw);   // rampa de entrada
         const modalEl = el.closest('.license-window');   // el panel de licencias NO responde a shakes, golpes ni péndulo del 808
         const gx = modalEl ? calmX : c.x, gy = modalEl ? calmY : c.y, gt = modalEl ? tCalm : tIdle, gk = modalEl ? 0 : 1;
-        const tx = gx * H * g.cam * (em ? 1 : 0) + fbm(gt * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs * gk;
+        const tx = wg * (gx * H * g.cam * (em ? 1 : 0) + fbm(gt * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs * gk);
         const licenseLift = el.matches('.license-launch') ? 8 * Math.sin(S.tA * 2.15 + sd) : modalEl ? 6 * Math.sin(tClock * 1.65 + sd) : 0;
-        const ty = gy * H * g.cam * (em ? 1 : 0) + fbm(gt * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs * gk + licenseLift * em;
+        const ty = wg * (gy * H * g.cam * (em ? 1 : 0) + fbm(gt * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs * gk + licenseLift * em);
         const move = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
         if (el.style.translate !== move) el.style.translate = move;
         if (g.pend) {
-          const rr = (modalEl ? swingCalm : swing) * g.pend * ps * (0.8 + 0.4 * hs) + fbm(gt * 0.3 + sd + 60) * 0.01 * g.pend * ps;
+          const rr = wg * ((modalEl ? swingCalm : swing) * g.pend * ps * (0.8 + 0.4 * hs) + fbm(gt * 0.3 + sd + 60) * 0.01 * g.pend * ps);
+          el.__gl = [tx, ty, rr];
           const rotate = `${rr.toFixed(5)}rad`;
           const origin = g.origin || '50% 50%';
           if (el.style.transformOrigin !== origin) el.style.transformOrigin = origin;
           if (el.style.rotate !== rotate) el.style.rotate = rotate;
         }
+      }
+      for (let i = gOut.length - 1; i >= 0; i--) {
+        const o = gOut[i], el = o.el; o.w -= dt / 0.45;
+        if (o.w <= 0 || !el.isConnected) { el.style.translate = ''; el.style.rotate = ''; el.style.willChange = ''; el.__gw = 0; gOut.splice(i, 1); continue; }
+        const k = o.w * o.w * (3 - 2 * o.w);
+        el.style.translate = `${(o.l[0] * k).toFixed(2)}px ${(o.l[1] * k).toFixed(2)}px`;
+        if (o.l[2]) el.style.rotate = `${(o.l[2] * k).toFixed(5)}rad`;
       }
       // el 808 responde en todas las secciones, no solo en la portada
       const bt = clamp(Math.max(S.kick, S.sub * 0.6), 0, 1) * m;

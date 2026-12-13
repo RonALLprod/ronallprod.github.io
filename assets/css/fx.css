@@ -267,7 +267,6 @@ html.fx-want:not(.fx-off):not(#_) .license-window .lic:hover{
 
 /* El postprocesado del selector se pinta por encima de su ventana; no se apaga al abrirla. */
 html body.license-window-open #fx-glow{z-index:240!important;visibility:visible!important;opacity:1!important}
-html.fx-want:not(.fx-off):not(#_) .bc{content-visibility:auto;contain-intrinsic-size:320px}
 
 /* Las sombras también se conservan cuando el motor WebGL está apagado o no disponible. */
 html.fx-off :is(.rail,.dock,.mini,.glass,.pane,.buy,.priv,.bc,.lic,.ci,.drawer,.license-window,.toast){
@@ -313,3 +312,14 @@ html:not(#_):not(#__):not(#___) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2,.sec-h,.li
   html:not(#_):not(#__) body #v-home .acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
   html:not(#_):not(#__) body #v-home .acts .license-launch{flex:1 0 100%}
 }
+
+
+/* ── transiciones de beat suaves ── */
+.art-x{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover;pointer-events:none;z-index:0}
+html body .art img.swap{animation:none!important}
+html body .art img.xin{animation:artX 1s cubic-bezier(.4,0,.2,1) both!important;position:relative;z-index:1}
+@keyframes artX{from{opacity:0}to{opacity:1}}
+#ty,#meta,#tgs{transition:opacity .38s ease}
+.sw-out{opacity:0!important;transition:opacity .19s ease!important}
+@keyframes ronOut{to{opacity:0;filter:blur(6px);transform:translate3d(0,-.12em,0)}}
+html body h1.out.swap .l,html body h1.out .l{animation:ronOut .22s cubic-bezier(.4,0,1,1) forwards!important}

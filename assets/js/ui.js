@@ -15,10 +15,11 @@
     const seq = (el._ronLettersSeq || 0) + 1;
     el._ronLettersSeq = seq;
     el.setAttribute('aria-label', value);
-    el.textContent = value;
-    el.classList.toggle('long', value.length > 12);
+    const had = !!el.querySelector('.l');
+    if (!had) el.textContent = value; else el.classList.add('out');   // las letras anteriores se funden hacia fuera
     const render = () => {
       if (el._ronLettersSeq !== seq) return;
+      el.classList.toggle('long', value.length > 12);
       let index = 0;
       const words = value.split(' ').map(word => {
         const chars = [...word].map(char => {
@@ -27,12 +28,12 @@
         }).join('');
         return `<span class="w">${chars}</span>`;
       }).join(' ');
-      el.classList.remove('swap');
+      el.classList.remove('swap', 'out');
       el.innerHTML = '<span aria-hidden="true">' + words + '</span>';
       requestAnimationFrame(() => { if (el._ronLettersSeq === seq) el.classList.add('swap'); });
     };
     const fontReady = D.fonts && D.fonts.load ? D.fonts.load('400 64px Kosmos').catch(() => []) : Promise.resolve();
-    Promise.resolve(fontReady).then(render);
+    Promise.all([Promise.resolve(fontReady), new Promise(r => setTimeout(r, had ? 230 : 0))]).then(render);
   }
 
   function count(el, to, o = {}) {

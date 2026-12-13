@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://kwmofbiiwvpojtkvlmxz.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/kosmos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G20"><link rel="stylesheet" href="assets/css/clean.css?v=V79.2"><link rel="stylesheet" href="assets/css/fx.css?v=G20">
+<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G21"><link rel="stylesheet" href="assets/css/clean.css?v=V79.2"><link rel="stylesheet" href="assets/css/fx.css?v=G21">
 <script>window.__FXV="FX10"</script>
-<script src="assets/js/fx-core.js?v=G20"></script>
+<script src="assets/js/fx-core.js?v=G21"></script>
 
-<script defer src="assets/js/fx-motion.js?v=G23"></script><script defer src="assets/js/fx-audio.js?v=G20"></script><script defer src="assets/js/fx-render.js?v=G23"></script>
+<script defer src="assets/js/fx-motion.js?v=G21"></script><script defer src="assets/js/fx-audio.js?v=G21"></script><script defer src="assets/js/fx-render.js?v=G21"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 17 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
@@ -367,10 +367,11 @@ window.RON={S,$,$$,esc,money,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waR
     const seq = (el._ronLettersSeq || 0) + 1;
     el._ronLettersSeq = seq;
     el.setAttribute('aria-label', value);
-    el.textContent = value;
-    el.classList.toggle('long', value.length > 12);
+    const had = !!el.querySelector('.l');
+    if (!had) el.textContent = value; else el.classList.add('out');   // las letras anteriores se funden hacia fuera
     const render = () => {
       if (el._ronLettersSeq !== seq) return;
+      el.classList.toggle('long', value.length > 12);
       let index = 0;
       const words = value.split(' ').map(word => {
         const chars = [...word].map(char => {
@@ -379,12 +380,12 @@ window.RON={S,$,$$,esc,money,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waR
         }).join('');
         return `<span class="w">${chars}</span>`;
       }).join(' ');
-      el.classList.remove('swap');
+      el.classList.remove('swap', 'out');
       el.innerHTML = '<span aria-hidden="true">' + words + '</span>';
       requestAnimationFrame(() => { if (el._ronLettersSeq === seq) el.classList.add('swap'); });
     };
     const fontReady = D.fonts && D.fonts.load ? D.fonts.load('400 64px Kosmos').catch(() => []) : Promise.resolve();
-    Promise.resolve(fontReady).then(render);
+    Promise.all([Promise.resolve(fontReady), new Promise(r => setTimeout(r, had ? 230 : 0))]).then(render);
   }
 
   function count(el, to, o = {}) {
@@ -1077,13 +1078,26 @@ function select(b, o = {}) {
   cur = b;
   if (changed) {
     U.letters($('#ttl'), b.name);
-    im.classList.remove('swap'); requestAnimationFrame(() => im.classList.add('swap'));
     im.alt = 'Portada de ' + b.name;
-    { const src = b.cover || b.thumb, pre = new Image(); pre.src = src; const put = () => { if (cur && cur.id === b.id) im.src = src; }; if (im.src && pre.decode) pre.decode().then(put, put); else im.src = src; }
+    { const src = b.cover || b.thumb, pre = new Image(); pre.src = src;
+      const put = () => {
+        if (!cur || cur.id !== b.id) return;
+        if (!im.getAttribute('src')) { im.src = src; im.classList.add('xin'); return; }
+        if (im.src === new URL(src, D.baseURI).href) return;
+        // fundido cruzado: la portada anterior queda debajo hasta que la nueva termina de aparecer (sin parpadeo)
+        const old = im.cloneNode(); old.removeAttribute('id'); old.className = 'art-x'; old.alt = ''; old.setAttribute('aria-hidden', 'true');
+        im.parentNode.insertBefore(old, im);
+        im.classList.remove('xin'); im.src = src; requestAnimationFrame(() => im.classList.add('xin'));
+        setTimeout(() => old.remove(), 1100);
+      };
+      if (im.getAttribute('src') && pre.decode) pre.decode().then(put, put); else put(); }
     if (selScene) setTimeout(() => { if (cur && cur.id === b.id) U.scene(b.thumb || b.cover); }, 480); else { selScene = true; U.scene(b.thumb || b.cover); }
-    $('#ty').textContent = b.type || b.genre || 'Instrumental';
-    $('#meta').innerHTML = [b.genre, b.bpm && b.bpm + ' BPM', b.key, b.duration && R.fmt(b.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
-    $('#tgs').innerHTML = SHOW_TAGS ? tagsOf(b).slice(0, 6).map(x => `<button type="button" data-t="${esc(x)}">#${esc(x)}</button>`).join('') : '';
+    const swapInfo = () => {
+      $('#ty').textContent = b.type || b.genre || 'Instrumental';
+      $('#meta').innerHTML = [b.genre, b.bpm && b.bpm + ' BPM', b.key, b.duration && R.fmt(b.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
+      $('#tgs').innerHTML = SHOW_TAGS ? tagsOf(b).slice(0, 6).map(x => `<button type="button" data-t="${esc(x)}">#${esc(x)}</button>`).join('') : '';
+    };
+    if (window.__sel1) { const els = [$('#ty'), $('#meta'), $('#tgs')]; els.forEach(e => e && e.classList.add('sw-out')); setTimeout(() => { if (cur && cur.id === b.id) swapInfo(); els.forEach(e => e && e.classList.remove('sw-out')); }, 190); } else { swapInfo(); window.__sel1 = 1; }
     renderLics();
   }
   $('#sold').hidden = !b.exclusiveSold;
