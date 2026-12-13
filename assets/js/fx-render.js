@@ -330,6 +330,7 @@ void main(){
     { sel: '.bc-b h3', mode: 2, gain: 0.4, react: 'ui' },
     { sel: '.lnk,.bc-go,.foot a', mode: 2, gain: 0.32, react: 'ui' },
     { sel: '#mq span', mode: 2, gain: 0.42, react: 'ui' },
+    { sel: '.license-launch', mode: 1, color: [1, 0.05, 0.1], gain: 0.85, react: 'ui' },
     { sel: '.play', mode: 1, color: [1, 1, 1], gain: 0.3, react: 'ui', circle: true },
     { sel: '.btn.fill,.chip.on,.cnt', mode: 1, color: 'auto', gain: 0.42, react: 'ui' },
     { sel: '.ib svg,.cartb svg,.nav svg,.dock svg,.btn:not(.fill) svg,.sbx svg', mode: 2, svg: true, gain: 0.46, react: 'ui' },
@@ -380,7 +381,7 @@ void main(){
       // de cada letra animada. El resto del texto conserva una caché más amplia.
       const follow = !!it.r.follow;
       const every = follow ? (FX.touch ? 4 : 3) : 6;
-      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % every) return it.tex;
+      if (it.tex && it.key && (this.tick + ((it.seed * 7) | 0)) % every) return it.tex;
       const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
       if (w < 4 || h < 4) return null;
       const cs = getComputedStyle(el), raw = el.textContent || '';
@@ -437,7 +438,7 @@ void main(){
     }
 
     svgTex(it) {
-      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 11) | 0)) % 8) return it.tex;
+      if (it.tex && it.key && (this.tick + ((it.seed * 11) | 0)) % 8) return it.tex;
       const str = it.el.outerHTML;
       if (it.key !== str) {
         it.key = str;
@@ -524,7 +525,7 @@ void main(){
       const U = this.emit.U;
       if (root.classList.contains('vt') || root.classList.contains('license-window-open')) { this.snap = Math.max(this.snap, 2); return; }
       gl.uniform2f(U.uView, vw, vh);
-      let drawn = 0;
+      let drawn = 0, made = 0;
       const dt = S.dt;
       const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
       const zi = modal ? 240 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
@@ -562,6 +563,8 @@ void main(){
         if (this.snap > 0) it.a = rect ? 1 : 0;
         else if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 24 : 16)));
         if (!rect || it.a < 0.01) continue;
+        // reparte el primer horneado en varios cuadros para no dar un tirón al entrar a una sección
+        if (!it.tried) { if (made >= 8) continue; it.tried = true; made++; }
         const r = it.r; scissor((r.chrome || it.ch) ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
         if (r.mode === 0 || r.mode === 4) {

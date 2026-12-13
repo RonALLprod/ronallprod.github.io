@@ -22,7 +22,7 @@
     { sel: '.marq', cam: 0.35, drift: 0, shake: 0.5 },
     { sel: '.h2,.sec-h,.bc-b h3,.tot,.license-window h2', cam: -0.2, drift: 2.5, shake: 1.1 },
     { sel: '.kicker,.lbl,.lnk,.foot a,.bc-pr,.cnt2', cam: -0.12, drift: 2, shake: 0.9 },
-    { sel: '.btn:not(.license-launch),.ib,.chip,.cartb,.seg,.sbx,.bc-pl,.play', cam: 0.08, drift: 1.4, shake: 0.35, pend: 0.25, origin: '50% 0' },
+    { sel: '.btn,.ib,.chip,.cartb,.seg,.sbx,.bc-pl,.play', cam: 0.08, drift: 1.4, shake: 0.35, pend: 0.25, origin: '50% 0' },
     { sel: '.bc', cam: 0.05, drift: 1.6, shake: 0.3, pend: 0.18, origin: '50% 0' }
   ];
   function gRefresh() {
@@ -204,6 +204,9 @@
       // el 808 responde en todas las secciones, no solo en la portada
       const bt = clamp(Math.max(S.kick, S.sub * 0.6), 0, 1) * m;
       for (const el of D.querySelectorAll('.view.active .h2,.view.active .bc.playing .bc-i,#mi')) el.style.scale = (1 + bt * 0.045).toFixed(4);
+      // botón de licencias: respira siempre y golpea con el 808
+      const lb = D.getElementById('openLicenses');
+      if (lb) lb.style.scale = (1 + (Math.sin(S.t * 2.6) * 0.012 + bt * 0.06) * m).toFixed(4);
       // ecualizadores reales (antes eran decorativos)
       eqT -= dt;
       if (eqT <= 0) { eqT = 0.5; eqs = Array.from(D.querySelectorAll('.eq')).filter(eq => { const card = eq.closest('.bc'); return !card || card.classList.contains('playing'); }); }
