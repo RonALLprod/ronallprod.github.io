@@ -91,6 +91,7 @@ window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function()
    <div class="tools pane st" style="--i:1">
     <label class="sbx"><span data-i="search" data-s="18"></span><input id="f-q" type="search" placeholder="Buscar beat, artista, #tag o bpm:130-150" autocomplete="off" spellcheck="false" aria-label="Buscar"><kbd>/</kbd><button class="clr" id="f-clr" type="button" hidden aria-label="Limpiar búsqueda">×</button></label>
     <div class="fl">
+     <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="chips">Géneros y etiquetas ↓</button>
      <div class="chips" id="chips"></div>
      <div class="fr">
       <div class="sel2"><select id="f-sort" aria-label="Ordenar"><option value="new">Más nuevos</option><option value="pa">Precio ↑</option><option value="pd">Precio ↓</option><option value="bpm">BPM</option><option value="az">A–Z</option></select></div>
@@ -133,12 +134,15 @@ window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function()
  <div class="vl"><span data-i="vol" data-s="18"></span><input class="rng" id="mvl" type="range" min="0" max="100" value="85" aria-label="Volumen"></div>
 </div></div>
 
-<nav class="dock glass" id="dock" aria-label="Principal móvil"><div class="nav"><i class="ind"></i>
- <button class="on" data-go="home" data-i="home" data-s="20"><span>Beats</span></button>
- <button data-go="catalogo" data-i="grid" data-s="20"><span>Catalogo</span></button>
- <button data-go="privado" data-i="lock" data-s="20"><span>Private</span></button>
- <button data-go="contacto" data-i="wa" data-s="20"><span>Contacto</span></button>
-</div></nav>
+<nav class="dock glass" id="dock" aria-label="Principal móvil">
+ <button type="button" id="mobileNavToggle" aria-expanded="false" aria-controls="mobileNavMenu" data-i="menu" data-s="18"><span>Menú</span></button>
+ <div class="mobile-nav-menu" id="mobileNavMenu"><div class="nav"><i class="ind"></i>
+  <button class="on" data-go="home" data-i="home" data-s="20"><span>Beats</span></button>
+  <button data-go="catalogo" data-i="grid" data-s="20"><span>Catalogo</span></button>
+  <button data-go="privado" data-i="lock" data-s="20"><span>Private</span></button>
+  <button data-go="contacto" data-i="wa" data-s="20"><span>Contacto</span></button>
+ </div></div>
+</nav>
 
 <script>
 window.SITE = {
