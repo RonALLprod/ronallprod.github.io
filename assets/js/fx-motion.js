@@ -29,6 +29,7 @@
     { sel: '.btn:not(.license-launch),.ib,.chip,.cartb,.seg,.sbx,.bc-pl,.play', cam: 0.08, drift: 1.4, shake: 0.35, pend: 0.25, origin: '50% 0' },
     { sel: '.bc', cam: 0.05, drift: 1.6, shake: 0.3, pend: 0.18, origin: '50% 0' }
   ];
+  let beatT = 0, beatEls = [];
   function gRefresh() {
     const Hh = innerHeight, Ww = innerWidth, next = new Set(), list = [];
     for (const g of GROUPS) D.querySelectorAll(g.sel).forEach(el => {
@@ -166,6 +167,8 @@
     },
 
     update(dt) {
+      // durante una transición no se toca el DOM: la animación queda entera para el compositor
+      if (root.classList.contains('vt') || root.classList.contains('fz')) return;
       const m = mv(), W = innerWidth, H = innerHeight;
       // reloj animado: las rampas de velocidad lo aceleran/frenan
       S.ts = clamp(1 + tsS.step(dt, 0), 0.32, 3.4);
@@ -207,7 +210,7 @@
 
       // acento de la interfaz por beat (--ac*): transición suave hacia el color de la portada
       {
-        const A = S.acc, T = S.accT, ka = 1 - Math.exp(-dt * 3.2); let ch = false;
+        const A = S.acc, T = S.accT, ka = 1; let ch = false;
         for (const key of ['c', 'l', 'd', 'd2']) for (let i = 0; i < 3; i++) { const d = T[key][i] - A[key][i]; if (Math.abs(d) > 0.05) { A[key][i] += d * ka; ch = true; } else A[key][i] = T[key][i]; }
         if (ch || !M._acc) {
           M._acc = 1; const st = root.style, f = v => v.map(n => Math.round(n)).join(',');
@@ -232,7 +235,7 @@
         const rx = a.rx.step(dt, tx * m), ry = a.ry.step(dt, ty * m);
         const px = c.x * Math.min(W, H) * 0.6, py = c.y * H * 0.6;
         const sc = 1 + c.z * 1.05;
-        const half = el.offsetHeight / 2 + 60;   // eje de giro por encima de la portada
+        if (!a.h || gT <= 0) a.h = el.offsetHeight; const half = a.h / 2 + 60;   // eje de giro por encima de la portada
         el.style.transform = `perspective(1300px) translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) translateY(${-half}px) rotate(${swing.toFixed(5)}rad) translateY(${half}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotate(${(c.r * 0.6).toFixed(5)}rad) scale(${sc.toFixed(4)})`;
         el.__fx = { rot: c.r * 0.6 + swing, scale: sc };
       }
@@ -260,7 +263,8 @@
       }
       // el 808 responde en todas las secciones, no solo en la portada
       const bt = clamp(Math.max(S.kick, S.sub * 0.6), 0, 1) * m;
-      for (const el of D.querySelectorAll('.view.active .h2,.view.active .bc.playing .bc-i,#mi')) if (!el.closest('.license-window')) el.style.scale = (1 + bt * 0.045).toFixed(4);
+      if ((beatT -= dt) <= 0) { beatT = 0.4; beatEls = Array.from(D.querySelectorAll('.view.active .h2,.view.active .bc.playing .bc-i,#mi')); }
+      for (const el of beatEls) el.style.scale = (1 + bt * 0.045).toFixed(4);
       // ecualizadores reales (antes eran decorativos)
       eqT -= dt;
       if (eqT <= 0) { eqT = 0.5; eqs = Array.from(D.querySelectorAll('.eq')).filter(eq => { const card = eq.closest('.bc'); return !card || card.classList.contains('playing'); }); }

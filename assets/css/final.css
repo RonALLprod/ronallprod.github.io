@@ -184,3 +184,7 @@ details[open]>:not(summary){animation:rin .35s cubic-bezier(.2,.8,.2,1)}
 }
 @media(max-width:899px){html:not(#_):not(#__):not(#___) body .mini button:is(#mpv,#mnx){display:grid!important;visibility:visible!important;opacity:1!important}}
 html:has(.dd.open) #fx-glow{opacity:0!important}
+/* rendimiento: lo que no se ve no se calcula */
+.view:not(.active):not(.leave){content-visibility:hidden}
+/* celular: sombras cortas (las de 90px se repintan caro) */
+@media(max-width:899px){html:not(#_):not(#__):not(#___){--e2:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px -6px rgba(0,0,0,.9);--e3:inset 0 1px 0 rgba(255,255,255,.1),0 10px 24px -10px rgba(0,0,0,.95)}}

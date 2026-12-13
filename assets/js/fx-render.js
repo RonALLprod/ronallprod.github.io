@@ -521,7 +521,7 @@ void main(){
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(this.emit.p);
       const U = this.emit.U;
-      if (root.classList.contains('vt') || root.classList.contains('license-window-open')) { this.snap = Math.max(this.snap, 2); return; }
+      if (root.classList.contains('vt') || root.classList.contains('fz') || root.classList.contains('license-window-open')) { this.snap = Math.max(this.snap, 2); return; }
       gl.uniform2f(U.uView, vw, vh);
       let drawn = 0, made = 0;
       const dt = S.dt;
@@ -661,10 +661,12 @@ let pw = 0, ph = 0, fall = 1;
   const grain = { el: null, n: 0 };
   let coverWait = 0, bg = null, glow = null, bgC = null, glowC = null, lost = false, pendingCover = null, firstDraw = true, rsT = 0;
 
+  let vw0 = innerWidth, vh0 = innerHeight;
+  addEventListener('resize', () => { vw0 = innerWidth; vh0 = innerHeight; }, { passive: true });
   const dims = (scale) => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = clamp(Math.round(innerWidth * scale * (0.75 + 0.25 * dpr)), 320, 1400);
-    return [W, Math.max(180, Math.round(W * innerHeight / Math.max(1, innerWidth)))];
+    const W = clamp(Math.round(vw0 * scale * (0.75 + 0.25 * dpr)), 320, 1400);
+    return [W, Math.max(180, Math.round(W * vh0 / Math.max(1, vw0)))];
   };
   function sizeAll() {
     const T = Q.tier;
@@ -778,7 +780,8 @@ let pw = 0, ph = 0, fall = 1;
       sizeAll();
       // durante el cambio de sección o con licencias abiertas el fondo va a media cadencia
       this.n = (this.n || 0) + 1;
-      if (!(root.classList.contains('vt') || root.classList.contains('license-window-open')) || this.n % 3 === 0 || firstDraw) bg.draw();
+      const busy = root.classList.contains('vt') || root.classList.contains('fz');
+      if (firstDraw || !(busy || (root.classList.contains('license-window-open') && this.n % 3))) bg.draw();
       if (glow) { try { glow.draw(); } catch (e) { console.warn('[RONALL FX] glow:', e && e.message); glow = null; glowC && glowC.remove(); root.classList.add('fx-noglow'); } }
       if (firstDraw && (bg.cur || ++coverWait > 100)) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
     }
