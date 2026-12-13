@@ -14,9 +14,9 @@
   const DEF = {
     contrast: 1.016,
     line: 0.0425,
-    shadow: 1,
-    shadowY: 3,
-    shadowBlur: 15.3,
+    shadow: 1.16,
+    shadowY: 4,
+    shadowBlur: 18,
     redGlow: 1.29,
     redSize: 0.84,
     redSpread: 1.29,
@@ -28,8 +28,8 @@
     titleShadowBlur: 14,
     btnBloom: 2,
     btnSpeed: 1.387,
-    imgVig: 0.635,
-    imgVigSize: 0.725,
+    imgVig: 0.76,
+    imgVigSize: 0.70,
     imgBloom: 0.8,
     imgBloomRadius: 1,
     elDrift: 1.8,
@@ -84,7 +84,9 @@
     titleE: 0,                                 // energía del título (entrada de beat)
     mix: 1,                                    // crossfade del fondo
     px: 0, py: 0,                              // puntero suavizado (-1..1)
-    playing: false
+    playing: false,
+    acc:  { c: [224, 42, 51], l: [242, 83, 92], d: [52, 9, 15], d2: [112, 18, 27] },
+    accT: { c: [224, 42, 51], l: [242, 83, 92], d: [52, 9, 15], d2: [112, 18, 27] }
   };
 
   /* ── Matemática ── */

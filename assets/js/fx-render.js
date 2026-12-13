@@ -203,8 +203,8 @@ void main(){
   vec4 e=texture(uE,uv);
   vec3 x=e.rgb*uSelf*step(.5,e.a)+bl;
   float m=max(x.r,max(x.g,x.b));
-  x*=m>1e-4?(1.-exp(-m))/m:1.;
-  x=pow(x,vec3(uGamma));
+  if(m>1e-4)x*=pow(1.-exp(-m),uGamma)/m; // tonemap escalar: conserva el tono del emisor, especialmente los rojos
+
   o=vec4(x,1.);
 }`;
 
@@ -318,7 +318,7 @@ void main(){
      chrome:true → fuera del escenario (rail, barra, dock), sin recorte; rs:true → tamaño tomado del rectángulo (escalas) */
   const RULES = [
     { sel: '.art img', mode: 0, gain: 1.15, react: 'img' },
-    { sel: '.bc-i img', mode: 0, gain: 0.85, react: 'img' },
+    { sel: '.bc-i img', mode: 0, gain: 0.62, react: 'img' },
     { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.5, react: 'title', follow: true },
     { sel: '.view .h2,.sec-h', mode: 2, gain: 0.42, react: 'title' },
     { sel: '.license-window h2,.license-window .window-mark span,.license-window .window-foot span', mode: 2, gain: 0.54, react: 'title' },
@@ -674,7 +674,8 @@ let pw = 0, ph = 0, fall = 1;
   /* ajustes de página: contraste, línea de los contenedores, sombras y HDR de las imágenes */
   FX.look = () => {
     const st = root.style;
-    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--red', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--ivg', cfg.imgVig); st.setProperty('--ivs', cfg.imgVigSize); st.setProperty('--bbl', cfg.btnBloom); st.setProperty('--bsp', Math.max(0.05, cfg.btnSpeed)); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
+    st.setProperty('--ac', S.acc.c.join(',')); st.setProperty('--ac-l', S.acc.l.join(',')); st.setProperty('--ac-d', S.acc.d.join(',')); st.setProperty('--ac-d2', S.acc.d2.join(','));
+    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1.5, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--redk', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--ivg', cfg.imgVig); st.setProperty('--ivs', cfg.imgVigSize); st.setProperty('--bbl', cfg.btnBloom); st.setProperty('--bsp', Math.max(0.05, cfg.btnSpeed)); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
     st.filter = '';
     let svg = D.getElementById('fx-svg');
     if (!svg) {
@@ -776,19 +777,84 @@ let pw = 0, ph = 0, fall = 1;
   };
   let lastCoverImg = null;
 
-  /* Portada → fondo cinematográfico */
+  /* Acento del catálogo: promedio circular del matiz de la portada, con magentas llevados a rojo de marca. */
+  const ACCENT_KEYS = ['c', 'l', 'd', 'd2'];
+  const hslToRgb = (h, s, l) => {
+    const a = s * Math.min(l, 1 - l);
+    const f = n => {
+      const k = (n + h / 30) % 12;
+      return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+    };
+    return [f(0), f(8), f(4)];
+  };
+  const accentFrom = img => {
+    let sx = 0, sy = 0, weight = 0;
+    try {
+      const canvas = D.createElement('canvas');
+      canvas.width = canvas.height = 28;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('canvas 2D no disponible');
+      ctx.drawImage(img, 0, 0, 28, 28);
+      const px = ctx.getImageData(0, 0, 28, 28).data;
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b), chroma = max - min;
+        const light = (max + min) * 0.5, alpha = px[i + 3] / 255;
+        if (alpha < 0.25 || chroma < 0.055 || light < 0.12 || light > 0.88) continue;
+        const sat = chroma / Math.max(0.001, 1 - Math.abs(2 * light - 1));
+        if (sat < 0.16) continue;
+        let hue;
+        if (max === r) hue = ((g - b) / chroma) % 6;
+        else if (max === g) hue = (b - r) / chroma + 2;
+        else hue = (r - g) / chroma + 4;
+        hue = (hue * 60 + 360) % 360;
+        if (hue >= 300 && hue < 356) hue = 355; // magenta/rosa → rojo profundo, nunca rosa
+        const w = Math.pow(sat, 1.35) * Math.pow(chroma, 1.1) * alpha * Math.max(0.12, 1 - Math.abs(light - 0.48) * 1.35);
+        const rad = hue * Math.PI / 180;
+        sx += Math.cos(rad) * w; sy += Math.sin(rad) * w; weight += w;
+      }
+    } catch (e) { /* portada remota sin permiso canvas: se conserva el rojo de marca */ }
+    let hue = 355;
+    if (weight > 0.32) hue = (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360;
+    if (hue >= 300 && hue < 356) hue = 355;
+    return {
+      c: hslToRgb(hue, 0.76, 0.43),
+      l: hslToRgb(hue, 0.78, 0.60),
+      d: hslToRgb(hue, 0.72, 0.115),
+      d2: hslToRgb(hue, 0.72, 0.235)
+    };
+  };
+  const writeAccent = palette => {
+    for (const key of ACCENT_KEYS) {
+      S.acc[key] = palette[key].slice();
+      S.accT[key] = palette[key].slice();
+    }
+    root.style.setProperty('--ac', palette.c.join(','));
+    root.style.setProperty('--ac-l', palette.l.join(','));
+    root.style.setProperty('--ac-d', palette.d.join(','));
+    root.style.setProperty('--ac-d2', palette.d2.join(','));
+  };
+  let coverSeq = 0;
+
+  /* Portada → fondo cinematográfico y tono de interfaz, también cuando WebGL está desactivado. */
   FX.scene = {
     setCover(url) {
       if (!url) return;
+      const seq = ++coverSeq;
       root.style.setProperty('--fx-cover', `url("${url}")`);
       const img = new Image(); img.decoding = 'async';
       img.onload = () => {
+        if (seq !== coverSeq) return;
         lastCoverImg = img;
+        const palette = accentFrom(img);
+        for (const key of ACCENT_KEYS) S.accT[key] = palette[key].slice();
+        if (!FX.on || root.classList.contains('fx-off')) writeAccent(palette);
         if (!bg) { pendingCover = img; return; }
         const had = !!bg.cur;
         try { bg.setCover(img); } catch (e) { console.warn('[RONALL FX] portada:', e && e.message); return; }
         if (had && FX.motion) FX.motion.beatChange();
       };
+      img.onerror = () => {};
       img.src = url;
     }
   };

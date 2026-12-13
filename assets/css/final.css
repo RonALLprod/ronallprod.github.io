@@ -132,3 +132,34 @@ html body .license-window .lic.sel .radio{animation:license-radio-pop .42s cubic
 }
 html.rm body .license-launch:is(#openLicenses,#bp-openLicenses){animation:none!important;translate:0 0!important}
 html.rm body .license-layer.is-open .license-window-body .lic .ln,html.rm body .license-layer.is-open .license-window-body .lic .lp,html.rm body .license-layer.is-open .license-window-body .lic :is(.lf,.ld),html.rm body .license-layer.is-open .license-window-body .tot,html.rm body .license-layer.is-open .license-window-body .buy .trust,html.rm body .license-layer.is-open .license-window-body .buy .btn{animation:none!important}
+
+
+/* RONALL responsive pass: portada → información → acciones, sin columnas estrechas. */
+@media(max-width:899px){
+  html body #v-home .hero{
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
+    align-content:center;align-items:center;justify-items:stretch;
+    gap:clamp(10px,1.8vh,18px);min-height:0;width:100%;
+  }
+  html body #v-home .art-w{
+    order:-1;grid-row:1;justify-self:center;align-self:center;
+    width:min(76vw,min(34dvh,305px));max-width:100%;margin:0 auto;
+  }
+  html body #v-home .info{
+    grid-row:2;width:100%;min-width:0;max-width:100%;
+    justify-self:stretch;align-self:center;align-items:center;
+    text-align:center;margin:0;
+  }
+  html body #v-home .info>*{max-width:100%;min-width:0}
+  html body #v-home h1{max-width:100%;text-wrap:balance}
+  html body #v-home .meta,html body #v-home .tgs,html body #v-home .acts{
+    justify-content:center;flex-wrap:wrap;
+  }
+  html body #v-home .acts .license-launch{flex:1 1 100%;max-width:min(400px,100%)}
+}
+@media(max-width:560px){
+  html body #v-home .art-w{width:min(74vw,min(34dvh,285px))}
+  html body #v-home .info{gap:clamp(8px,1.6vh,12px)}
+  html body #v-home .info h1{font-size:clamp(35px,10.4vw,48px);line-height:.94}
+  html body #v-home .acts{gap:9px}
+}

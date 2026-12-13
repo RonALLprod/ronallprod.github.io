@@ -73,7 +73,7 @@ html body .art::after{border-radius:var(--cut) 10px var(--cut) 10px}
 html body .art.flare::after{animation:ronFlare 1.4s var(--soft)}
 @keyframes ronFlare{from{background-position:130% 0;opacity:1}to{background-position:-30% 0;opacity:1}}
 html body .art img.swap{animation:ronArtIn 1.4s var(--soft)}
-@keyframes ronArtIn{from{opacity:0;transform:scale(1.18) rotate(-3deg);filter:grayscale(1) blur(26px)}}
+@keyframes ronArtIn{from{opacity:0;transform:scale(1) rotate(-1deg);filter:grayscale(1) blur(26px)}}
 
 html body .art-w::after{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
