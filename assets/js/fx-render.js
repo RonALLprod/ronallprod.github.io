@@ -330,7 +330,6 @@ void main(){
     { sel: '.bc-b h3', mode: 2, gain: 0.4, react: 'ui' },
     { sel: '.lnk,.bc-go,.foot a', mode: 2, gain: 0.32, react: 'ui' },
     { sel: '#mq span', mode: 2, gain: 0.42, react: 'ui' },
-    { sel: '.license-launch', mode: 1, color: [1, 0.05, 0.1], gain: 0.85, react: 'ui' },
     { sel: '.play', mode: 1, color: [1, 1, 1], gain: 0.3, react: 'ui', circle: true },
     { sel: '.btn.fill,.chip.on,.cnt', mode: 1, color: 'auto', gain: 0.42, react: 'ui' },
     { sel: '.ib svg,.cartb svg,.nav svg,.dock svg,.btn:not(.fill) svg,.sbx svg', mode: 2, svg: true, gain: 0.46, react: 'ui' },
