@@ -126,7 +126,7 @@ void main(){
   col=mix(vec3(luma(col)),col,uSat);
   col*=uBright;
   float sw=dot(p,vec2(.8,.6))-uSweep;
-  col+=vec3(exp(-sw*sw*7.)*(.010+.085*uAud.z+.016*uAud.w));
+  col+=vec3(exp(-sw*sw*7.)*(.008+.075*uAud.y+.03*uAud.x));   // solo graves (sub/kick): agudos y energía no hacen flash
   col*=mix(1.,smoothstep(1.25,.2,length(vUv-.5)*2.),clamp(uVig,0.,1.));
   col*=1.+uFlash*1.5+uAud.x*.5+uAud.y*.22;
   o=vec4(col,1.);
@@ -352,7 +352,7 @@ void main(){
       this.emit = prog(gl, VS_QUAD, FS_EMIT); this.comp = prog(gl, VS_FULL, FS_COMP_GLOW);
       this.E = null; this.items = new Map(); this.texCache = new Map(); this.viewEls = new WeakMap();
       this.stage = D.getElementById('main'); this.shown = true; this.idleN = 0;
-      this.lastModal = null; this.snap = 0;
+      this.lastModal = null; this.snap = 0; this.gm = 1;
     }
     resize(W, H, levels) { this.alloc(W, H, levels); freeFbo(this.gl, this.E); this.E = mkFbo(this.gl, W, H); }
 
@@ -525,6 +525,9 @@ void main(){
       gl.uniform2f(U.uView, vw, vh);
       let drawn = 0;
       const dt = S.dt;
+      // el glow se retira rápido al empezar un cambio de sección y vuelve despacio cuando la nueva ya se asentó: nunca queda superpuesto
+      const trans = root.classList.contains('vt') || !!D.querySelector('.view.leave');
+      this.gm += ((trans ? 0 : 1) - this.gm) * (1 - Math.exp(-dt * (trans ? 18 : 2.6)));
       const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
       const zi = modal ? 240 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
       if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 4; this.scan(true); }
@@ -559,7 +562,7 @@ void main(){
         const act = !v || v.classList.contains('active');
         if (!act && vis) it.a *= Math.exp(-dt * 14);   // vista saliente: fundido corto
         if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 7 : 14)));
-        if (!rect || it.a < 0.01) continue;
+        if (!rect || it.a < 0.01 || this.gm < 0.004) continue;
         const r = it.r; scissor((r.chrome || it.ch) ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
         if (r.mode === 0 || r.mode === 4) {
@@ -634,7 +637,7 @@ let pw = 0, ph = 0, fall = 1;
         gl.uniform1f(U.uRot, rot); gl.uniform1i(U.uMode, r.mode); gl.uniform3f(U.uColor, color[0], color[1], color[2]);
         const redK = (color[0] > 1.6 * Math.max(color[1], color[2], 1e-3) && color[0] > 0.3) ? cfg.redGain : 1;
         gl.uniform1f(U.uGain, r.gain * cfg.glow * boost * redK * (r.mode === 4 ? cfg.imgBloom : 1)); gl.uniform1f(U.uThr, cfg.thr); gl.uniform1f(U.uKnee, cfg.knee);
-        const A0 = it.a * it.a * (3 - 2 * it.a) * (it.op === undefined ? 1 : it.op); gl.uniform1f(U.uAlpha, A0); gl.uniform1f(U.uRadius, radius * sc);
+        const A0 = it.a * it.a * (3 - 2 * it.a) * (it.op === undefined ? 1 : it.op) * this.gm; gl.uniform1f(U.uAlpha, A0); gl.uniform1f(U.uRadius, radius * sc);
         gl.uniform1f(U.uSheen, r.react === 'img' ? 0.9 : 0); gl.uniform1f(U.uSheenPos, ((S.tA * 0.06 + it.seed) % 1.6) - 0.3 + S.px * 0.12);
         if (it.pt && r.mode === 0) {
           const xe = it.xf * it.xf * (3 - 2 * it.xf);

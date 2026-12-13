@@ -24,7 +24,7 @@
       const words = value.split(' ').map(word => {
         const chars = [...word].map(char => {
           const n = index++;
-          return `<span class="l" style="--i:${n}">${esc(char)}</span>`;
+          return `<span class="l" style="--i:${n}" data-c="${esc(char)}">${esc(char)}</span>`;
         }).join('');
         return `<span class="w">${chars}</span>`;
       }).join(' ');

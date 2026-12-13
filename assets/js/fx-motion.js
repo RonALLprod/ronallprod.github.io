@@ -131,8 +131,7 @@
     },
     snare(h, r = 1) {
       const s = clamp(h.s * r, 0, 1), m = mv();
-      S.pop = Math.max(S.pop, s * 0.32);
-      S.flash = Math.max(S.flash, s * 0.10);
+      S.pop = Math.max(S.pop, s * 0.32);   // la caja no hace flash del fondo: solo los graves
       const a = rnd(0, TAU); shakes.push({ ax: Math.cos(a) * 0.0011 * s * cfg.shake * m, ay: Math.sin(a) * 0.0011 * s * cfg.shake * m, ar: 0, f: 22, tau: 0.09, t: 0, p: rnd(0, TAU), p2: rnd(0, TAU) });
       if (shakes.length > 10) shakes.shift();
     },
@@ -226,7 +225,7 @@
       S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
       S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
       if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.9);
-      if (swellT < 1) { swellT = Math.min(1, swellT + dt / 1.9); const e = Math.sin(Math.PI * swellT) ** 2; S.flash = Math.max(S.flash, e * 0.2); S.pop = Math.max(S.pop, e * 0.38); S.titleE = Math.max(S.titleE, e * 0.75); }
+      if (swellT < 1) { swellT = Math.min(1, swellT + dt / 1.9); const e = Math.sin(Math.PI * swellT) ** 2; S.pop = Math.max(S.pop, e * 0.38); S.titleE = Math.max(S.titleE, e * 0.75); }
       // ondulación del título: la amplitud respira con el beat
       wvT -= dt; if (wvT <= 0) { wvT = 0.5; wvEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl')); }
       if (wvEls.length) { const v = (0.11 + S.titleE * 0.08 + S.kick * 0.07).toFixed(3) + 'em'; if (v !== wvV) { wvV = v; const k = (S.kick * 0.5 + S.titleE * 0.4).toFixed(3); for (const e of wvEls) { e.style.setProperty('--wa', v); e.style.setProperty('--wk', k); } } }
