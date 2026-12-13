@@ -44,6 +44,7 @@
     for (const a of arts) { const im = a.el.querySelector('img'); if (im) a.el.style.setProperty('--ar', getComputedStyle(im).borderTopLeftRadius); }
   }
   const target = { x: 0, y: 0 };
+  let wvT = 0, wvEls = [], wvV = '';
   let punch = 0, pa = 0, pv = 0, side = 1;   // golpe instantáneo y péndulo (ángulo, velocidad)
 
   addEventListener('pointermove', e => {
@@ -113,7 +114,7 @@
       const m = mv(), W = innerWidth, H = innerHeight;
       // reloj animado: las rampas de velocidad lo aceleran/frenan
       S.ts = clamp(1 + tsS.step(dt, 0), 0.32, 3.4);
-      tIdle += dt * S.ts * cfg.drift;
+      tIdle += dt * (1 + (S.ts - 1) * 0.2) * cfg.drift * 0.75;   // deriva más lenta y casi sin acelerarse con las rampas (sin tirones)
       const zS = zoomS.step(dt, 0), rS = rollS.step(dt, 0);
       S.tA += dt * S.ts;
 
@@ -123,8 +124,8 @@
 
       // cámara en mano: tres octavas de ruido suave
       const dr = cfg.drift * m;
-      let x = fbm(tIdle * 0.36) * 0.038 * dr, y = fbm(tIdle * 0.29 + 50) * 0.030 * dr, r = fbm(tIdle * 0.21 + 99) * 0.013 * dr;
-      let z = fbm(tIdle * 0.16 + 7) * 0.036 * dr;
+      let x = fbm(tIdle * 0.36) * 0.038 * dr, y = fbm(tIdle * 0.29 + 50) * 0.030 * dr, r = fbm(tIdle * 0.21 + 99) * 0.010 * dr;
+      let z = fbm(tIdle * 0.16 + 7) * 0.026 * dr;
       let shx = 0, shy = 0;
       for (let i = shakes.length - 1; i >= 0; i--) {
         const s = shakes[i]; s.t += dt;
@@ -150,6 +151,9 @@
       S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
       S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
       if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.15);
+      // ondulación del título: la amplitud respira con el beat
+      wvT -= dt; if (wvT <= 0) { wvT = 0.5; wvEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl')); }
+      if (wvEls.length) { const v = (0.06 + S.titleE * 0.05 + S.kick * 0.035).toFixed(3) + 'em'; if (v !== wvV) { wvV = v; for (const e of wvEls) e.style.setProperty('--wa', v); } }
 
       // ── DOM: portada con inclinación 3D + paralaje ──
       for (const a of arts) {
@@ -198,7 +202,7 @@
   FX.mods.push(M);
   (window.__fxTilt || []).forEach(el => M.tilt(el)); window.__fxTilt = [];
 
-  /* Atajos para probar/ajustar a mano (también los usa el panel ?fx=debug) */
+  /* Atajos para probar/ajustar a mano  */
   FX.test = {
     hit(s = 1, hz = 55, len = 0.5) { M.hit({ s, hz, len }, 1); },
     big() { M.hit({ s: 1, hz: 44, len: 0.9 }, 1); },

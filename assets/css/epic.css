@@ -158,3 +158,22 @@ html.lite body .scene::after{display:none}
 .art-fl{position:absolute;z-index:3;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .12s;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.4) 50%,transparent 72%);mix-blend-mode:screen}
 @media(max-width:680px){#hud{inset:7px}#hud .tc{display:none}#hud .c{width:14px;height:14px}#v-home::before{top:8rem;font-size:22vw}}
 @media not all{#hud .dot{animation:none!important;transition:none!important}.scene .leak{transition:none!important}}
+
+/* ── Título: ondulación por letras (la amplitud --wa respira con el beat) ── */
+@keyframes ronWave{0%,100%{translate:0 0}50%{translate:0 calc(var(--wa,.06em)*-1)}}
+@keyframes ronSway{from{rotate:-.5deg}to{rotate:.5deg}}
+html body h1.swap .l{animation:
+  ronLetter 1.25s var(--soft) calc(var(--i)*42ms) backwards,
+  ronSway 9s ease-in-out calc(var(--i)*-.55s) infinite alternate,
+  ronWave 3.6s ease-in-out calc(var(--i)*-.26s) infinite}
+html.lite body h1.swap .l{animation:ronLetter 1.25s var(--soft) calc(var(--i)*42ms) backwards}
+html.rm body h1.swap .l{animation:none}
+html body h1 .l{transition:scale .35s var(--soft)}
+html body h1.swap .l:hover{scale:1.1}
+
+/* invitación a activar avisos de beats */
+.nfa{position:fixed;left:50%;bottom:calc(var(--mini,0px) + var(--dock,0px) + 90px);z-index:140;width:min(440px,calc(100vw - 28px));transform:translate(-50%,18px);opacity:0;pointer-events:none;display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:14px 16px;border-radius:20px;background:rgba(14,14,14,.92);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.16);transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.2,1)}
+.nfa.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.nfa b{display:block;font-size:13px}
+.nfa small{display:block;opacity:.7;margin-top:3px;font-size:11.5px;line-height:1.35}
+@media(max-width:560px){.nfa{grid-template-columns:1fr 1fr}.nfa>div{grid-column:1/-1}}

@@ -10,35 +10,69 @@
   const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
 
-  /* ── Ajustes (se pueden mover en vivo con ?fx=debug) ── */
+  /* ── Ajustes definitivos ── */
   const DEF = {
-    contrast: 1.016, line: 0.0425, shadow: 1, shadowY: 3, shadowBlur: 4.5, redGlow: 0.765, redSize: 1, redSpread: 1, redGain: 1, btnTex: 0.5, btnPower: 0.7, titleShadow: 1, titleShadowY: 6, titleShadowBlur: 14, btnBloom: 0.8, btnSpeed: 1, imgVig: 0.55, imgVigSize: 0.5, imgBloom: 0.8, imgBloomRadius: 1, elDrift: 1, elShake: 1, elPend: 1, bgVig: 0.77, imgGray: 0.92, hdr: 0.86, hdrRadius: 2.365, hdrSat: 1.08,
-    punch: 1.035, release: 0.22, shakeSpeed: 0.5295, pendulum: 1, pendSpeed: 1.3115, pendDamp: 0.09,
-    bgBright: 0.09, bgBlur: 0.21, bgSat: 0.234, bgZoom: 0.9, bgY: 0.12, bgRadius: 0.3, glowRadius: 0.075,
-    bloom: 0,      // intensidad del bloom del fondo
-    glow: 1.29,       // intensidad del glow sobre imágenes y textos
-    thr: 0,       // umbral de extracción (lineal, canal máximo)
-    knee: 1.326,      // suavidad del umbral
-    selfGlow: 1,  // realce HDR de las luces dentro de la propia imagen
-    wide: 1.4115,       // peso de los lóbulos anchos del bloom
-    bg: 1.375,        // brillo del fondo
-    exposure: 1.912,
-    react: 1.1,      // reactividad global al audio
+    contrast: 1.016,
+    line: 0.0425,
+    shadow: 1,
+    shadowY: 3,
+    shadowBlur: 15.3,
+    redGlow: 1.29,
+    redSize: 0.84,
+    redSpread: 1.29,
+    redGain: 1,
+    btnTex: 0.465,
+    btnPower: 1.305,
+    titleShadow: 1,
+    titleShadowY: 4.5,
+    titleShadowBlur: 14,
+    btnBloom: 2,
+    btnSpeed: 1.387,
+    imgVig: 0.635,
+    imgVigSize: 0.725,
+    imgBloom: 0.8,
+    imgBloomRadius: 1,
+    elDrift: 1.8,
+    elShake: 0,
+    elPend: 1.11,
+    bgVig: 0.82,
+    imgGray: 0.945,
+    hdr: 1.4,
+    hdrRadius: 2.365,
+    hdrSat: 1.08,
+    punch: 1.65,
+    release: 0.22,
+    shakeSpeed: 0.4275,
+    pendulum: 2.6,
+    pendSpeed: 0.85,
+    pendDamp: 0.0848,
+    bgBright: 0.075,
+    bgBlur: 0.36,
+    bgSat: 0.132,
+    bgZoom: 0.9,
+    bgY: 0.12,
+    bgRadius: 0.3,
+    glowRadius: 0.075,
+    bloom: 0.075,
+    glow: 1.32,
+    thr: 0,
+    knee: 1.20275,
+    selfGlow: 0.37,
+    wide: 1.5935,
+    bg: 1.375,
+    exposure: 2,
+    react: 1.35,
     shake: 2.055,
     zoom: 3,
-    drift: 1.47,      // deriva de cámara en reposo
-    ramp: 2.175,       // rampas de velocidad
-    ca: 0.405,         // aberración cromática (solo bordes)
-    grain: 1.035,
+    drift: 1.4,
+    ramp: 2.205,
+    ca: 0.705,
+    grain: 0.255,
     vignette: 2,
-    mblur: 3,
-    lead: 0.12      // anticipación (s) para compensar latencia de salida
+    mblur: 0,
+    lead: 0.12
   };
   const cfg = Object.assign({}, DEF);
-  try {
-    const sv = JSON.parse(localStorage.getItem('ronFxCfg') || 'null');
-    if (sv && typeof sv === 'object') for (const k in DEF) if (typeof sv[k] === 'number') cfg[k] = sv[k];
-  } catch (e) {}
 
   /* ── Estado compartido por audio, movimiento y render ── */
   const S = {
@@ -66,7 +100,8 @@
   const NT = new Float32Array(512);
   for (let i = 0; i < 512; i++) NT[i] = Math.random() * 2 - 1;
   const vn = x => { const i = Math.floor(x), f = x - i, u = f * f * f * (f * (f * 6 - 15) + 10); return NT[i & 511] + (NT[(i + 1) & 511] - NT[i & 511]) * u; };
-  const fbm = x => vn(x) * 0.6 + vn(x * 2.13 + 31.7) * 0.3 + vn(x * 4.7 + 9.1) * 0.1;
+  // suma de senos de frecuencias inconmensurables: continua, sin paradas en los nodos (el ruido de valor se sentía raro)
+  const fbm = x => 0.55 * Math.sin(x * 1.9 + 0.7) + 0.3 * Math.sin(x * 3.1 + 2.3) + 0.15 * Math.sin(x * 5.3 + 4.1);
 
   /* ── Calidad adaptativa ── */
   const TIERS = {

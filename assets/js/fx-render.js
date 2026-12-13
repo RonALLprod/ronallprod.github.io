@@ -395,6 +395,7 @@ void main(){
       let n;
       while ((n = walk.nextNode())) {
         const c = getComputedStyle(n.parentElement);
+        const wy = c.translate && c.translate !== 'none' ? (parseFloat(c.translate.split(' ')[1]) || 0) : 0;   // la ondulación de letras no se hornea en el glow
         x.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
         const asc = x.measureText('Hg').fontBoundingBoxAscent || parseFloat(c.fontSize) * 0.85;
         for (let i = 0; i < n.data.length; i++) {
@@ -402,7 +403,7 @@ void main(){
           range.setStart(n, i); range.setEnd(n, i + 1);
           const r = range.getClientRects()[0]; if (!r) continue;
           const ch = c.textTransform === 'uppercase' ? n.data[i].toUpperCase() : n.data[i];
-          x.fillText(ch, (r.left - er.left) * w / er.width, (r.top - er.top) * h / er.height + asc);
+          x.fillText(ch, (r.left - er.left) * w / er.width, (r.top - er.top - wy) * h / er.height + asc);
         }
       }
       el.style.rotate = turn;
@@ -437,7 +438,7 @@ void main(){
           seen.add(k);
           let it = this.items.get(k);
           if (!it && this.items.size >= MAXITEMS) return;
-          if (!it) { it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: el.closest('.view') }; this.items.set(k, it); }
+          if (!it) { it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: el.closest('.view'), ch: !!el.closest('.rail,.dock,.mini,.nav,.cartb,.brand') }; this.items.set(k, it); }
           if (force) it.key = '';
         });
       });
@@ -448,6 +449,18 @@ void main(){
       this.tick = (this.tick || 0) + 1;
       const gl = this.gl, W = this.W, H = this.H, vw = innerWidth, vh = innerHeight;
       const st = { left: 0, top: 0, right: vw, bottom: vh };
+      // el contenido no debe brillar por encima de la barra, el dock ni el reproductor (interposición): se recorta al área libre
+      if (!this.bnd || !(this.tick % 3)) {
+        let top = 0, bot = vh;
+        for (const e of [D.getElementById('top'), D.getElementById('dock'), D.querySelector('.mini')]) {
+          if (!e) continue;
+          const bb = e.getBoundingClientRect();
+          if (bb.height <= 0 || bb.bottom <= 0 || bb.top >= vh) continue;
+          if (bb.top > vh * 0.5) bot = Math.min(bot, bb.top); else if (bb.bottom < vh * 0.5) top = Math.max(top, bb.bottom);
+        }
+        this.bnd = { top, bot };
+      }
+      st.top = this.bnd.top; st.bottom = this.bnd.bot;
       // 1 · emisores → buffer HDR
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.E.f); gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -469,7 +482,7 @@ void main(){
         let rect = null;
         if (vis) {
           rect = el.getBoundingClientRect();
-          if (rect.width < 4 || rect.height < 4 || rect.bottom < st.top - 260 || rect.top > st.bottom + 260 || rect.right < -260 || rect.left > vw + 260) rect = null;
+          if (rect.width < 4 || rect.height < 4 || rect.bottom < -260 || rect.top > vh + 260 || rect.right < -260 || rect.left > vw + 260) rect = null;
         }
         if (rect && (modal || it.op === undefined || ((this.tick + it.seed * 5) | 0) % 4 === 0)) {   // el glow sigue la opacidad de la entrada (reveal)
           const an = el.closest('.st,.rvb,.rv,.reveal,.bc,.mini,.license-window,.drawer'); const o = an ? parseFloat(getComputedStyle(an).opacity) : 1; it.op = isNaN(o) ? 1 : o;
@@ -479,7 +492,7 @@ void main(){
         if (this.snap > 0) it.a = rect ? 1 : 0;
         else if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 3.2 : 14)));
         if (!rect || it.a < 0.01) continue;
-        const r = it.r; scissor(r.chrome ? 0 : 1);
+        const r = it.r; scissor((r.chrome || it.ch) ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
         if (r.mode === 0 || r.mode === 4) {
           tex = this.imgTex(el); if (!tex) continue;
@@ -687,9 +700,6 @@ let pw = 0, ph = 0, fall = 1;
       FX.look();
       FX.mods.push(R);
       FX.start();
-      if (new URLSearchParams(location.search).get('fx') === 'debug') {
-        const s = D.createElement('script'); s.src = (root.dataset.root || '') + 'assets/js/fx-debug.js?v=' + (window.__FXV || '1'); D.head.appendChild(s);
-      }
     } catch (e) { FX.off(e && e.message); }
   };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
