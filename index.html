@@ -1118,8 +1118,10 @@ const card = (b, i) => {
 <div class="bc-b"><h3>${esc(b.name)}</h3><p>${sub(b)}</p><div class="bc-f"><span class="bc-pr">${from != null ? `<small>Desde</small>${money(from)}` : '<small>Vendido</small>'}</span><span class="bc-go">Abrir →</span></div></div></article>`;
 };
 function drawMore() {
-  const o = beats.filter(b => !cur || b.id !== cur.id);
-  $('#moreS').hidden = !o.length; more.innerHTML = o.map(card).join('');
+  // El bloque "Más beats" queda fuera de la vista en este layout de una sola portada.
+  // No generar una segunda copia de todas las tarjetas evita trabajo de DOM y del escáner FX.
+  $('#moreS').hidden = true;
+  more.textContent = '';
   indexCards();
 }
 function draw() {
