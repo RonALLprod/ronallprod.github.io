@@ -11,7 +11,7 @@
 /* acabado: viñeta suave y grano fino a resolución real */
 #fx-vig{position:fixed;inset:0;z-index:86;pointer-events:none;
   background:radial-gradient(120% 95% at 50% 46%,transparent 58%,rgba(0,0,0,.34) 100%)}
-#fx-grain{position:fixed;inset:-192px;z-index:201;pointer-events:none;opacity:min(.7,calc(var(--grain,1)*.05));mix-blend-mode:hard-light;background-size:192px 192px}
+#fx-grain{position:fixed;inset:-192px;z-index:201;pointer-events:none;opacity:min(.9,calc(var(--grain,1)*.16));will-change:transform;background-size:192px 192px}
 
 /* ── con el motor activo se retira la escena antigua (orbes, líneas de escaneo, capas de portada) ── */
 html.fx-want:not(.fx-off) .scene{background:#000!important}
@@ -56,8 +56,6 @@ html.fx-want:not(.fx-off):not(#_) .ring .rp{filter:none!important}
 html.fx-want:not(.fx-off):not(#_) :is(.rail,.dock,.mini,.glass,.pane,.buy,.priv,.bc,.lic:not(.on):not(.sel),.ci,.drawer,.license-window,.license-window-head,.ldet,.btn:not(.fill),.ib,.cartb,.chip:not(.on),.seg,.sbx,.fm input){border-color:rgba(255,255,255,var(--line-a,.07))!important}
 /* HDR tipo Photoshop en portadas y miniaturas */
 html.fx-hdr:not(.fx-off):not(#_) .art img{filter:grayscale(var(--gray,.92)) contrast(1.18) brightness(.98) url(#fx-hdr)!important}
-html.fx-hdr:not(.fx-off):not(#_) .bc-i img{filter:grayscale(var(--gray,.92)) contrast(1.12) url(#fx-hdr)!important}
-html.fx-hdr:not(.fx-off):not(#_) :is(.ci img,.tk img){filter:grayscale(var(--gray,.92)) url(#fx-hdr)!important}
 
 /* botón de licencias: camuflaje BAPE oscuro; la textura se desliza con transform (barato, sin repintar) y el rojo vivo lleva un bloom ya difuminado */
 html.fx-want:not(.fx-off):not(#_) .acts{flex-wrap:wrap}
