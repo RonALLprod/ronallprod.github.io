@@ -62,11 +62,11 @@
     update(dt) {
       const P = window.RON && window.RON.P, a = P && P.audio;
       if (!a) return;
-      const src = a.currentSrc || a.src || '', id = P.cur && P.cur.id;
-      // P.cur cambia ANTES de que termine la descarga del siguiente blob. No asociar el src
-      // antiguo al ID nuevo: el reproductor marca el blob cuando realmente lo asigna al audio.
-      const sourceId = a.dataset.fxBeatId || '';
-      const readySrc = id && sourceId === String(id) && src.startsWith('blob:') ? src : '';
+      const src = a.src || a.currentSrc || '', id = P.cur && P.cur.id;
+      // P.cur cambia ANTES de terminar la descarga del siguiente blob. Solo analizar cuando
+      // el reproductor ya asoció al elemento el ID y la URL exacta del nuevo blob.
+      const sourceId = a.dataset.fxBeatId || '', sourceUrl = a.dataset.fxBeatSrc || '';
+      const readySrc = id && sourceId === String(id) && sourceUrl === src && src.startsWith('blob:') ? src : '';
       if (id !== curId || readySrc !== curSrc) {
         curId = id; curSrc = readySrc; A = null; hi = si = di = 0; armed = -1;
         S.sub = S.mid = S.hat = S.lvl = S.energy = 0;
