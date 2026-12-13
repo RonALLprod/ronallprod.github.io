@@ -35,7 +35,11 @@
       next.add(el); if (el.__fxs === undefined) el.__fxs = rnd(0, 200);
       list.push([el, g, el.__fxs]);
     });
-    for (const el of gPrev) if (!next.has(el)) { el.style.translate = ''; el.style.rotate = ''; }
+    const cap = FX.touch ? 50 : 120;
+    if (list.length > cap) list.length = cap;
+    next.clear(); for (const e of list) next.add(e[0]);
+    for (const el of gPrev) if (!next.has(el)) { el.style.translate = ''; el.style.rotate = ''; el.style.willChange = ''; }
+    for (const e of list) if (!gPrev.has(e[0])) e[0].style.willChange = 'translate, rotate';
     gPrev.clear(); next.forEach(e => gPrev.add(e)); gEls = list;
     for (const a of arts) { const im = a.el.querySelector('img'); if (im) a.el.style.setProperty('--ar', getComputedStyle(im).borderTopLeftRadius); }
   }
