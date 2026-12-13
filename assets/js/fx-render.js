@@ -369,7 +369,14 @@ void main(){
       if (this.texCache.size > 20) { const k = this.texCache.keys().next().value; this.gl.deleteTexture(this.texCache.get(k).t); this.texCache.delete(k); }
       return t;
     }
+    sty(it, el) {
+      if (it.sty && this.snap <= 0 && (this.tick + ((it.seed * 3) | 0)) % 6) return it.sty;
+      const c = getComputedStyle(el), p = it.r && (it.r.mode === 0 || it.r.mode === 4) ? el.parentElement : null;
+      return (it.sty = { borderTopLeftRadius: c.borderTopLeftRadius, color: c.color, backgroundColor: c.backgroundColor, borderTopColor: c.borderTopColor, borderTopWidth: c.borderTopWidth, pRadius: p ? getComputedStyle(p).borderTopLeftRadius : '' });
+    }
     textTex(it) {
+      // el texto solo se vuelve a medir cada pocos frames (offsetWidth/getComputedStyle fuerzan layout)
+      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % 6) return it.tex;
       const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
       if (w < 4 || h < 4) return null;
       const cs = getComputedStyle(el), raw = el.textContent || '';
@@ -404,6 +411,7 @@ void main(){
       return it.tex;
     }
     svgTex(it) {
+      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 11) | 0)) % 8) return it.tex;
       const str = it.el.outerHTML;
       if (it.key !== str) {
         it.key = str;
@@ -437,6 +445,7 @@ void main(){
     }
 
     draw() {
+      this.tick = (this.tick || 0) + 1;
       const gl = this.gl, W = this.W, H = this.H, vw = innerWidth, vh = innerHeight;
       const st = { left: 0, top: 0, right: vw, bottom: vh };
       // 1 · emisores → buffer HDR
@@ -451,7 +460,7 @@ void main(){
       let drawn = 0;
       const dt = S.dt;
       const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
-      this.c.style.zIndex = modal ? 200 : '';
+      const zi = modal ? 200 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
       if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 3; if (modal) this.scan(); }
       for (const [, it] of this.items) {
         if (modal && !modal.contains(it.el)) { it.a = 0; continue; }
@@ -462,7 +471,7 @@ void main(){
           rect = el.getBoundingClientRect();
           if (rect.width < 4 || rect.height < 4 || rect.bottom < st.top - 260 || rect.top > st.bottom + 260 || rect.right < -260 || rect.left > vw + 260) rect = null;
         }
-        if (rect && (modal || it.op === undefined || ((this.frameN + it.seed * 5) | 0) % 4 === 0)) {   // el glow sigue la opacidad de la entrada (reveal)
+        if (rect && (modal || it.op === undefined || ((this.tick + it.seed * 5) | 0) % 4 === 0)) {   // el glow sigue la opacidad de la entrada (reveal)
           const an = el.closest('.st,.rvb,.rv,.reveal,.bc,.mini,.license-window,.drawer'); const o = an ? parseFloat(getComputedStyle(an).opacity) : 1; it.op = isNaN(o) ? 1 : o;
         }
         const act = !v || v.classList.contains('active');
@@ -474,28 +483,30 @@ void main(){
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
         if (r.mode === 0 || r.mode === 4) {
           tex = this.imgTex(el); if (!tex) continue;
-          let bw = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-          if (!bw && el.parentElement) bw = parseFloat(getComputedStyle(el.parentElement).borderTopLeftRadius) || 0;
+          const sv = this.sty(it, el);
+          let bw = parseFloat(sv.borderTopLeftRadius) || 0;
+          if (!bw) bw = parseFloat(sv.pRadius) || 0;
           radius = bw;
           const f = el.closest('.art'); if (f && f.__fx) { rot = f.__fx.rot; sc = f.__fx.scale; }
         } else if (r.mode === 2) {
           tex = r.svg ? this.svgTex(it) : this.textTex(it); if (!tex) continue; if (r.svg) { hw = rect.width / 2; hh = rect.height / 2; } else { hw = it.tw / 2; hh = it.th / 2; }
-          if (!it.cc || (this.frameN + it.seed * 7 | 0) % 24 === 0) {   // color real del texto (se relee de vez en cuando)
-            const c = parseRGB(getComputedStyle(el).color), mx = c ? Math.max(c.r, c.g, c.b) / 255 : 0;
+          const sv = this.sty(it, el);
+          if (!it.cc || (this.tick + it.seed * 7 | 0) % 24 === 0) {   // color real del texto (se relee de vez en cuando)
+            const c = parseRGB(sv.color), mx = c ? Math.max(c.r, c.g, c.b) / 255 : 0;
             it.cc = c && c.a > 0.2 && mx > 0.3 ? [srgb2lin(c.r) / srgb2lin(mx * 255), srgb2lin(c.g) / srgb2lin(mx * 255), srgb2lin(c.b) / srgb2lin(mx * 255)] : 'none';
           }
           if (it.cc === 'none') continue; color = it.cc;
-          const tc = parseRGB(getComputedStyle(el).color);
+          const tc = parseRGB(sv.color);
           if (tc) { const a = Math.min(1, tc.a); color = [srgb2lin(tc.r) * a, srgb2lin(tc.g) * a, srgb2lin(tc.b) * a]; }
           if (Math.max(color[0], color[1], color[2]) < 0.08) continue;     // texto oscuro: no emite
         } else if (r.mode === 3) {
-          const cs = getComputedStyle(el), c = parseRGB(cs.borderTopColor);
+          const cs = this.sty(it, el), c = parseRGB(cs.borderTopColor);
           if (!c || c.a < 0.05 || parseFloat(cs.borderTopWidth) < 0.5) continue;
           const mx = Math.max(c.r, c.g, c.b, 1), k = Math.min(1, c.a * 3) * (mx > 64 ? 1 : 0.2);
           color = [k * srgb2lin(c.r) / srgb2lin(mx), k * srgb2lin(c.g) / srgb2lin(mx), k * srgb2lin(c.b) / srgb2lin(mx)];
           const br = cs.borderTopLeftRadius; radius = Math.min(br.includes('%') ? 1e4 : parseFloat(br) || 0, hw, hh);
         } else {
-          const cs = getComputedStyle(el);
+          const cs = this.sty(it, el);
           if (r.color === 'auto' || r.color === 'text') {
             let c = parseRGB(r.color === 'text' ? cs.color : cs.backgroundColor);
             if (r.range) c = { r: 230, g: 30, b: 45, a: 1 };
@@ -636,6 +647,7 @@ let pw = 0, ph = 0, fall = 1;
       } catch (e) { FX.off('rebuild: ' + (e && e.message)); }
     },
     scan(force) { glow && glow.scan(force); },
+    resize() { try { sizeAll(); } catch (e) { console.warn('[RONALL FX] resize:', e && e.message); } },
     update() {},
     draw() {
       if (lost || !bg) return;

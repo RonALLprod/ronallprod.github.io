@@ -89,7 +89,7 @@
 
   const Q = {
     tier: TIERS[tierName],
-    set(n) { if (!TIERS[n] || Q.tier.name === n) return; Q.tier = TIERS[n]; root.dataset.fxTier = n; if (FX.render && FX.render.rebuild) FX.render.rebuild(); },
+    set(n) { if (!TIERS[n] || Q.tier.name === n) return; Q.tier = TIERS[n]; root.dataset.fxTier = n; if (FX.render) { if (FX.render.resize) FX.render.resize(); else if (FX.render.rebuild) FX.render.rebuild(); } },
     down() { const i = ORDER.indexOf(Q.tier.name); if (i > 0) { Q.set(ORDER[i - 1]); return true; } return false; }
   };
   root.dataset.fxTier = tierName;
@@ -119,26 +119,30 @@
   };
 
   /* ── Bucle principal ── */
-  let last = 0, acc = 0, running = false, warm = 0, ema = 16, slow = 0;
+  let last = 0, acc = 0, running = false, ema = 16, slow = 0, t0run = 0, cool = 0;
   const frame = ts => {
     if (!running) return;
     requestAnimationFrame(frame);
     if (D.hidden) { last = 0; return; }
     if (!last) last = ts;
-    let dt = (ts - last) / 1000; last = ts;
+    const raw = (ts - last) / 1000; let dt = raw; last = ts;
     if (dt <= 0) return;
     acc += dt;
-    const step = 1 / Q.tier.fps - 0.002;
-    if (Q.tier.fps < 60 && acc < step) return;      // limitador de fps
+    // tope de ~60 fps también en pantallas de 120/144 Hz: el postprocesado no gana nada por encima y el coste se multiplica
+    const step = 1 / Q.tier.fps - 0.0035;
+    if (acc < step) return;
     dt = Math.min(acc, 1 / 20); acc = 0;
     const t0 = performance.now();
     S.dt = dt; S.t += dt;
     for (const m of FX.mods) { try { if (m.update) m.update(dt); } catch (e) { fail(m, e); } }
     for (const m of FX.mods) { try { if (m.draw) m.draw(dt); } catch (e) { fail(m, e); } }
-    // medición para degradar calidad si la máquina no da
-    const ms = performance.now() - t0; ema = lerp(ema, dt * 1000, 0.04);
-    if (++warm > 150) {
-      if (ema > (Q.tier.name === 'high' ? 24 : 36)) { if (++slow > 40) { slow = 0; warm = 60; Q.down(); } } else slow = Math.max(0, slow - 1);
+    const ms = performance.now() - t0;
+    // calidad adaptativa: solo tras la carga inicial (texturas, fuentes, decodificación) y con lentitud sostenida
+    if (raw < 0.12) ema = lerp(ema, raw * 1000, 0.04); else slow = Math.max(0, slow - 4);   // los tirones puntuales (carga, GC, cambio de pestaña) no cuentan
+    const now = performance.now();
+    if (!t0run) t0run = now;
+    if (D.readyState === 'complete' && now - t0run > 6000 && now > cool) {
+      if (ema > (Q.tier.name === 'high' ? 26 : 40)) { if (++slow > 120) { slow = 0; cool = now + 6000; Q.down(); } } else slow = Math.max(0, slow - 2);
     }
     FX.fps = 1000 / ema; FX.ms = ms;
   };
