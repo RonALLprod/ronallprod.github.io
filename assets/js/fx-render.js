@@ -701,7 +701,8 @@ let pw = 0, ph = 0, fall = 1;
       bg = new BG(bgC);
       bgC.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
       bgC.addEventListener('webglcontextrestored', () => { lost = false; R.rebuild(); });
-      try {
+      if (FX.touch) root.classList.add('fx-noglow');
+      else try {
         glowC = D.createElement('canvas'); glowC.id = 'fx-glow'; glowC.setAttribute('aria-hidden', 'true');
         D.body.appendChild(glowC);
         glow = new Glow(glowC);
@@ -781,7 +782,7 @@ let pw = 0, ph = 0, fall = 1;
       // durante el cambio de sección o con licencias abiertas el fondo va a media cadencia
       this.n = (this.n || 0) + 1;
       const busy = root.classList.contains('vt') || root.classList.contains('fz');
-      if (firstDraw || !(busy || (root.classList.contains('license-window-open') && this.n % 3))) bg.draw();
+      if (firstDraw || !((busy && this.n % 2) || (root.classList.contains('license-window-open') && this.n % 3))) bg.draw();
       if (glow) { try { glow.draw(); } catch (e) { console.warn('[RONALL FX] glow:', e && e.message); glow = null; glowC && glowC.remove(); root.classList.add('fx-noglow'); } }
       if (firstDraw && (bg.cur || ++coverWait > 100)) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
     }

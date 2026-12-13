@@ -167,8 +167,6 @@
     },
 
     update(dt) {
-      // durante una transición no se toca el DOM: la animación queda entera para el compositor
-      if (root.classList.contains('vt') || root.classList.contains('fz')) return;
       const m = mv(), W = innerWidth, H = innerHeight;
       // reloj animado: las rampas de velocidad lo aceleran/frenan
       S.ts = clamp(1 + tsS.step(dt, 0), 0.32, 3.4);

@@ -185,6 +185,11 @@ details[open]>:not(summary){animation:rin .35s cubic-bezier(.2,.8,.2,1)}
 @media(max-width:899px){html:not(#_):not(#__):not(#___) body .mini button:is(#mpv,#mnx){display:grid!important;visibility:visible!important;opacity:1!important}}
 html:has(.dd.open) #fx-glow{opacity:0!important}
 /* rendimiento: lo que no se ve no se calcula */
-.view:not(.active):not(.leave){content-visibility:hidden}
 /* celular: sombras cortas (las de 90px se repintan caro) */
 @media(max-width:899px){html:not(#_):not(#__):not(#___){--e2:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px -6px rgba(0,0,0,.9);--e3:inset 0 1px 0 rgba(255,255,255,.1),0 10px 24px -10px rgba(0,0,0,.95)}}
+/* glow: nunca queda pegado sobre la interfaz mientras cambia */
+html:is(.vt,.fz) #fx-glow{opacity:0!important;transition:none!important}
+/* celular: brillo hecho en CSS, nítido y sin coste por cuadro */
+html.fx-noglow:not(#_) :is(#ttl,.h2){filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
+html.fx-noglow body .view.enter :is(#ttl,.h2){filter:none}
+html.fx-noglow:not(#_) body :is(#cplay,.mini .pp){box-shadow:0 0 22px -4px rgba(255,255,255,.65)!important}
