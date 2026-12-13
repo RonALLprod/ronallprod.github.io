@@ -22,9 +22,6 @@
     { sel: '.marq', cam: 0.35, drift: 0, shake: 0.5 },
     { sel: '.h2,.sec-h,.bc-b h3,.tot,.license-window h2', cam: -0.2, drift: 2.5, shake: 1.1 },
     { sel: '.kicker,.lbl,.lnk,.foot a,.bc-pr,.cnt2', cam: -0.12, drift: 2, shake: 0.9 },
-    { sel: '.btn,.ib,.chip,.cartb,.seg,.sbx,.lic,.bc-pl,.play', cam: 0.1, drift: 2.5, shake: 0.8, pend: 0.5, origin: '50% 0' },
-    { sel: '.ib svg,.cartb svg,.sbx svg,.btn svg,.bc-go svg', cam: 0, drift: 1.6, shake: 1.4, pend: 1.6 },
-    { sel: '.bc', cam: 0.08, drift: 3.5, shake: 0.9, pend: 0.25, origin: '50% 0' }
   ];
   function gRefresh() {
     const Hh = innerHeight, Ww = innerWidth, next = new Set(), list = [];
@@ -35,7 +32,7 @@
       next.add(el); if (el.__fxs === undefined) el.__fxs = rnd(0, 200);
       list.push([el, g, el.__fxs]);
     });
-    const cap = FX.touch ? 50 : 120;
+    const cap = FX.touch ? 32 : 64;
     if (list.length > cap) list.length = cap;
     next.clear(); for (const e of list) next.add(e[0]);
     for (const el of gPrev) if (!next.has(el)) { el.style.translate = ''; el.style.rotate = ''; el.style.willChange = ''; }
@@ -192,7 +189,7 @@
       }
       // ecualizadores reales (antes eran decorativos)
       eqT -= dt;
-      if (eqT <= 0) { eqT = 0.5; eqs = Array.from(D.querySelectorAll('.eq')); }
+      if (eqT <= 0) { eqT = 0.5; eqs = Array.from(D.querySelectorAll('.eq')).filter(eq => { const card = eq.closest('.bc'); return !card || card.classList.contains('playing'); }); }
       if (S.playing && eqs.length) {
         const v = [S.sub, (S.sub + S.mid) * 0.5, S.mid, (S.mid + S.hat) * 0.5, S.hat];
         for (const eq of eqs) {
