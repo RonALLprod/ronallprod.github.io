@@ -28,9 +28,10 @@
       let done = false; const ok = b => { if (!done) { done = true; res(b); } }, ko = e => { if (!done) { done = true; rej(e); } };
       try { const p = ctx.decodeAudioData(buf, ok, ko); if (p && p.then) p.then(ok, ko); } catch (e) { ko(e); }
     });
-    const n = ab.length, L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : null, m = new Float32Array(n);
-    for (let i = 0; i < n; i++) m[i] = R ? (L[i] + R[i]) * 0.5 : L[i];
-    return { m, sr: ab.sampleRate };
+    // Copia las bandas en bloque nativo; el downmix pasa al worker y no bloquea el hilo de interfaz.
+    const L = ab.getChannelData(0).slice();
+    const R = ab.numberOfChannels > 1 ? ab.getChannelData(1).slice() : null;
+    return { L, R, sr: ab.sampleRate };
   }
 
   function request(id, url) {   // id = URL blob del audio: cada pista tiene la suya, así nunca se mezcla con el beat anterior
@@ -38,8 +39,13 @@
     cache.set(id, 'pending');
     (async () => {
       try {
-        const { m, sr } = await decodeMono(url);
-        const a = await new Promise((res, rej) => { const w = getWorker(), k = ++jid; jobs.set(k, { res, rej }); w.postMessage({ id: k, samples: m, sr }, [m.buffer]); });
+        const { L, R, sr } = await decodeMono(url);
+        const a = await new Promise((res, rej) => {
+          const w = getWorker(), k = ++jid; jobs.set(k, { res, rej });
+          const msg = { id: k, samples: L, right: R, sr }, transfer = [L.buffer];
+          if (R) transfer.push(R.buffer);
+          w.postMessage(msg, transfer);
+        });
         cache.set(id, a);
         if (curSrc === id) bind(a);
       } catch (e) { cache.set(id, 'fail'); console.warn('[RONALL FX] análisis de audio no disponible:', e && e.message); }
