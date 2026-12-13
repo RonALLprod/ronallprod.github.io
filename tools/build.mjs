@@ -40,6 +40,6 @@ for (const b of live) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(R + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${S.url}/</loc><lastmod>${today}</lastmod></url>\n${live.map(b => `<url><loc>${S.url}/beats/${b.slug}/</loc><lastmod>${b.created || today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(R + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${S.url}/</loc><lastmod>${today}</lastmod></url>\n${live.map(b => `<url><loc>${S.url}/?beat=${b.slug}</loc><lastmod>${b.created || today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(R + '/robots.txt', `User-agent: *\nAllow: /\nDisallow: /private.html\nDisallow: /panel.html\nSitemap: ${S.url}/sitemap.xml\n`);
 console.log(`OK · ${live.length} beat(s) redirigen a la app completa:`, live.map(b => `${S.url}/beats/${b.slug}/`).join('\n  '));

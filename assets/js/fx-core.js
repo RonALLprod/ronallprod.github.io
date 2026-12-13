@@ -131,7 +131,7 @@
   /* ¿Se puede (y se quiere) usar el motor? Se decide antes del primer cuadro para no parpadear con el fondo viejo. */
   const wanted = (() => {
     try {
-      if (q === 'off' || localStorage.getItem('ronFx') === 'off' || localStorage.getItem('ronMode') === 'opt') return false;
+      if (q === 'off') return false;
       const c = D.createElement('canvas'), g = c.getContext('webgl2');
       if (!g) return false;
       const ok = !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float'));

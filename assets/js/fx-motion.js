@@ -28,7 +28,7 @@
   function gRefresh() {
     const Hh = innerHeight, Ww = innerWidth, next = new Set(), list = [];
     for (const g of GROUPS) D.querySelectorAll(g.sel).forEach(el => {
-      if (next.has(el) || el.closest('.dock,.mini,.drawer,.view:not(.active):not(.leave)')) return;
+      if (next.has(el) || el.closest('.license-window,.dock,.mini,.drawer,.view:not(.active):not(.leave)')) return;
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.bottom < -120 || r.top > Hh + 120 || r.right < -120 || r.left > Ww + 120) return;
       next.add(el); if (el.__fxs === undefined) el.__fxs = rnd(0, 200);
@@ -201,6 +201,9 @@
           if (el.style.rotate !== rotate) el.style.rotate = rotate;
         }
       }
+      // el 808 responde en todas las secciones, no solo en la portada
+      const bt = clamp(Math.max(S.kick, S.sub * 0.6), 0, 1) * m;
+      for (const el of D.querySelectorAll('.view.active .h2,.view.active .bc.playing .bc-i,#mi')) el.style.scale = (1 + bt * 0.045).toFixed(4);
       // ecualizadores reales (antes eran decorativos)
       eqT -= dt;
       if (eqT <= 0) { eqT = 0.5; eqs = Array.from(D.querySelectorAll('.eq')).filter(eq => { const card = eq.closest('.bc'); return !card || card.classList.contains('playing'); }); }

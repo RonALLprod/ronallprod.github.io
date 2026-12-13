@@ -10,15 +10,16 @@
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G2"><link rel="stylesheet" href="assets/css/clean.css?v=V79.1"><link rel="stylesheet" href="assets/css/fx.css?v=G12">
 <script>window.__FXV="FX10"</script>
-<script src="assets/js/fx-core.js?v=G6"></script>
-<script src="assets/js/mode.js?v=G2"></script>
-<script defer src="assets/js/fx-motion.js?v=G5"></script><script defer src="assets/js/fx-audio.js?v=G4"></script><script defer src="assets/js/fx-render.js?v=G9"></script>
+<script src="assets/js/fx-core.js?v=G7"></script>
+
+<script defer src="assets/js/fx-motion.js?v=G6"></script><script defer src="assets/js/fx-audio.js?v=G4"></script><script defer src="assets/js/fx-render.js?v=G9"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 17 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
-</script><style>#cartb:not(.has) .cnt{display:none}</style>
+</script><link rel="stylesheet" href="assets/css/final.css?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Product", "name": "LUCERO DEL ALBA", "image": "https://ronallprod.github.io/public-img/lucero-del-alba-v2-1200.jpg", "description": "Instrumental de RONALL PROD", "url": "https://ronallprod.github.io/?beat=lucero-del-alba", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Product", "name": "LA CAMA VACÍA", "image": "https://ronallprod.github.io/public-img/la-cama-vacia-1200.jpg", "description": "Instrumental Detroit trap de RONALL PROD", "url": "https://ronallprod.github.io/?beat=la-cama-vacia", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}, {"@type": "ListItem", "position": 3, "item": {"@type": "Product", "name": "CLICK CLACK", "image": "https://ronallprod.github.io/public-img/click-clack-1200.jpg", "description": "Instrumental Detroit trap de RONALL PROD", "url": "https://ronallprod.github.io/?beat=click-clack", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}, {"@type": "ListItem", "position": 4, "item": {"@type": "Product", "name": "CAMBIO DE PAREJA", "image": "https://ronallprod.github.io/public-img/cambio-de-pareja-1200.jpg", "description": "Instrumental Detroit trap de RONALL PROD", "url": "https://ronallprod.github.io/?beat=cambio-de-pareja", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}]}</script>
 </head>
 <body>
 <noscript><p style="padding:24px;font:16px system-ui;color:#fff;background:#000">RONALL PROD necesita JavaScript para reproducir y comprar beats.</p></noscript>
@@ -250,63 +251,19 @@ const Cart=(()=>{let items=[];try{items=JSON.parse(localStorage.ronCart||'[]')}c
  function add(beat,lic,from){if(!avail(beat,lic))return toast('Licencia no disponible');const it={id:beat.id,slug:beat.slug,name:beat.name,thumb:beat.thumb,lic,price:price(beat,lic)};items=items.filter(i=>i.id!==beat.id);items.push(it);save();ping(from);track('cart',{beat:beat.id,lic});toast(`${beat.name} · ${S.licenses[lic].name} añadido`)}
  return{ev,get items(){return items},total,subtotal,net,pct,nextTier,add,has:(id,lic)=>items.some(i=>i.id===id&&i.lic===lic),remove:id=>{items=items.filter(i=>i.id!==id);save()},clear:()=>{items=[];save()},paint,sync:list=>{const before=JSON.stringify(items);items=items.flatMap(i=>{const b=list.find(x=>x.id===i.id);return b&&avail(b,i.lic)?[{...i,slug:b.slug,name:b.name,thumb:b.thumb,price:price(b,i.lic)}]:[]});if(JSON.stringify(items)!==before)save()}}})();
 
-let step='cart',pending=null;try{pending=JSON.parse(localStorage.ronPending||'null')}catch(e){}
-const setPending=p=>{pending=p;try{p?localStorage.ronPending=JSON.stringify(p):localStorage.removeItem('ronPending')}catch(e){}};
-const payUrl=p=>`${S.paypal.me}/${p.total}${S.currency}`;
-const termsOf=i=>{const L=S.licenses[i.lic];return{license:L.name,price:Cart.net(i),list_price:i.price,bundle_pct:L.exclusive?0:Cart.pct(),currency:S.currency,formats:L.formats,distribution:L.distribution,monetization:L.monetization,permissions:L.permissions,restrictions:L.restrictions,accepted_at:new Date().toISOString()}};
-const orderErr=e=>{const m=String(e&&e.message||'');return /exclusive_vendido/.test(m)?'Una licencia EXCLUSIVE de tu carrito ya fue vendida. Quítala para continuar.':/email/.test(m)?'Revisa tu correo electrónico.':/nombre/.test(m)?'Escribe tu nombre.':/limite/.test(m)?'Demasiados pedidos pendientes con este correo. Intenta más tarde.':'No se pudo registrar el pedido. Intenta de nuevo en un momento.'};
-async function createOrder(name,email){
- const items=Cart.items.map(i=>({beat_id:i.id,beat_name:i.name,beat_slug:i.slug,license:i.lic,price:Cart.net(i),terms:termsOf(i)}));
- const r=await rpc('crear_pedido',{p_nombre:name,p_email:email,p_items:items,p_moneda:S.currency});
- return r&&r.code;
-}
-function openCart(s){step=Cart.items.length?(s==='info'?'info':'cart'):(pending?'pay':'cart');drawerView();$('.drawer').classList.add('on');$('.scrim').classList.add('on');D.body.style.overflow='hidden'}
+function openCart(){drawerView();const d=$('.drawer');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.classList.add('on');$('.scrim').classList.add('on');D.body.style.overflow='hidden';setTimeout(()=>{const x=$('#dx');x&&x.focus({preventScroll:true})},60)}
 function closeCart(){const d=$('.drawer');if(!d)return;d.classList.remove('on');$('.scrim').classList.remove('on');D.body.style.overflow=''}
 function bundleHint(){const n=Cart.items.length,t=Cart.nextTier(n);if(!t)return Cart.pct()?`<p class="bh on">Combo activo · ${Cart.pct()}% menos en tus licencias no exclusivas</p>`:'';const f=t[0]-n;return`<p class="bh">Añade ${f} beat${f>1?'s':''} más y ahorra <b>${t[1]}%</b> en tu compra</p>`}
 function drawerView(){
  const d=$('.drawer'),it=Cart.items,tot=Cart.total();
- const head=(t,back)=>`<div class="dh">${back?`<button class="ib" id="db" aria-label="Volver">${svg('chev')}</button>`:''}<h3>${t}</h3><button class="ib" id="dx" aria-label="Cerrar">${svg('x')}</button></div>`;
- if(!it.length&&step!=='pay')step='cart';
- if(step==='pay'&&!pending)step='cart';
- let html='';
- if(step==='cart'){
-  const rows=it.map(i=>{const L=S.licenses[i.lic];return`<div class="ci"><img src="${ROOT}${i.thumb}" alt="" width="56" height="56"><div class="ci-t"><b>${esc(i.name)}</b><small>${L.name} · ${L.formats.join(' + ')}</small></div><div class="ci-p">${Cart.net(i)!==i.price?`<s class="was">${money(i.price)}</s>`:''}<span class="nv">${money(Cart.net(i))}</span><button class="rm" data-rm="${esc(i.id)}">Quitar</button></div></div>`}).join('');
-  html=head(`Carrito${it.length?` <span>${it.length}</span>`:''}`)+(it.length
-   ?`<div class="db">${rows}${bundleHint()}</div><div class="df">${Cart.pct()?`<div class="tr sm"><span>Subtotal</span><span>${money(Cart.subtotal())}</span></div><div class="tr sm save"><span>Combo −${Cart.pct()}%</span><span>−${money(Cart.subtotal()-tot)}</span></div>`:''}<div class="tr"><span>Total</span><b>${money(tot)}</b></div><button class="btn fill block" id="nx">Continuar</button><p class="note">Pago con PayPal · Licencia en PDF con tus términos.</p></div>`
-   :`<div class="db"><div class="empty">${svg('cart',40)}<b>Tu carrito está vacío</b><p>Elige un beat y una licencia para empezar.</p><button class="btn" id="gob">Explorar beats</button></div></div>`);
- }else if(step==='info'){
-  html=head('Tus datos',1)+`<form class="db fm" id="fm" novalidate><p class="lead">Te enviaremos aquí tus archivos y la licencia en PDF.</p>
-   <label>Nombre<input id="f-n" autocomplete="name" placeholder="Tu nombre" required></label>
-   <label>Correo electrónico<input id="f-e" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required></label>
-   <label class="ck"><input type="checkbox" id="f-t"><span>Acepto los términos de la licencia elegida. El pago se confirma manualmente.</span></label>
-   <p class="err" id="err" role="alert" hidden></p>
-   <div class="sum">${it.map(i=>`<div><span>${esc(i.name)} · ${S.licenses[i.lic].name}</span><b>${money(Cart.net(i))}</b></div>`).join('')}${Cart.pct()?`<div><span>Combo −${Cart.pct()}% (no aplica a EXCLUSIVE)</span><b>−${money(Cart.subtotal()-tot)}</b></div>`:''}<div class="t"><span>Total</span><b>${money(tot)}</b></div></div>
-   <button class="btn fill block" id="go" type="submit">Continuar al pago</button></form>`;
- }else{
-  const p=pending;
-  html=head('Pedido registrado')+`<div class="db paid"><span class="ok">${svg('check',22)}</span><p class="code">${esc(p.code)}</p><p class="lead">Total a pagar <b>${money(p.total)}</b></p>
-   <a class="btn fill block" id="pp" href="${payUrl(p)}" target="_blank" rel="noopener">Pagar ${money(p.total)} con PayPal</a>
-   <ol class="steps"><li>Completa el pago en PayPal.</li><li>Confirmamos tu pago manualmente.</li><li>Recibes tus archivos y la licencia en <b>${esc(p.email)}</b>.</li></ol></div>
-   <div class="df"><button class="btn block" id="cc">Copiar código del pedido</button><button class="btn ghost block" id="done">Listo</button></div>`;
- }
- d.innerHTML=html;
- $('#dx').onclick=closeCart;const bk=$('#db');bk&&(bk.onclick=()=>{step='cart';drawerView()});
- const g=$('#gob');g&&(g.onclick=()=>{closeCart();const b=$('[data-v="beats"]');b&&b.click()});
+ const rows=it.map(i=>{const L=S.licenses[i.lic];return`<div class="ci"><img src="${ROOT}${esc(i.thumb)}" alt="" width="56" height="56"><div class="ci-t"><b>${esc(i.name)}</b><small>${L.name} · ${L.formats.join(' + ')}</small></div><div class="ci-p">${Cart.net(i)!==i.price?`<s class="was">${money(i.price)}</s>`:''}<span class="nv">${money(Cart.net(i))}</span><button class="rm" data-rm="${esc(i.id)}">Quitar</button></div></div>`}).join('');
+ d.innerHTML=`<div class="dh"><h3>Carrito${it.length?` <span>${it.length}</span>`:''}</h3><button class="ib" id="dx" aria-label="Cerrar">${svg('x')}</button></div>`+(it.length
+  ?`<div class="db">${rows}${bundleHint()}</div><div class="df"><div class="tr"><span>Total</span><b>${money(tot)}</b></div><button class="btn fill block" id="nx">Pedir por WhatsApp</button></div>`
+  :`<div class="db"><div class="empty">${svg('cart',40)}<b>Tu carrito está vacío</b><p>Elige un beat y una licencia para empezar.</p><button class="btn" id="gob">Explorar beats</button></div></div>`);
+ $('#dx').onclick=closeCart;
+ const g=$('#gob');g&&(g.onclick=()=>{closeCart();const b=$('[data-go="catalogo"]');b&&b.click()});
  $$('[data-rm]',d).forEach(b=>b.onclick=()=>{Cart.remove(b.dataset.rm);drawerView()});
- const nx=$('#nx');nx&&(nx.onclick=()=>{step='info';drawerView();setTimeout(()=>{const n=$('#f-n');n&&n.focus()},50)});
- const fm=$('#fm');
- if(fm){try{const s=JSON.parse(localStorage.ronBuyer||'{}');$('#f-n').value=s.n||'';$('#f-e').value=s.e||''}catch(e){}
-  fm.onsubmit=async ev=>{ev.preventDefault();const n=$('#f-n').value.trim(),e=$('#f-e').value.trim(),er=$('#err'),go=$('#go');
-   const fail=m=>{er.textContent=m;er.hidden=false};er.hidden=true;
-   if(n.length<2)return fail('Escribe tu nombre.');
-   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return fail('Revisa tu correo electrónico.');
-   if(!$('#f-t').checked)return fail('Debes aceptar los términos para continuar.');
-   go.disabled=true;go.textContent='Registrando pedido…';
-   try{const code=await createOrder(n,e);if(!code)throw new Error('code');Cart.items.forEach(i=>track('buy',{beat:i.id,lic:i.lic}));try{localStorage.ronBuyer=JSON.stringify({n,e})}catch(x){}
-    setPending({code,total:Cart.total(),email:e,name:n});Cart.clear();step='pay';drawerView()}
-   catch(x){go.disabled=false;go.textContent='Continuar al pago';fail(orderErr(x))}}}
- const cc=$('#cc');cc&&(cc.onclick=()=>copy(pending.code,'Código copiado'));
- const dn=$('#done');dn&&(dn.onclick=()=>{setPending(null);step='cart';closeCart()});
+ const nx=$('#nx');nx&&(nx.onclick=()=>{track('wa');const list=it.map(i=>`• ${i.name} (${S.licenses[i.lic].name}) ${money(Cart.net(i))}\n${beatUrl(i)}`).join('\n');window.open(wa(`Hola Ronall Prod. Quiero pedir:\n${list}\nTotal: ${money(Cart.total())} ${S.currency}`),'_blank','noopener')});
 }
 
 const sold=async()=>{try{return await rpc('exclusivos_vendidos')}catch(e){return[]}};
@@ -843,7 +800,7 @@ sw.onchange=async()=>{
 };
 
 async function poll(first){
- try{const r=await fetch(J+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+ try{const c0=first&&window.__cat&&await window.__cat,r=c0?c0.clone():await fetch(J+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
   const all=((await r.json()).beats||[]).filter(b=>b.active!==false).sort((a,b)=>at(b)-at(a));
   if(first){beats=all;if(!seen.size&&!known.size)all.forEach(b=>seen.add(b.id));s('ron_seen',[...seen])}
   const nb=all.filter(b=>!known.has(b.id));
@@ -883,16 +840,16 @@ const bump = v => { target = Math.max(target, v); };
 (function ip() { if (introDone) return; prog += (target - prog) * .09; ifill.style.transform = `scaleX(${prog.toFixed(3)})`; requestAnimationFrame(ip); })();
 const hideIntro = async () => {
   if (hid) return; hid = true;
-  const w = 450 - (performance.now() - t0); if (w > 0) await new Promise(r => setTimeout(r, w));
-  for (let i = 0; i < 200 && window.FX && FX.wanted && !FX.on; i++) await new Promise(r => setTimeout(r, 40));
+  const w = 250 - (performance.now() - t0); if (w > 0) await new Promise(r => setTimeout(r, w));
+  for (let i = 0; i < 25 && window.FX && FX.wanted && !FX.on; i++) await new Promise(r => setTimeout(r, 40));
   if (window.FX && FX.on) await new Promise(r => setTimeout(r, 300));
   introDone = true; ifill.style.transform = 'scaleX(1)';
   setTimeout(() => {
     intro.classList.add('out'); setTimeout(() => intro.remove(), 1100);
-    root.classList.remove('booting'); kick(vEl(curView || 'home')); placeNav(); U.adaptive();
+    root.classList.remove('booting'); kick(vEl(curView || 'home')); placeNav();
   }, 60);
 };
-setTimeout(hideIntro, 4200);
+setTimeout(hideIntro, 2200);
 (D.fonts && D.fonts.ready || Promise.resolve()).then(() => { bump(.45); placeNav(); }).catch(() => {});
 
 let beats = [];
@@ -997,6 +954,7 @@ function route(first) {
   if (h === 'hero') { show('home', { first, push: false }); return; }
   if (VIEWS.includes(h)) { show(h, { first, push: false }); return; }
   const b = beats.find(x => x.slug === h || x.id === h);
+  if (!b && beats.length) R.toast('Ese beat ya no está disponible');
   if (b) { if (!cur || cur.id !== b.id) select(b, { noHash: true }); }
   show('home', { first, push: false });
 }
@@ -1088,7 +1046,7 @@ const onCard = e => {
   if (e.target.closest('[data-reset]')) { st.g = ''; setQ(''); return; }
   const c = e.target.closest('.bc'); if (!c) return; const b = beats.find(x => x.id === c.dataset.id); if (!b) return;
   if (e.target.closest('[data-pl]')) { select(b, { noHash: true }); P.play(b, view.length ? view : beats); }
-  else { select(b, { noHash: true }); show('home'); P.play(b, view.length ? view : beats); }
+  else { select(b, { noHash: true }); show('home'); if (!isPlaying(b)) P.play(b, view.length ? view : beats); }
 };
 [grid, more].forEach(g => {
   g.addEventListener('click', onCard);
@@ -1128,6 +1086,12 @@ function select(b, o = {}) {
   }
   $('#sold').hidden = !b.exclusiveSold;
   sync(); syncCardStates();
+  if (new URLSearchParams(location.search).get('beat') || /\/beats\//.test(location.pathname) || changed && P.cur) {
+    D.title = `${b.name}${b.type ? ' · ' + b.type : ''} | RONALL PROD`;
+    const c = $('link[rel=canonical]'), m = $('meta[name=description]');
+    if (c) c.href = `${S.url}/?beat=${encodeURIComponent(b.slug)}`;
+    if (m) m.content = `Escucha ${b.name}${b.genre ? ', ' + b.genre : ''}${b.bpm ? ' a ' + b.bpm + ' BPM' : ''}. Licencias desde USD ${R.fromPrice(b) ?? ''} en RONALL PROD.`;
+  }
   if (!o.noHash) { try { history.replaceState(null, '', '/?beat=' + encodeURIComponent(b.slug)); } catch (e) {} }
   if (o.scroll) vEl('home').scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1197,6 +1161,18 @@ if (beats.length) {
   select(beats.find(b => b.slug === h0 || b.id === h0) || beats[0], { noHash: true });
 } else { U.letters($('#ttl'), 'RONALL PROD'); $('.acts').hidden = true; }
 route(true);
+/* suena de una; si el navegador bloquea el audio, arranca con el primer toque o tecla */
+if (cur) {
+  const auto = cur, stop = () => { D.removeEventListener('click', go, true); D.removeEventListener('keydown', go, true); };
+  const go = e => {
+    if (e.key === 'Tab') return;
+    stop();
+    if (e.target.closest && e.target.closest('#cplay,#mpp,.bc') || e.key === ' ') return;
+    if (P.audio.paused) P.play(P.cur || cur, view.length ? view : beats);
+  };
+  P.audio.addEventListener('playing', stop, { once: true });
+  P.play(auto, view.length ? view : beats).then(ok => { if (!ok && P.audio.paused) { D.addEventListener('click', go, true); D.addEventListener('keydown', go, true); R.toast('Toca en cualquier parte para escuchar'); } });
+}
 const ready = () => { bump(1); hideIntro(); };
 if (im.complete && im.naturalWidth) ready(); else { im.addEventListener('load', ready, { once: true }); im.addEventListener('error', ready, { once: true }); }
 })();
