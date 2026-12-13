@@ -7,7 +7,7 @@
 @keyframes rpArtFade { from { opacity: 0 } to { opacity: 1 } }
 
 /* Título: degradado aplicado al bloque de texto completo, nunca letra por letra. */
-html body :is(#ttl, #bp-ttl) {
+html:not(#_):not(#__):not(#___):not(#____) body :is(#ttl, #bp-ttl) {
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
   background-image: linear-gradient(
@@ -114,19 +114,19 @@ html body .sw-out {
 }
 
 /* Cambio de sección: una sola entrada/salida por opacidad. */
-html:not(.rm) body .view.active.enter {
+html:not(.rm):not(#_):not(#__):not(#___):not(#____) body .view.active.enter {
   animation: rpFadeIn .32s ease both !important;
   transform: none !important;
   filter: none !important;
   will-change: opacity;
 }
-html:not(.rm) body .view.leave {
+html:not(.rm):not(#_):not(#__):not(#___):not(#____) body .view.leave {
   animation: rpFadeOut .18s ease both !important;
   transform: none !important;
   filter: none !important;
   will-change: opacity;
 }
-html:not(.rm) body .view.enter .st {
+html:not(.rm):not(#_):not(#__):not(#___):not(#____) body .view.enter .st {
   animation: rpFadeIn .3s ease both !important;
   animation-delay: calc(var(--i, 0) * 24ms + 40ms) !important;
   transform: none !important;
@@ -136,7 +136,7 @@ html:not(.rm) body .view.enter .st {
   filter: none !important;
   will-change: auto !important;
 }
-html:not(.rm) body .view.enter :is(
+html:not(.rm):not(#_):not(#__):not(#___):not(#____) body .view.enter :is(
   .chip, .fr, .sbx, .foot, .tgs button, .meta span, .priv, .ctc .btn, .acts > *
 ) {
   animation: rpFadeIn .28s ease both !important;
