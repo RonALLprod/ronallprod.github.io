@@ -8,12 +8,6 @@
   const { S, cfg, Spring, clamp, lerp, rnd, fbm } = FX;
   const TAU = Math.PI * 2;
   const mv = () => (FX.reduce ? 0 : FX.soft ? 0.6 : 1);          // prefers-reduced-motion: sin movimiento físico
-  // Varias ondas suaves dan movimiento continuo y evitan las pausas de la interpolación por nodos.
-  const smoothDrift = (t, p = 0) =>
-    Math.sin(t * 0.79 + p) * 0.48 +
-    Math.sin(t * 1.27 + p * 1.73 + 2.1) * 0.29 +
-    Math.sin(t * 2.03 + p * 2.37 + 4.2) * 0.15 +
-    Math.sin(t * 3.11 + p * 3.17 + 0.8) * 0.08;
 
   const zoomS = new Spring(210, 19), rollS = new Spring(150, 16), tsS = new Spring(70, 11);
   const shakes = [];
@@ -23,7 +17,7 @@
   let waveT = 0, waveEls = [], waveValue = '';
   const gPrev = new Set();
   const GROUPS = [
-    { sel: '#ttl,#bp-ttl', cam: -0.28, drift: 1.5, shake: 0.2 },
+    { sel: '#ttl,#bp-ttl', cam: -0.55, drift: 3, shake: 1.2, pend: -0.45, origin: '50% -120%' },
     { sel: '.info .meta,.info .tgs', cam: -0.28, drift: 2.5, shake: 1 },
     { sel: '.buy', cam: 0.22, drift: 3, shake: 0.8 },
     { sel: '.marq', cam: 0.35, drift: 0, shake: 0.5 },
@@ -107,7 +101,7 @@
       const m = mv();
       S.flash = Math.max(S.flash, 0.85); S.titleE = 1; S.pop = Math.max(S.pop, 0.7);
       zoomS.v -= 0.9 * cfg.zoom * m; tsS.v += 12 * cfg.ramp * m;
-      S.mix = 0;
+      S.mix = 1;
     },
     tilt(el) {
       if (!el) return;
@@ -120,7 +114,7 @@
       const m = mv(), W = innerWidth, H = innerHeight;
       // reloj animado: las rampas de velocidad lo aceleran/frenan
       S.ts = clamp(1 + tsS.step(dt, 0), 0.32, 3.4);
-      tIdle += dt * 0.92; // reloj independiente del slow-mo: la deriva no acelera con cada golpe
+      tIdle += dt * S.ts * cfg.drift * 0.72; // movimiento original, aproximadamente 7% más lento que antes
       const zS = zoomS.step(dt, 0), rS = rollS.step(dt, 0);
       S.tA += dt * S.ts;
 
@@ -129,11 +123,9 @@
       S.px += (target.x - S.px) * k; S.py += (target.y - S.py) * k;
 
       // cámara en mano: tres octavas de ruido suave
-      const dr = cfg.drift * 0.76 * m; // conserva la intensidad elegida sin volver nervioso el encuadre
-      let x = smoothDrift(tIdle * 0.38, 0.2) * 0.038 * dr;
-      let y = smoothDrift(tIdle * 0.33, 2.1) * 0.030 * dr;
-      let r = smoothDrift(tIdle * 0.22, 4.4) * 0.010 * dr;
-      let z = smoothDrift(tIdle * 0.18, 6.2) * 0.026 * dr;
+      const dr = cfg.drift * m;
+      let x = fbm(tIdle * 0.36) * 0.038 * dr, y = fbm(tIdle * 0.29 + 50) * 0.030 * dr, r = fbm(tIdle * 0.21 + 99) * 0.013 * dr;
+      let z = fbm(tIdle * 0.16 + 7) * 0.036 * dr;
       let shx = 0, shy = 0;
       for (let i = shakes.length - 1; i >= 0; i--) {
         const s = shakes[i]; s.t += dt;
@@ -176,8 +168,8 @@
         const el = a.el;
         if (!el.isConnected) { arts.delete(a); continue; }
         const fine = !FX.touch;
-        const tx = fine ? S.py * -4.6 : smoothDrift(tIdle * 0.28, a.seed * 0.01) * 1.9;
-        const ty = fine ? S.px * 6.0 : smoothDrift(tIdle * 0.24, a.seed * 0.013 + 1.7) * 2.2;
+        const tx = fine ? S.py * -4.6 : fbm(tIdle * 0.2 + a.seed) * 2.6;
+        const ty = fine ? S.px * 6.0 : fbm(tIdle * 0.17 + a.seed + 40) * 3.2;
         const rx = a.rx.step(dt, tx * m), ry = a.ry.step(dt, ty * m);
         const px = c.x * Math.min(W, H) * 0.6, py = c.y * H * 0.6;
         const sc = 1 + c.z * 1.05;
@@ -188,15 +180,15 @@
       // ── interfaz viva: cada grupo tiene profundidad (cam), deriva, shake y péndulo propios ──
       gT -= dt;
       if (gT <= 0) { gT = 0.6; gRefresh(); }
-      const em = m * (FX.touch ? 0.55 : 1), ds = cfg.elDrift * 0.62 * em, ss = cfg.elShake * em, ps = cfg.elPend * em;
+      const em = m * (FX.touch ? 0.55 : 1), ds = cfg.elDrift * 0.85 * em, ss = cfg.elShake * em, ps = cfg.elPend * em;
       for (let i = 0; i < gEls.length; i++) {
         const e = gEls[i], el = e[0], g = e[1], sd = e[2];
         const hs = 0.6 + 0.8 * ((sd * 7.3) % 1);
-        const tx = c.x * H * g.cam * (em ? 1 : 0) + smoothDrift(tIdle * 0.46 + sd * 0.008, sd * 0.19) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs;
-        const ty = c.y * H * g.cam * (em ? 1 : 0) + smoothDrift(tIdle * 0.40 + sd * 0.011, sd * 0.23 + 1.9) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs;
+        const tx = c.x * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs;
+        const ty = c.y * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs;
         el.style.translate = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
         if (g.pend) {
-          const rr = swing * g.pend * ps * (0.8 + 0.4 * hs) + smoothDrift(tIdle * 0.29 + sd * 0.014, sd * 0.31 + 3.1) * 0.006 * g.pend * ps;
+          const rr = swing * g.pend * ps * (0.8 + 0.4 * hs) + fbm(tIdle * 0.3 + sd + 60) * 0.01 * g.pend * ps;
           el.style.transformOrigin = g.origin || '50% 50%'; el.style.rotate = `${rr.toFixed(5)}rad`;
         }
       }
