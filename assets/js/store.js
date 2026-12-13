@@ -110,6 +110,7 @@ function show(id, o = {}) {
   to.style.setProperty('--dir', dir); to.classList.add('active');
   if (!o.first) kick(to);
   curView = id; navSync();
+  if (window.FX && FX.motion && FX.motion.refresh) FX.motion.refresh();
   if (!o.first && o.push !== false) { try { history.pushState(null, '', urlFor(id)); } catch (e) {} }
   if (id === 'catalogo') requestAnimationFrame(draw);
   U.reveal(to, !o.first);
