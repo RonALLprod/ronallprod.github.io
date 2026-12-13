@@ -713,14 +713,15 @@ let pw = 0, ph = 0, fall = 1;
         new MutationObserver(() => scheduleScan(false)).observe(main, {
           childList: true, subtree: true, attributes: true, attributeFilter: ['class']
         });
-      if (glow && 'MutationObserver' in window) {
-        const vo = new MutationObserver(() => scheduleScan(false));
-        D.querySelectorAll('.view').forEach(v => vo.observe(v, { attributes: true, attributeFilter: ['class'] }));
-      }
+      // El observer global ya detecta también los cambios de clase de .view y de estados UI.
+      // El scroll usa un throttle (no debounce): registra elementos nuevos incluso mientras se desplaza.
       let scrollScanT = 0;
       addEventListener('scroll', () => {
-        clearTimeout(scrollScanT);
-        scrollScanT = setTimeout(() => scheduleScan(false), 90);
+        if (scrollScanT) return;
+        scrollScanT = setTimeout(() => {
+          scrollScanT = 0;
+          scheduleScan(false);
+        }, 140);
       }, { capture: true, passive: true });
       D.addEventListener('load', e => {
         const el = e.target;
