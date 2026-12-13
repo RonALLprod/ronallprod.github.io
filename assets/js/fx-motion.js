@@ -180,7 +180,7 @@
       // ── interfaz viva: cada grupo tiene profundidad (cam), deriva, shake y péndulo propios ──
       gT -= dt;
       if (gT <= 0) { gT = 0.6; gRefresh(); }
-      const em = m * (FX.touch ? 0.55 : 1), ds = cfg.elDrift * 0.85 * em, ss = cfg.elShake * em, ps = cfg.elPend * em;
+      const em = m * (FX.touch ? 0.55 : 1), ds = cfg.elDrift * em, ss = cfg.elShake * em, ps = cfg.elPend * em;
       for (let i = 0; i < gEls.length; i++) {
         const e = gEls[i], el = e[0], g = e[1], sd = e[2];
         const hs = 0.6 + 0.8 * ((sd * 7.3) % 1);
