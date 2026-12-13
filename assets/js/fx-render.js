@@ -271,11 +271,8 @@ void main(){
     setCover(img) {
       const gl = this.gl;
       const t = texFrom(gl, img);
-      // Sustitución inmediata: no conservar el beat anterior en un crossfade de más de un segundo.
       if (this.prev) gl.deleteTexture(this.prev);
-      if (this.cur) gl.deleteTexture(this.cur);
-      this.prev = null; this.hasPrev = false; this.cur = t;
-      S.mix = 1;
+      this.prev = this.cur; this.hasPrev = !!this.prev; this.cur = t;
     }
     draw() {
       const gl = this.gl, T = Q.tier, W = this.W, H = this.H;
@@ -359,29 +356,17 @@ void main(){
     }
     resize(W, H, levels) { this.alloc(W, H, levels); freeFbo(this.gl, this.E); this.E = mkFbo(this.gl, W, H); }
 
-    imgTex(it, img) {
-      const source = img.src || img.currentSrc || '';
+    imgTex(img) {
       const key = img.currentSrc || img.src;
-      if (it.imageSrc !== source) {
-        it.imageSrc = source;
-        it.imagePending = true;
-        it.a = 0;
-      }
-      // currentSrc puede seguir apuntando a la portada anterior mientras carga src nuevo.
-      if (!source || !key || key !== source || !img.complete || !img.naturalWidth) return null;
+      if (!key || !img.complete || !img.naturalWidth) return null;
       let e = this.texCache.get(key);
-      if (e) {
-        this.texCache.delete(key); this.texCache.set(key, e.t);
-        if (it.imagePending) { it.imagePending = false; it.a = 1; }
-        return e.t;
-      }
+      if (e) { this.texCache.delete(key); this.texCache.set(key, e); return e.t; }
       let src = img;
       const mx = Math.max(img.naturalWidth, img.naturalHeight);
-      if (mx > 640) { const scale = 640 / mx; scratch.width = Math.round(img.naturalWidth * scale); scratch.height = Math.round(img.naturalHeight * scale); scratch.getContext('2d').drawImage(img, 0, 0, scratch.width, scratch.height); src = scratch; }
+      if (mx > 640) { const s = 640 / mx; scratch.width = Math.round(img.naturalWidth * s); scratch.height = Math.round(img.naturalHeight * s); scratch.getContext('2d').drawImage(img, 0, 0, scratch.width, scratch.height); src = scratch; }
       const t = texFrom(this.gl, src);
       this.texCache.set(key, { t });
       if (this.texCache.size > 20) { const k = this.texCache.keys().next().value; this.gl.deleteTexture(this.texCache.get(k).t); this.texCache.delete(k); }
-      if (it.imagePending) { it.imagePending = false; it.a = 1; }
       return t;
     }
     sty(it, el) {
@@ -390,21 +375,17 @@ void main(){
       return (it.sty = { borderTopLeftRadius: c.borderTopLeftRadius, color: c.color, backgroundColor: c.backgroundColor, borderTopColor: c.borderTopColor, borderTopWidth: c.borderTopWidth, pRadius: p ? getComputedStyle(p).borderTopLeftRadius : '' });
     }
     textTex(it) {
-      // El texto se lee primero: si cambió, descartamos la textura anterior en este mismo cuadro.
-      const el = it.el, raw = el.textContent || '';
-      if (it.raw !== raw) {
-        it.raw = raw; it.key = ''; it.wait = 0; it.a = 0;
-        if (it.tex) this.gl.deleteTexture(it.tex);
-        it.tex = null;
-        it.textPending = true;
-      }
-      if (it.tex && it.key && !it.textPending && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % 6) return it.tex;
-      const w = el.offsetWidth, h = el.offsetHeight;
-      if (w < 4 || h < 4 || !raw.trim() || raw.length > 140) return null;
-      const cs = getComputedStyle(el);
+      // el texto solo se vuelve a medir cada pocos frames (offsetWidth/getComputedStyle fuerzan layout)
+      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % 6) return it.tex;
+      const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
+      if (w < 4 || h < 4) return null;
+      const cs = getComputedStyle(el), raw = el.textContent || '';
+      if (!raw.trim() || raw.length > 140) return null;
       const key = [raw, w, h, cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing].join('|');
-      if (it.key === key && it.tex) { it.textPending = false; return it.tex; }
-      // No conservar el texto anterior durante la animación de entrada: capturamos el estado actual.
+      if (it.key === key) return it.tex;
+      // esperar a que terminen las animaciones de letras (máx. 2,5 s) para no capturarlas a medio camino
+      const busy = el.getAnimations && el.getAnimations({ subtree: true }).some(n => n.playState === 'running' && n.effect.getTiming().iterations !== Infinity);
+      if (busy) { it.wait = it.wait || performance.now(); if (performance.now() - it.wait < 2500) return it.tex; }
       it.wait = 0;
       const turn = el.style.rotate; el.style.rotate = '';
       const er = el.getBoundingClientRect(), sc = Math.min(2, 2048 / w);
@@ -427,7 +408,6 @@ void main(){
       el.style.rotate = turn;
       if (it.tex) this.gl.deleteTexture(it.tex);
       it.key = key; it.tex = texAlpha(this.gl, tcanvas); it.tw = w; it.th = h;
-      if (it.textPending) { it.textPending = false; it.a = 1; }
       return it.tex;
     }
     svgTex(it) {
@@ -480,26 +460,8 @@ void main(){
       let drawn = 0;
       const dt = S.dt;
       const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
-      // Reserva el espacio de las barras fijas: el glow del contenido no invade rail, dock ni mini-player.
-      // Los modales siguen usando todo el viewport para que sus propios controles también brillen.
-      if (!modal) {
-        const cached = this.clipBounds;
-        if (!cached || cached.w !== vw || cached.h !== vh || this.tick % 3 === 0) {
-          let top = 0, bottom = vh;
-          for (const node of [D.getElementById('top'), D.getElementById('dock'), D.querySelector('.mini')]) {
-            if (!node) continue;
-            const b = node.getBoundingClientRect();
-            if (b.height < 2 || b.bottom <= 0 || b.top >= vh) continue;
-            if ((b.top + b.bottom) * 0.5 < vh * 0.5) top = Math.max(top, b.bottom);
-            else bottom = Math.min(bottom, b.top);
-          }
-          if (bottom < top + 1) { top = 0; bottom = vh; }
-          this.clipBounds = { top, bottom, w: vw, h: vh };
-        }
-        st.top = this.clipBounds.top; st.bottom = this.clipBounds.bottom;
-      } else this.clipBounds = null;
       const zi = modal ? 200 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
-      if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 3; this.scan(true); }
+      if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 3; if (modal) this.scan(); }
       for (const [, it] of this.items) {
         if (modal && !modal.contains(it.el)) { it.a = 0; continue; }
         const el = it.el, v = it.view;
@@ -520,7 +482,7 @@ void main(){
         const r = it.r; scissor(r.chrome ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
         if (r.mode === 0 || r.mode === 4) {
-          tex = this.imgTex(it, el); if (!tex) continue;
+          tex = this.imgTex(el); if (!tex) continue;
           const sv = this.sty(it, el);
           let bw = parseFloat(sv.borderTopLeftRadius) || 0;
           if (!bw) bw = parseFloat(sv.pRadius) || 0;
@@ -593,14 +555,11 @@ let pw = 0, ph = 0, fall = 1;
       }
       gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
       if (this.snap > 0) this.snap--;
-      // Sin emisores, ocultar de inmediato: el framebuffer compuesto anterior no debe quedar pegado.
+      // 2 · sin nada que brille: se oculta y no gasta GPU
       if (!drawn) {
-        this.idleN = 0;
-        if (this.shown) { this.c.style.visibility = 'hidden'; this.shown = false; }
-        return;
-      }
-      this.idleN = 0;
-      if (!this.shown) { this.c.style.visibility = ''; this.shown = true; }
+        if (++this.idleN > 20 && this.shown) { this.c.style.visibility = 'hidden'; this.shown = false; }
+        if (this.idleN > 20) return;
+      } else { this.idleN = 0; if (!this.shown) { this.c.style.visibility = ''; this.shown = true; } }
       // 3 · bloom + composición aditiva
       const bl = this.bloom(this.E, { pre: false, radius: cfg.glowRadius, wide: 1.12 * cfg.wide, reach: (this.L.length - 1) * Math.min(1, cfg.glowRadius / 0.3) });
       this.pass(this.comp, null, W, H);
@@ -661,12 +620,6 @@ let pw = 0, ph = 0, fall = 1;
       if (glow) glow.scan();
       if (pendingCover) { const i = pendingCover; pendingCover = null; bg.setCover(i); }
       else if (window.__fxCover) FX.scene.setCover(window.__fxCover);
-      else if (!lastCoverUrl) {
-        // Respaldo para la portada inicial si la selección ocurrió antes de que el módulo FX terminara de arrancar.
-        const heroImage = D.getElementById('cimg');
-        const initialCover = heroImage && (heroImage.currentSrc || heroImage.src);
-        if (initialCover) FX.scene.setCover(initialCover);
-      }
       // capas de acabado (CSS): viñeta y grano fino a resolución real
       if (!D.getElementById('fx-vig')) {
         const v = D.createElement('div'); v.id = 'fx-vig'; v.setAttribute('aria-hidden', 'true');
@@ -706,27 +659,22 @@ let pw = 0, ph = 0, fall = 1;
       if (firstDraw) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
     }
   };
-  let lastCoverImg = null, lastCoverUrl = '', coverSeq = 0, coverPending = 0;
+  let lastCoverImg = null;
 
   /* Portada → fondo cinematográfico */
   FX.scene = {
     setCover(url) {
       if (!url) return;
-      const abs = new URL(url, D.baseURI).href;
-      if (abs === lastCoverUrl && (coverPending || lastCoverImg)) return;
-      const seq = ++coverSeq; coverPending = seq; lastCoverUrl = abs;
-      root.style.setProperty('--fx-cover', `url("${abs}")`);
+      root.style.setProperty('--fx-cover', `url("${url}")`);
       const img = new Image(); img.decoding = 'async';
       img.onload = () => {
-        if (seq !== coverSeq) return; // una carga lenta de un beat anterior no puede pisar el nuevo.
-        coverPending = 0; lastCoverImg = img;
+        lastCoverImg = img;
         if (!bg) { pendingCover = img; return; }
         const had = !!bg.cur;
         try { bg.setCover(img); } catch (e) { console.warn('[RONALL FX] portada:', e && e.message); return; }
         if (had && FX.motion) FX.motion.beatChange();
       };
-      img.onerror = () => { if (seq === coverSeq) coverPending = 0; };
-      img.src = abs;
+      img.src = url;
     }
   };
 
@@ -739,6 +687,9 @@ let pw = 0, ph = 0, fall = 1;
       FX.look();
       FX.mods.push(R);
       FX.start();
+      if (new URLSearchParams(location.search).get('fx') === 'debug') {
+        const s = D.createElement('script'); s.src = (root.dataset.root || '') + 'assets/js/fx-debug.js?v=' + (window.__FXV || '1'); D.head.appendChild(s);
+      }
     } catch (e) { FX.off(e && e.message); }
   };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();

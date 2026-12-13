@@ -14,7 +14,6 @@
   let tIdle = rnd(0, 200), kickRel = 0.12, prevX = 0, prevY = 0, first = true;
   const arts = new Set();                         // {el, rx, ry, spx, spy, hover}
   let eqs = [], eqT = 0, gEls = [], gT = 0;
-  let waveT = 0, waveEls = [], waveValue = '';
   const gPrev = new Set();
   const GROUPS = [
     { sel: '#ttl,#bp-ttl', cam: -0.55, drift: 3, shake: 1.2, pend: -0.45, origin: '50% -120%' },
@@ -101,7 +100,7 @@
       const m = mv();
       S.flash = Math.max(S.flash, 0.85); S.titleE = 1; S.pop = Math.max(S.pop, 0.7);
       zoomS.v -= 0.9 * cfg.zoom * m; tsS.v += 12 * cfg.ramp * m;
-      S.mix = 1;
+      S.mix = 0;
     },
     tilt(el) {
       if (!el) return;
@@ -114,7 +113,7 @@
       const m = mv(), W = innerWidth, H = innerHeight;
       // reloj animado: las rampas de velocidad lo aceleran/frenan
       S.ts = clamp(1 + tsS.step(dt, 0), 0.32, 3.4);
-      tIdle += dt * S.ts * cfg.drift * 0.72; // movimiento original, aproximadamente 7% más lento que antes
+      tIdle += dt * S.ts * cfg.drift;
       const zS = zoomS.step(dt, 0), rS = rollS.step(dt, 0);
       S.tA += dt * S.ts;
 
@@ -151,17 +150,6 @@
       S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
       S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
       if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.15);
-
-      // La ondulación del título se atenúa en reposo y respira con el beat.
-      waveT -= dt;
-      if (waveT <= 0) { waveT = 0.4; waveEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl')); }
-      if (waveEls.length) {
-        const amp = (0.028 + S.titleE * 0.035 + S.kick * 0.018).toFixed(3) + 'em';
-        if (amp !== waveValue) {
-          waveValue = amp;
-          for (const title of waveEls) if (title.isConnected) title.style.setProperty('--wave-a', amp);
-        }
-      }
 
       // ── DOM: portada con inclinación 3D + paralaje ──
       for (const a of arts) {

@@ -32,6 +32,15 @@ html.fx-on .eq i{animation:none!important;transform-origin:50% 100%;transition:t
 
 
 
+/* ── panel debug (?fx=debug) ── */
+#fx-dbg{position:fixed;right:12px;bottom:12px;z-index:9999;width:230px;max-height:78vh;overflow:auto;padding:12px 12px 8px;border-radius:14px;
+  background:rgba(8,8,8,.88);border:1px solid rgba(255,255,255,.14);color:#ddd;font:11px/1.3 system-ui,sans-serif;backdrop-filter:blur(10px)}
+#fx-dbg b{display:block;margin-bottom:6px;letter-spacing:.12em;font-size:10px;color:#fff}
+#fx-dbg label{display:grid;grid-template-columns:70px 1fr 34px;gap:6px;align-items:center;margin:3px 0}
+#fx-dbg input[type=range]{width:100%;accent-color:#fff}
+#fx-dbg button,#fx-dbg select{font:inherit;color:#fff;background:#1b1b1b;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:4px 8px;margin:2px 2px 0 0;cursor:pointer}
+#fx-dbg .st{margin-top:6px;color:#9a9a9a}
+
 /* restos de capas antiguas: marco desfasado tras la portada y cajas bajo los datos */
 html.fx-want:not(.fx-off) :is(.art-w,.art)::before,html.fx-want:not(.fx-off) :is(.art-w,.art)::after{display:none!important}
 html.fx-want:not(.fx-off) .info .meta span{border:0!important;background:none!important;box-shadow:none!important}
@@ -78,12 +87,4 @@ html.fx-want:not(.fx-off):not(#_):not(#__) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2
   html.fx-want:not(.fx-off):not(#_) .hero .info :is(.acts,.tgs,.meta,.sold){max-width:100%}
   html.fx-want:not(.fx-off):not(#_) .acts{width:100%}
   html.fx-want:not(.fx-off):not(#_):not(#__) .acts .license-launch.btn{flex:1 0 100%;max-width:100%}
-}
-
-/* Bloom rojo sutil en la línea que acompaña al género / etiqueta Beat. */
-html body .kicker::before{
-  box-shadow:0 0 5px rgba(255,42,56,.72),0 0 14px rgba(255,28,43,.38),0 0 25px rgba(190,18,30,.18)!important;
-}
-html.fx-want:not(.fx-off):not(#_):not(#__) .kicker::before{
-  box-shadow:0 0 5px rgba(255,42,56,.72),0 0 14px rgba(255,28,43,.38),0 0 25px rgba(190,18,30,.18)!important;
 }

@@ -62,20 +62,13 @@
     update(dt) {
       const P = window.RON && window.RON.P, a = P && P.audio;
       if (!a) return;
-      const src = a.src || a.currentSrc || '', id = P.cur && P.cur.id;
-      // P.cur cambia ANTES de terminar la descarga del siguiente blob. Solo analizar cuando
-      // el reproductor ya asoció al elemento el ID y la URL exacta del nuevo blob.
-      const sourceId = a.dataset.fxBeatId || '', sourceUrl = a.dataset.fxBeatSrc || '';
-      const readySrc = id && sourceId === String(id) && sourceUrl === src && src.startsWith('blob:') ? src : '';
-      if (id !== curId || readySrc !== curSrc) {
-        curId = id; curSrc = readySrc; A = null; hi = si = di = 0; armed = -1;
-        S.sub = S.mid = S.hat = S.lvl = S.energy = 0;
-        S.kick = 0;
+      const src = a.currentSrc || a.src || '', id = P.cur && P.cur.id;
+      if (id !== curId || src !== curSrc) {
+        curId = id; curSrc = src; A = null; hi = si = di = 0; armed = -1;
         const c = id && cache.get(id);
-        if (readySrc) {
-          if (c && typeof c === 'object') bind(c);
-          else if (!c) request(id, readySrc);
-        } else clock = a.currentTime || 0;
+        if (c && typeof c === 'object') bind(c);
+        else if (id && src.startsWith('blob:') && !c) request(id, src);
+        else if (id && !src.startsWith('blob:')) curSrc = '';   // aún cargando: reintentar el próximo cuadro
         clock = a.currentTime || 0;
       }
       const playing = !a.paused && !a.ended && a.readyState > 2;
