@@ -388,5 +388,42 @@
     }, 3600);
   }
 
+
+  // Mobile navigation: compact dropdown, closes after navigation or outside taps.
+  const mobileDock = $('#dock'), mobileToggle = $('#mobileNavToggle'), mobileMenu = $('#mobileNavMenu');
+  if (mobileDock && mobileToggle && mobileMenu) {
+    const closeMenu = () => {
+      mobileDock.classList.remove('menu-open');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+    };
+    mobileToggle.addEventListener('click', () => {
+      const open = !mobileDock.classList.contains('menu-open');
+      mobileDock.classList.toggle('menu-open', open);
+      mobileToggle.setAttribute('aria-expanded', String(open));
+    });
+    mobileMenu.addEventListener('click', e => {
+      if (e.target.closest('[data-go],a[href]')) closeMenu();
+    });
+    D.addEventListener('click', e => { if (!mobileDock.contains(e.target)) closeMenu(); });
+    D.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  }
+
+  // Keep catalog genres hidden until the user asks to expand them.
+  const filterToggle = $('#filterToggle'), catalogTools = $('#v-catalogo .tools'), chipList = $('#chips');
+  if (filterToggle && catalogTools && chipList) {
+    filterToggle.addEventListener('click', () => {
+      const open = !catalogTools.classList.contains('filters-open');
+      catalogTools.classList.toggle('filters-open', open);
+      filterToggle.setAttribute('aria-expanded', String(open));
+      filterToggle.textContent = open ? 'Ocultar géneros y etiquetas ↑' : 'Géneros y etiquetas ↓';
+    });
+    chipList.addEventListener('click', e => {
+      if (!e.target.closest('.chip')) return;
+      catalogTools.classList.remove('filters-open');
+      filterToggle.setAttribute('aria-expanded', 'false');
+      filterToggle.textContent = 'Géneros y etiquetas ↓';
+    }, true);
+  }
+
   window.RonUI = { reduce, fine, absUrl, vib, letters, count, scene, tilt, sheen, reveal, indicator, pulse, adaptive };
 })();
