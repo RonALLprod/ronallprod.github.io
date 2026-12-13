@@ -104,9 +104,9 @@
 
   /* ── Calidad adaptativa ── */
   const TIERS = {
-    low:  { name: 'low',  bg: 0.27, glow: 0.23, levels: 3, fps: 30, ca: 1, mb: 0 },
-    mid:  { name: 'mid',  bg: 0.35, glow: 0.30, levels: 4, fps: 60, ca: 1, mb: 0 },
-    high: { name: 'high', bg: 0.46, glow: 0.40, levels: 4, fps: 60, ca: 1, mb: 0 }
+    low:  { name: 'low',  bg: 0.30, glow: 0.30, levels: 4, fps: 30, ca: 1, mb: 0 },
+    mid:  { name: 'mid',  bg: 0.40, glow: 0.42, levels: 5, fps: 50, ca: 1, mb: 0 },
+    high: { name: 'high', bg: 0.52, glow: 0.52, levels: 5, fps: 60, ca: 1, mb: 0 }
   };
   const ORDER = ['low', 'mid', 'high'];
   const q = new URLSearchParams(location.search).get('fx');
@@ -124,7 +124,7 @@
   const Q = {
     tier: TIERS[tierName],
     set(n) { if (!TIERS[n] || Q.tier.name === n) return; Q.tier = TIERS[n]; root.dataset.fxTier = n; if (FX.render) { if (FX.render.resize) FX.render.resize(); else if (FX.render.rebuild) FX.render.rebuild(); } },
-    down() { const i = ORDER.indexOf(Q.tier.name); if (i > 1) { Q.set(ORDER[i - 1]); return true; } return false; }
+    down() { const i = ORDER.indexOf(Q.tier.name); if (i > 0) { Q.set(ORDER[i - 1]); return true; } return false; }
   };
   root.dataset.fxTier = tierName;
 
@@ -153,7 +153,7 @@
   };
 
   /* ── Bucle principal ── */
-  let last = 0, acc = 0, running = false, ema = 16, slow = 0, t0run = 0, cool = 0;
+  let last = 0, acc = 0, running = false, ema = 16, emaWork = 8, slow = 0, t0run = 0, cool = 0;
   const frame = ts => {
     if (!running) return;
     requestAnimationFrame(frame);
@@ -171,14 +171,18 @@
     for (const m of FX.mods) { try { if (m.update) m.update(dt); } catch (e) { fail(m, e); } }
     for (const m of FX.mods) { try { if (m.draw) m.draw(dt); } catch (e) { fail(m, e); } }
     const ms = performance.now() - t0;
-    // calidad adaptativa: solo tras la carga inicial (texturas, fuentes, decodificación) y con lentitud sostenida
-    if (raw < 0.12) ema = lerp(ema, raw * 1000, 0.04); else slow = Math.max(0, slow - 4);   // los tirones puntuales (carga, GC, cambio de pestaña) no cuentan
+    emaWork = lerp(emaWork, ms, 0.10);
+    if (raw < 0.12) ema = lerp(ema, raw * 1000, 0.04);
+    else slow = Math.max(0, slow - 3);
     const now = performance.now();
     if (!t0run) t0run = now;
-    if (D.readyState === 'complete' && now - t0run > 6000 && now > cool) {
-      if (ema > (Q.tier.name === 'high' ? 26 : 40)) { if (++slow > 120) { slow = 0; cool = now + 6000; Q.down(); } } else slow = Math.max(0, slow - 2);
+    const budget = Q.tier.name === 'high' ? 15.5 : Q.tier.name === 'mid' ? 18 : 25;
+    if (D.readyState === 'complete' && now - t0run > 5000 && now > cool) {
+      if (emaWork > budget || ema > (Q.tier.name === 'high' ? 25 : 38)) {
+        if (++slow > 85) { slow = 0; cool = now + 7000; Q.down(); }
+      } else slow = Math.max(0, slow - 2);
     }
-    FX.fps = 1000 / ema; FX.ms = ms;
+    FX.fps = 1000 / ema; FX.ms = ms;    FX.fps = 1000 / ema; FX.ms = ms;
   };
   const failed = new Set();
   function fail(m, e) {
