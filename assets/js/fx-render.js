@@ -460,6 +460,24 @@ void main(){
       let drawn = 0;
       const dt = S.dt;
       const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
+      // Reserva el espacio de las barras fijas: el glow del contenido no invade rail, dock ni mini-player.
+      // Los modales siguen usando todo el viewport para que sus propios controles también brillen.
+      if (!modal) {
+        const cached = this.clipBounds;
+        if (!cached || cached.w !== vw || cached.h !== vh || this.tick % 3 === 0) {
+          let top = 0, bottom = vh;
+          for (const node of [D.getElementById('top'), D.getElementById('dock'), D.querySelector('.mini')]) {
+            if (!node) continue;
+            const b = node.getBoundingClientRect();
+            if (b.height < 2 || b.bottom <= 0 || b.top >= vh) continue;
+            if ((b.top + b.bottom) * 0.5 < vh * 0.5) top = Math.max(top, b.bottom);
+            else bottom = Math.min(bottom, b.top);
+          }
+          if (bottom < top + 1) { top = 0; bottom = vh; }
+          this.clipBounds = { top, bottom, w: vw, h: vh };
+        }
+        st.top = this.clipBounds.top; st.bottom = this.clipBounds.bottom;
+      } else this.clipBounds = null;
       const zi = modal ? 200 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
       if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 3; if (modal) this.scan(); }
       for (const [, it] of this.items) {
@@ -687,9 +705,6 @@ let pw = 0, ph = 0, fall = 1;
       FX.look();
       FX.mods.push(R);
       FX.start();
-      if (new URLSearchParams(location.search).get('fx') === 'debug') {
-        const s = D.createElement('script'); s.src = (root.dataset.root || '') + 'assets/js/fx-debug.js?v=' + (window.__FXV || '1'); D.head.appendChild(s);
-      }
     } catch (e) { FX.off(e && e.message); }
   };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
