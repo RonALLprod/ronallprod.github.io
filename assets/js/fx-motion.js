@@ -16,6 +16,10 @@
   let eqs = [], eqT = 0, gEls = [], gT = 0;
   const gPrev = new Set();
   const GROUPS = [
+    /* Licencias: primero en la lista para que nunca queden fuera del límite móvil. */
+    { sel: '.license-window-head,.license-window .sec-h,.license-window .lic,.license-window .buy,.license-window .window-close', cam: -0.16, drift: 3.2, shake: 0.72, pend: 0.24, origin: '50% 50%' },
+    { sel: '.license-window .window-heading p,.license-window .tot,.license-window .ldet,.license-window .buy .btn', cam: 0.12, drift: 2.8, shake: 0.48, pend: 0.16, origin: '50% 50%' },
+    { sel: '#openLicenses,#bp-openLicenses', cam: 0.2, drift: 3.4, shake: 0.78, pend: 0.36, origin: '50% 50%' },
     { sel: '#ttl,#bp-ttl', cam: -0.55, drift: 3, shake: 1.2, pend: -0.45, origin: '50% -120%' },
     { sel: '.info .meta,.info .tgs', cam: -0.28, drift: 2.5, shake: 1 },
     { sel: '.buy', cam: 0.22, drift: 3, shake: 0.8 },
@@ -28,7 +32,7 @@
   function gRefresh() {
     const Hh = innerHeight, Ww = innerWidth, next = new Set(), list = [];
     for (const g of GROUPS) D.querySelectorAll(g.sel).forEach(el => {
-      if (next.has(el) || el.closest('.license-window,.dock,.mini,.drawer,.view:not(.active):not(.leave)')) return;
+      if (next.has(el) || el.closest('.dock,.mini,.drawer,.view:not(.active):not(.leave)') || (el.closest('.license-window') && !D.body.classList.contains('license-window-open'))) return;
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.bottom < -120 || r.top > Hh + 120 || r.right < -120 || r.left > Ww + 120) return;
       next.add(el); if (el.__fxs === undefined) el.__fxs = rnd(0, 200);
@@ -190,7 +194,9 @@
         const e = gEls[i], el = e[0], g = e[1], sd = e[2];
         const hs = 0.6 + 0.8 * ((sd * 7.3) % 1);
         const tx = c.x * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.5 + sd) * g.drift * ds + shx * H * 0.5 * g.shake * ss * hs;
-        const ty = c.y * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs;
+        const modalEl = el.closest('.license-window');
+        const licenseLift = el.matches('.license-launch') ? 8 * Math.sin(S.tA * 2.15 + sd) : modalEl ? 6 * Math.sin(S.tA * 1.65 + sd) : 0;
+        const ty = c.y * H * g.cam * (em ? 1 : 0) + fbm(tIdle * 0.42 + sd + 30) * g.drift * ds + shy * H * 0.5 * g.shake * ss * hs + licenseLift * em;
         const move = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
         if (el.style.translate !== move) el.style.translate = move;
         if (g.pend) {
