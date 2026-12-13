@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://kwmofbiiwvpojtkvlmxz.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/kosmos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V71.0"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G2"><link rel="stylesheet" href="assets/css/clean.css?v=V79.0"><link rel="stylesheet" href="assets/css/fx.css?v=G7">
+<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V71.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G2"><link rel="stylesheet" href="assets/css/clean.css?v=V79.1"><link rel="stylesheet" href="assets/css/fx.css?v=G8">
 <script>window.__FXV="FX9"</script>
-<script src="assets/js/fx-core.js?v=G4"></script>
+<script src="assets/js/fx-core.js?v=G5"></script>
 <script src="assets/js/mode.js?v=G2"></script>
-<script defer src="assets/js/fx-motion.js?v=G4"></script><script defer src="assets/js/fx-audio.js?v=G2"></script><script defer src="assets/js/fx-render.js?v=G6"></script>
+<script defer src="assets/js/fx-motion.js?v=G5"></script><script defer src="assets/js/fx-audio.js?v=G3"></script><script defer src="assets/js/fx-render.js?v=G7"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 17 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
@@ -286,8 +286,11 @@ const P=(()=>{
  const emit=(t,d)=>ev.dispatchEvent(new CustomEvent(t,{detail:d}));
  async function play(b,list){if(list)q=list;
   if(cur&&cur.id===b.id&&a.src){if(a.paused){try{await a.play();return true}catch(e){emit('state',{paused:true});return false}}a.pause();return false}
-  const my=++tok;cur=b;a.pause();emit('load',b);ui(b);
-  try{const u=await blob(b);if(my!==tok)return false;a.src=u;await a.play();track('play',{beat:b.id});const n=nextOf(1);n&&blob(n).catch(()=>{});return true}
+  const my=++tok;cur=b;a.pause();
+  a.dataset.fxBeatId=String(b.id);a.dataset.fxBeatSrc='pending:'+b.id;
+  if(window.FX&&FX.motion&&FX.motion.sourceChange)FX.motion.sourceChange();
+  emit('load',b);ui(b);
+  try{const u=await blob(b);if(my!==tok)return false;a.dataset.fxBeatSrc=u;a.src=u;await a.play();track('play',{beat:b.id});const n=nextOf(1);n&&blob(n).catch(()=>{});return true}
   catch(e){if(my!==tok)return false;if(e.name==='NotAllowedError'){emit('state',{paused:true});return false}emit('error',b);toast('No se pudo reproducir');return false}}
  const nextOf=d=>{if(!q.length||!cur)return null;const i=q.findIndex(x=>x.id===cur.id);return q[(i+d+q.length)%q.length]};
  const step=d=>{const n=nextOf(d);n&&play(n)};
@@ -851,6 +854,43 @@ window.RON={S,$,$$,esc,money,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waR
     }, 3600);
   }
 
+
+  // Mobile navigation: compact dropdown, closes after navigation or outside taps.
+  const mobileDock = $('#dock'), mobileToggle = $('#mobileNavToggle'), mobileMenu = $('#mobileNavMenu');
+  if (mobileDock && mobileToggle && mobileMenu) {
+    const closeMenu = () => {
+      mobileDock.classList.remove('menu-open');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+    };
+    mobileToggle.addEventListener('click', () => {
+      const open = !mobileDock.classList.contains('menu-open');
+      mobileDock.classList.toggle('menu-open', open);
+      mobileToggle.setAttribute('aria-expanded', String(open));
+    });
+    mobileMenu.addEventListener('click', e => {
+      if (e.target.closest('[data-go],a[href]')) closeMenu();
+    });
+    D.addEventListener('click', e => { if (!mobileDock.contains(e.target)) closeMenu(); });
+    D.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  }
+
+  // Keep catalog genres hidden until the user asks to expand them.
+  const filterToggle = $('#filterToggle'), catalogTools = $('#v-catalogo .tools'), chipList = $('#chips');
+  if (filterToggle && catalogTools && chipList) {
+    filterToggle.addEventListener('click', () => {
+      const open = !catalogTools.classList.contains('filters-open');
+      catalogTools.classList.toggle('filters-open', open);
+      filterToggle.setAttribute('aria-expanded', String(open));
+      filterToggle.textContent = open ? 'Ocultar géneros y etiquetas ↑' : 'Géneros y etiquetas ↓';
+    });
+    chipList.addEventListener('click', e => {
+      if (!e.target.closest('.chip')) return;
+      catalogTools.classList.remove('filters-open');
+      filterToggle.setAttribute('aria-expanded', 'false');
+      filterToggle.textContent = 'Géneros y etiquetas ↓';
+    }, true);
+  }
+
   window.RonUI = { reduce, fine, absUrl, vib, letters, count, scene, tilt, sheen, reveal, indicator, pulse, adaptive };
 })();
 ;
@@ -1036,6 +1076,7 @@ function show(id, o = {}) {
   to.style.setProperty('--dir', dir); to.classList.add('active');
   if (!o.first) kick(to);
   curView = id; navSync();
+  if (window.FX && FX.motion && FX.motion.refresh) FX.motion.refresh();
   if (!o.first && o.push !== false) { try { history.pushState(null, '', urlFor(id)); } catch (e) {} }
   if (id === 'catalogo') requestAnimationFrame(draw);
   U.reveal(to, !o.first);
@@ -1249,7 +1290,7 @@ function openWindow(){
 function closeWindow(){
  if(!isOpen)return;isOpen=false;layer.classList.remove('is-open');layer.setAttribute('aria-hidden','true');
  root.classList.remove('license-window-open');body.classList.remove('license-window-open');D.body.style.overflow='';
- closeTimer=setTimeout(()=>{if(!isOpen)layer.hidden=true},620);
+ closeTimer=setTimeout(()=>{if(!isOpen)layer.hidden=true},480);
  if(returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true});
 }
 trigger.addEventListener('click',openWindow);
