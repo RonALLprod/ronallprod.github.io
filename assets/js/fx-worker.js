@@ -72,7 +72,12 @@ function pitch(sub, sr, t) {
   return Math.max(28, Math.min(130, hz || 55));
 }
 
-function analyze(x, sr) {
+function analyze(x, sr, right) {
+  if (right && right.length === x.length) {
+    const mono = new Float32Array(x.length);
+    for (let i = 0; i < x.length; i++) mono[i] = (x[i] + right[i]) * 0.5;
+    x = mono;
+  }
   DT = Math.max(1, Math.round(sr * 0.005)) / sr;
   const sub = band(x, sr, 25, 120, 2), mid = band(x, sr, 200, 2200, 2), hatS = band(x, sr, 5000, 0, 2);
   const eSub = norm(envelope(sub, sr, 0.004, 0.05)), eMid = norm(envelope(mid, sr, 0.003, 0.05)), eHat = norm(envelope(hatS, sr, 0.002, 0.03));
@@ -120,9 +125,9 @@ function analyze(x, sr) {
 }
 
 self.onmessage = e => {
-  const { id, samples, sr } = e.data || {};
+  const { id, samples, right, sr } = e.data || {};
   try {
-    const a = analyze(samples, sr);
+    const a = analyze(samples, sr, right);
     self.postMessage({ id, a }, [a.sub.buffer, a.mid.buffer, a.hat.buffer, a.lvl.buffer, a.energy.buffer]);
   } catch (err) { self.postMessage({ id, error: String(err && err.message || err) }); }
 };
