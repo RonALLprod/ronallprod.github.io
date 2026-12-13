@@ -46,6 +46,40 @@
     gPrev.clear(); next.forEach(e => gPrev.add(e)); gEls = list;
     for (const a of arts) { const im = a.el.querySelector('img'); if (im) a.el.style.setProperty('--ar', getComputedStyle(im).borderTopLeftRadius); }
   }
+
+  /* Movimiento liviano de licencias independiente del postprocesado/WebGL. */
+  let licenseButton = null, licenseParts = [];
+  function refreshLicenseTargets() {
+    licenseButton = D.querySelector('#openLicenses,#bp-openLicenses');
+    licenseParts = D.body.classList.contains('license-window-open')
+      ? [...new Set(D.querySelectorAll('.license-window-head,.license-window .window-heading p,.license-window .sec-h,.license-window .lic,.license-window .tot,.license-window .ldet,.license-window .buy,.license-window .buy .btn,.license-window .window-close'))]
+      : [];
+    for (const el of [licenseButton, ...licenseParts]) if (el) el.style.willChange = 'translate, rotate';
+  }
+  function licenseFallbackFrame(ts) {
+    requestAnimationFrame(licenseFallbackFrame);
+    if (D.hidden || FX.on) return;
+    const motion = (FX.reduce || root.classList.contains('rm')) ? 0 : (FX.soft ? 0.78 : 1);
+    if (!motion) return;
+    const t = ts * 0.001;
+    if (licenseButton && licenseButton.isConnected) {
+      const x = Math.sin(t * 1.35) * 1.3 * motion;
+      const y = (Math.sin(t * 2.15 + 0.4) * 7.5 + Math.sin(t * 0.72) * 1.2) * motion;
+      licenseButton.style.translate = x.toFixed(2) + 'px ' + y.toFixed(2) + 'px';
+      licenseButton.style.rotate = (Math.sin(t * 1.08) * 0.42 * motion).toFixed(3) + 'deg';
+    }
+    if (D.body.classList.contains('license-window-open')) {
+      for (let i = 0; i < licenseParts.length; i++) {
+        const el = licenseParts[i];
+        if (!el.isConnected) continue;
+        const phase = t * 1.62 + i * 0.92;
+        const x = Math.cos(phase * 0.7) * 0.9 * motion;
+        const y = Math.sin(phase) * 5.4 * motion;
+        el.style.translate = x.toFixed(2) + 'px ' + y.toFixed(2) + 'px';
+        if (el.matches('.lic,.buy')) el.style.rotate = (Math.sin(phase * 0.8) * 0.11 * motion).toFixed(3) + 'deg';
+      }
+    }
+  }
   const target = { x: 0, y: 0 };
   let wvT = 0, wvEls = [], wvV = '';
   let punch = 0, pa = 0, pv = 0, side = 1;   // golpe instantáneo y péndulo (ángulo, velocidad)
@@ -112,7 +146,7 @@
       arts.add({ el, rx: new Spring(90, 14), ry: new Spring(90, 14), seed: rnd(0, 100) });
     },
     untilt(el) { for (const a of arts) if (a.el === el) arts.delete(a); },
-    refresh() { gT = 0; gRefresh(); },
+    refresh() { gT = 0; gRefresh(); refreshLicenseTargets(); },
     sourceChange() {
       shakes.length = 0; punch = 0; pa = 0; pv = 0;
       S.kick = S.sub = S.mid = S.hat = S.lvl = S.energy = 0;
@@ -226,6 +260,8 @@
     }
   };
   FX.mods.push(M);
+  refreshLicenseTargets();
+  requestAnimationFrame(licenseFallbackFrame);
   (window.__fxTilt || []).forEach(el => M.tilt(el)); window.__fxTilt = [];
 
   /* Atajos para probar/ajustar a mano  */
