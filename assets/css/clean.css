@@ -503,3 +503,15 @@ html body .license-layer .license-window .lic.sel{border-color:#ff2a35;box-shado
 html body .license-window .lic em{background:#d3141c;box-shadow:0 0 12px rgba(255,30,40,.7)}
 html:not(.zz) body .scene .bgc.on,html:not(.zz) body .scene .bgc{filter:blur(46px) saturate(1.5) brightness(.95) contrast(1.15)!important;transform:scale(1.25) scaleY(-1)!important;opacity:.62}
 html:not(.zz) body .scene .bgc:not(.on){opacity:0}
+
+
+/* Licencias: transición continua, sin teletransportes ni entrada escalonada por tarjeta. */
+html:not(.rm) body .license-layer.is-open .lic,
+html:not(.rm) body .license-layer.is-open .buy,
+html:not(.rm) body .license-layer.is-open .window-heading,
+html:not(.rm) body .license-layer.is-open .window-mark{animation:none!important}
+html body .license-window .lic{
+  transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,opacity .22s ease!important;
+}
+html body .license-window .lic:hover{translate:0 -1px!important}
+html body .license-window .lic.sel{translate:0 0!important}
