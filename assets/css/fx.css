@@ -132,3 +132,11 @@ html.fx-want:not(.fx-off):not(#_):not(#__) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2
 html.fx-want:not(.fx-off):not(#_):not(#__) .kicker::before{
   box-shadow:0 0 14px rgba(255,35,55,.42)!important;
 }
+
+
+/* El grano era solo ruido animado: ocultarlo también en modo normal/compatibilidad. */
+html body .scene .grain{
+  display:none!important;
+  animation:none!important;
+  will-change:auto!important;
+}
