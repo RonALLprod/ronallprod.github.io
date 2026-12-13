@@ -1,7 +1,7 @@
 html body .license-layer .license-window{background:#0b0b0c!important;backdrop-filter:none!important}
 html body .license-layer.is-open .license-backdrop{background:rgba(0,0,0,.92)!important}
 .license-window-head .window-mark,.window-foot{display:none!important}
-.license-window *{translate:none!important;rotate:none!important}
+.license-window *{rotate:none!important}
 .license-window-body{overscroll-behavior:contain}
 #cartb:not(.has) .cnt{display:none}
 .view.enter .bc,.view.enter .ctc>*,.view.enter .priv>*,.view.enter .foot{animation:rin .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
