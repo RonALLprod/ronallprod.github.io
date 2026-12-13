@@ -139,7 +139,7 @@ vec3 tone(vec3 c,float white){
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`;
 
   const FS_COMP_BG = `
-uniform sampler2D uScene,uBloom;uniform vec2 uVel;uniform float uBloomI,uCA,uMB,uExp,uTime;
+uniform sampler2D uScene,uBloom;uniform vec2 uVel;uniform float uBloomI,uCA,uMB,uExp,uTime,uCon;
 in vec2 vUv;out vec4 o;
 ${FS_TONE}
 void main(){
@@ -160,6 +160,7 @@ void main(){
   float l=dot(c,vec3(.2126,.7152,.0722));
   c=mix(vec3(l),c,1.06);
   c=pow(max(c,0.),vec3(1./2.2));
+  c=clamp((c-.5)*uCon+.5,0.,1.);
   c=mix(c,c*c*(3.-2.*c),.22);
   c+=(hash(gl_FragCoord.xy+uTime)-.5)/255.*1.6;
   o=vec4(c,1.);
@@ -301,7 +302,7 @@ void main(){
       gl.uniform1f(C.uMB, mb);
       gl.uniform1f(C.uBloomI, 0.55 * cfg.bloom * (1 + S.sub * 0.5 + S.kick * 0.6 + S.flash * 0.6));
       gl.uniform1f(C.uCA, T.ca ? 0.010 * cfg.ca * (1 + S.kick * 1.2) : 0);
-      gl.uniform1f(C.uExp, 1); gl.uniform1f(C.uTime, (this.frameN++ % 997) * 0.37);
+      gl.uniform1f(C.uExp, 1); gl.uniform1f(C.uCon, cfg.contrast); gl.uniform1f(C.uTime, (this.frameN++ % 997) * 0.37);
       bindTex(gl, 0, this.sceneF.t); gl.uniform1i(C.uScene, 0);
       bindTex(gl, 1, bl.t); gl.uniform1i(C.uBloom, 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -339,7 +340,7 @@ void main(){
     { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.12, react: 'ui', chrome: true },
     { sel: '.brand img', mode: 0, gain: 0.7, react: 'ui', chrome: true }
   ];
-  const MAXITEMS = 260;
+  const MAXITEMS = 160;
   const srgb2lin = v => Math.pow(v / 255, 2.2);
   const parseRGB = s => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const scratch = D.createElement('canvas'), tcanvas = D.createElement('canvas');
@@ -351,6 +352,7 @@ void main(){
       this.emit = prog(gl, VS_QUAD, FS_EMIT); this.comp = prog(gl, VS_FULL, FS_COMP_GLOW);
       this.E = null; this.items = new Map(); this.texCache = new Map(); this.viewEls = new WeakMap();
       this.stage = D.getElementById('main'); this.shown = true; this.idleN = 0;
+      this.lastModal = null; this.snap = 0;
     }
     resize(W, H, levels) { this.alloc(W, H, levels); freeFbo(this.gl, this.E); this.E = mkFbo(this.gl, W, H); }
 
@@ -450,7 +452,7 @@ void main(){
       const dt = S.dt;
       const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
       this.c.style.zIndex = modal ? 200 : '';
-      if (modal && (this.frameN % 20) === 0) this.scan();
+      if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 3; if (modal) this.scan(); }
       for (const [, it] of this.items) {
         if (modal && !modal.contains(it.el)) { it.a = 0; continue; }
         const el = it.el, v = it.view;
@@ -460,12 +462,13 @@ void main(){
           rect = el.getBoundingClientRect();
           if (rect.width < 4 || rect.height < 4 || rect.bottom < st.top - 260 || rect.top > st.bottom + 260 || rect.right < -260 || rect.left > vw + 260) rect = null;
         }
-        if (rect && (it.op === undefined || ((this.frameN + it.seed * 5) | 0) % 4 === 0)) {   // el glow sigue la opacidad de la entrada (reveal)
-          const an = el.closest('.st,.rvb,.rv,.reveal,.bc,.mini'); const o = an ? parseFloat(getComputedStyle(an).opacity) : 1; it.op = isNaN(o) ? 1 : o;
+        if (rect && (modal || it.op === undefined || ((this.frameN + it.seed * 5) | 0) % 4 === 0)) {   // el glow sigue la opacidad de la entrada (reveal)
+          const an = el.closest('.st,.rvb,.rv,.reveal,.bc,.mini,.license-window,.drawer'); const o = an ? parseFloat(getComputedStyle(an).opacity) : 1; it.op = isNaN(o) ? 1 : o;
         }
         const act = !v || v.classList.contains('active');
         if (!act && vis) it.a = Math.min(it.a, 0.001 + it.a * Math.exp(-dt * 60));   // vista saliente: fuera de golpe
-        else it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 3.2 : 14)));
+        if (this.snap > 0) it.a = rect ? 1 : 0;
+        else if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 3.2 : 14)));
         if (!rect || it.a < 0.01) continue;
         const r = it.r; scissor(r.chrome ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
@@ -512,6 +515,8 @@ void main(){
           hw = rect.width * k / 2; ox = hw - rect.width / 2; hh = el.tagName === 'INPUT' ? 2 : rect.height / 2; radius = hh; if (hw < 1) continue;
         }
         if (modal) {
+          const kx = rect.width / Math.max(1, el.offsetWidth);
+          if (!r.svg && !r.range && r.mode !== 0 && kx > 0.3 && kx < 2.5 && Math.abs(kx - 1) > 0.01) sc = kx;
           const box = (el.closest('.license-window-body') || el.closest('.license-window,.drawer') || modal).getBoundingClientRect();
           if (rect.bottom < box.top + 4 || rect.top > box.bottom - 4 || (r.mode === 3 && el.matches('.glass,.pane,.buy'))) continue;
           gl.enable(gl.SCISSOR_TEST);
@@ -538,6 +543,7 @@ let pw = 0, ph = 0, fall = 1;
         drawn++;
       }
       gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+      if (this.snap > 0) this.snap--;
       // 2 · sin nada que brille: se oculta y no gasta GPU
       if (!drawn) {
         if (++this.idleN > 20 && this.shown) { this.c.style.visibility = 'hidden'; this.shown = false; }
@@ -574,7 +580,7 @@ let pw = 0, ph = 0, fall = 1;
   FX.look = () => {
     const st = root.style;
     st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--grain', cfg.grain); st.setProperty('--red', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--ivg', cfg.imgVig); st.setProperty('--ivs', cfg.imgVigSize); st.setProperty('--bbl', cfg.btnBloom); st.setProperty('--bsp', Math.max(0.05, cfg.btnSpeed)); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
-    st.filter = !FX.touch && Math.abs(cfg.contrast - 1) > 0.005 ? `contrast(${cfg.contrast})` : '';
+    st.filter = '';
     let svg = D.getElementById('fx-svg');
     if (!svg) { svg = D.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'fx-svg'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0'; D.body.appendChild(svg); }
     const a = cfg.hdr, g = 1 - 0.22 * Math.min(2, a), f = ch => `<feFunc${ch} type="gamma" exponent="${g}" amplitude="1"/>`;
@@ -609,7 +615,7 @@ let pw = 0, ph = 0, fall = 1;
         const g = D.createElement('div'); g.id = 'fx-grain'; g.setAttribute('aria-hidden', 'true');
         D.body.append(v, g); grain.el = g;
         const c = D.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d'), id = x.createImageData(192, 192);
-        for (let i = 0; i < id.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; id.data[i] = id.data[i + 1] = id.data[i + 2] = n; id.data[i + 3] = 255; }
+        for (let i = 0; i < id.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; id.data[i] = id.data[i + 1] = id.data[i + 2] = n > 128 ? 255 : 0; id.data[i + 3] = Math.min(255, Math.abs(n - 128) * 2.4); }
         x.putImageData(id, 0, 0); g.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
       }
       let mo = 0;
@@ -637,7 +643,7 @@ let pw = 0, ph = 0, fall = 1;
       bg.draw();
       if (glow) { try { glow.draw(); } catch (e) { console.warn('[RONALL FX] glow:', e && e.message); glow = null; glowC && glowC.remove(); root.classList.add('fx-noglow'); } }
       // grano: 12 fps de pasos, sin gasto de GPU
-      if (grain.el && !FX.reduce && (++grain.n & 3) === 0) grain.el.style.backgroundPosition = `${(Math.random() * 192) | 0}px ${(Math.random() * 192) | 0}px`;
+      if (grain.el && !FX.reduce && (++grain.n & 3) === 0) grain.el.style.transform = `translate3d(${((Math.random() * 160) | 0) - 80}px,${((Math.random() * 160) | 0) - 80}px,0)`;
       if (firstDraw) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
     }
   };
