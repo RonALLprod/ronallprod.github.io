@@ -321,6 +321,10 @@ void main(){
     { sel: '.bc-i img', mode: 0, gain: 0.85, react: 'img' },
     { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.5, react: 'title', follow: true },
     { sel: '.view .h2,.sec-h', mode: 2, gain: 0.42, react: 'title' },
+    { sel: '.license-window h2,.license-window .window-mark span,.license-window .window-foot span', mode: 2, gain: 0.54, react: 'title' },
+    { sel: '.license-window .ln,.license-window .lp,.license-window .lf,.license-window .ld', mode: 2, gain: 0.36, react: 'ui' },
+    { sel: '.license-window .lic', mode: 3, gain: 0.28, react: 'ui' },
+    { sel: '.license-window .window-close', mode: 1, color: 'auto', gain: 0.38, react: 'ui' },
     { sel: '.kicker,.meta span,.tgs button,.tgs a', mode: 2, gain: 0.38, react: 'ui' },
     { sel: '.buy .tot,.bc-pr,.ci-p .nv', mode: 2, gain: 0.5, react: 'ui' },
     { sel: '.bc-b h3', mode: 2, gain: 0.4, react: 'ui' },
@@ -484,7 +488,7 @@ void main(){
             it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: v,
               ch: !!el.closest('.rail,.dock,.mini,.nav,.cartb,.brand') };
             this.items.set(k, it);
-          } else { if (force) it.key = ''; it.rect = null; }
+          } else { if (force) it.key = ''; it.el = el; it.r = r; it.view = v; it.ch = !!el.closest('.rail,.dock,.mini,.nav,.cartb,.brand'); it.rect = null; it.op = undefined; }
         });
       });
       // Se eliminan nodos que dejaron de coincidir con alguna regla.
@@ -522,8 +526,8 @@ void main(){
       let drawn = 0;
       const dt = S.dt;
       const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
-      const zi = modal ? 200 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
-      if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 3; this.scan(); }
+      const zi = modal ? 240 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
+      if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 4; this.scan(true); }
       for (const [, it] of this.items) {
         if (modal && !modal.contains(it.el)) { it.a = 0; continue; }
         const el = it.el, v = it.view;
@@ -612,7 +616,7 @@ void main(){
           gl.scissor(Math.floor((box.left - 14) * sx), Math.floor((vh - box.bottom - 8) * sy), Math.ceil((box.width + 28) * sx), Math.ceil((box.height + 16) * sy));
           scis = -1;
         }
-        let boost = modal ? 0.6 : 1;
+        let boost = modal ? 1 : 1;
         if (r.react === 'img') boost *= 1 + S.pop * 0.55 + S.kick * 0.35 + S.flash * 0.5;
         else if (r.react === 'title') boost *= 1 + S.titleE * 1.5 + S.pop * 0.45 + S.kick * 0.25 + S.flash * 0.4;
         else boost *= 1 + S.pop * 0.3 + S.flash * 0.25;
