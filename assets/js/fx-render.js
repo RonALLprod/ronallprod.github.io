@@ -339,7 +339,7 @@ void main(){
     { sel: '.brand img', mode: 0, gain: 0.65, react: 'ui', chrome: true }
   ];
   const MAXITEMS = 220;
- = v => Math.pow(v / 255, 2.2);
+  const srgb2lin = v => Math.pow(v / 255, 2.2);
   const parseRGB = s => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const scratch = D.createElement('canvas'), tcanvas = D.createElement('canvas');
 
@@ -433,6 +433,7 @@ void main(){
       return it.tex;
     }
 
+    svgTex(it) {
       if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 11) | 0)) % 8) return it.tex;
       const str = it.el.outerHTML;
       if (it.key !== str) {
@@ -493,6 +494,8 @@ void main(){
         this.items.delete(k);
       }
     }
+
+    draw() {
       this.tick = (this.tick || 0) + 1;
       const gl = this.gl, W = this.W, H = this.H, vw = innerWidth, vh = innerHeight;
       const st = { left: 0, top: 0, right: vw, bottom: vh };
@@ -712,7 +715,11 @@ let pw = 0, ph = 0, fall = 1;
         const vo = new MutationObserver(() => scheduleScan(false));
         D.querySelectorAll('.view').forEach(v => vo.observe(v, { attributes: true, attributeFilter: ['class'] }));
       }
-      addEventListener('scroll', () => scheduleScan(false), { capture: true, passive: true });
+      let scrollScanT = 0;
+      addEventListener('scroll', () => {
+        clearTimeout(scrollScanT);
+        scrollScanT = setTimeout(() => scheduleScan(false), 90);
+      }, { capture: true, passive: true });
       D.addEventListener('load', e => {
         const el = e.target;
         if (el && el.tagName === 'IMG' && el.matches('.art img,.bc-i img,.brand img')) scheduleScan(false);
