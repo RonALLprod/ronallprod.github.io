@@ -47,7 +47,7 @@
     pendSpeed: 0.85,
     pendDamp: 0.0848,
     bgBright: 0.075,
-    bgBlur: 0.36,
+    bgBlur: 0.50,
     bgSat: 0.132,
     bgZoom: 0.9,
     bgY: 0.12,
