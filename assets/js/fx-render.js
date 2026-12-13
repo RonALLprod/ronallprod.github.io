@@ -107,10 +107,9 @@ mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 vec3 plate(sampler2D t,vec2 uv,float asp){
   vec2 q=asp>1.?vec2(uv.x,(uv.y-.5)/asp+.5+uPosY):vec2((uv.x-.5)*asp+.5,uv.y);
   q=(q-.5)/uZoom+.5;q.y=1.-q.y;
-  float lod=max(0.,uBlur-1.),r=uBlur*.0035;
+  float lod=clamp(uBlur*1.7,0.,1.4),r=uBlur*.0028;
   vec3 c=textureLod(t,q,lod).rgb;
-  // El desenfoque solo añade muestras cuando se solicita de verdad.
-  if(uBlur>1.02){
+  if(uBlur>.58){
     vec2 dx=vec2(r,0.),dy=vec2(0.,r);
     c=(c*2.+textureLod(t,q+dx,lod).rgb+textureLod(t,q-dx,lod).rgb+
        textureLod(t,q+dy,lod).rgb+textureLod(t,q-dy,lod).rgb)/6.;
@@ -338,7 +337,7 @@ void main(){
     { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.12, react: 'ui', chrome: true },
     { sel: '.brand img', mode: 0, gain: 0.65, react: 'ui', chrome: true }
   ];
-  const MAXITEMS = 220;
+  const MAXITEMS = 176;
   const srgb2lin = v => Math.pow(v / 255, 2.2);
   const parseRGB = s => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const scratch = D.createElement('canvas'), tcanvas = D.createElement('canvas');
@@ -376,7 +375,7 @@ void main(){
       // El título se vuelve a hornear cada dos cuadros usando los rectángulos REALES
       // de cada letra animada. El resto del texto conserva una caché más amplia.
       const follow = !!it.r.follow;
-      const every = follow ? 2 : 6;
+      const every = follow ? (FX.touch ? 4 : 3) : 6;
       if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % every) return it.tex;
       const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
       if (w < 4 || h < 4) return null;
@@ -485,7 +484,7 @@ void main(){
             it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: v,
               ch: !!el.closest('.rail,.dock,.mini,.nav,.cartb,.brand') };
             this.items.set(k, it);
-          } else if (force) it.key = '';
+          } else { if (force) it.key = ''; it.rect = null; }
         });
       });
       // Se eliminan nodos que dejaron de coincidir con alguna regla.
@@ -524,22 +523,24 @@ void main(){
       const dt = S.dt;
       const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
       const zi = modal ? 200 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
-      if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 3; if (modal) this.scan(); }
+      if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 3; this.scan(); }
       for (const [, it] of this.items) {
         if (modal && !modal.contains(it.el)) { it.a = 0; continue; }
         const el = it.el, v = it.view;
         const vis = !v || v.classList.contains('active') || v.classList.contains('leave');
         let rect = null;
         if (vis) {
-          // fuera de pantalla: solo se vuelve a medir cada 5 cuadros (menos lecturas de layout)
-          if (it.off && this.snap <= 0 && ((this.tick + ((it.seed * 5) | 0)) % 5)) rect = null;
-          else {
-            rect = el.getBoundingClientRect();
-            if (rect.width < 4 || rect.height < 4 || rect.bottom < -260 || rect.top > vh + 260 || rect.right < -260 || rect.left > vw + 260) rect = null;
-            it.off = !rect;
-          }
+          const liveRect = modal || this.snap > 0 || !it.rect ||
+            it.r.react === 'img' || it.r.react === 'title' || it.r.range || it.r.svg ||
+            ((this.tick + ((it.seed * 5) | 0)) % 3 === 0);
+          if (liveRect) {
+            const nextRect = el.getBoundingClientRect();
+            rect = nextRect.width >= 4 && nextRect.height >= 4 && nextRect.bottom >= -260 &&
+              nextRect.top <= vh + 260 && nextRect.right >= -260 && nextRect.left <= vw + 260 ? nextRect : null;
+            it.rect = rect; it.off = !rect;
+          } else rect = it.rect;
         }
-        if (rect && (modal || it.op === undefined || it.op < 0.999 || ((this.tick + it.seed * 5) | 0) % 2 === 0)) {
+        if (rect && (modal || it.op === undefined || this.snap > 0 || ((this.tick + it.seed * 5) | 0) % 12 === 0)) {
           // el glow sigue la opacidad REAL del elemento (producto de la de sus ancestros): no brilla antes de que aparezca
           let o = 1, n = el, d = 0;
           while (n && n !== D.body && d++ < 7) {
@@ -668,8 +669,16 @@ let pw = 0, ph = 0, fall = 1;
     const st = root.style;
     st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--red', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--ivg', cfg.imgVig); st.setProperty('--ivs', cfg.imgVigSize); st.setProperty('--bbl', cfg.btnBloom); st.setProperty('--bsp', Math.max(0.05, cfg.btnSpeed)); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
     st.filter = '';
-    const a = cfg.hdr;
-    // El acabado principal se resuelve en el shader; no se crea un SVG con GaussianBlur por portada.
+    let svg = D.getElementById('fx-svg');
+    if (!svg) {
+      svg = D.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.id = 'fx-svg'; svg.setAttribute('aria-hidden', 'true');
+      svg.style.cssText = 'position:absolute;width:0;height:0';
+      D.body.appendChild(svg);
+    }
+    const a = cfg.hdr, g = 1 - 0.22 * Math.min(2, a);
+    const f = ch => `<feFunc${ch} type="gamma" exponent="${g}" amplitude="1"/>`;
+    svg.innerHTML = `<filter id="fx-hdr" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${Math.min(2,cfg.hdrRadius)}" edgeMode="duplicate" result="b"/><feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="${1 + a}" k3="${-a}"/><feComponentTransfer>${f('R')}${f('G')}${f('B')}</feComponentTransfer><feColorMatrix type="saturate" values="${cfg.hdrSat}"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
     root.classList.toggle('fx-hdr', a > 0.01);
   };
 
@@ -710,10 +719,11 @@ let pw = 0, ph = 0, fall = 1;
       };
       const main = D.body;
       if (main && glow && 'MutationObserver' in window)
-        new MutationObserver(() => scheduleScan(false)).observe(main, {
-          childList: true, subtree: true, attributes: true, attributeFilter: ['class']
-        });
-      // El observer global ya detecta también los cambios de clase de .view y de estados UI.
+        new MutationObserver(() => scheduleScan(false)).observe(main, { childList: true, subtree: true });
+      if (glow && 'MutationObserver' in window) {
+        const vo = new MutationObserver(() => { glow.snap = Math.max(glow.snap, 3); scheduleScan(false); });
+        D.querySelectorAll('.view').forEach(v => vo.observe(v, { attributes: true, attributeFilter: ['class'] }));
+      }
       // El scroll usa un throttle (no debounce): registra elementos nuevos incluso mientras se desplaza.
       let scrollScanT = 0;
       addEventListener('scroll', () => {
