@@ -109,8 +109,13 @@ vec3 plate(sampler2D t,vec2 uv,float asp){
   q=(q-.5)/uZoom+.5;q.y=1.-q.y;
   float lod=max(0.,uBlur-1.),r=uBlur*.0035;
   vec3 c=textureLod(t,q,lod).rgb;
-  for(int i=1;i<13;i++){float f=float(i),a=f*2.39996;c+=textureLod(t,q+vec2(cos(a),sin(a))*r*sqrt(f),lod).rgb;}
-  return c/13.;
+  // El desenfoque solo añade muestras cuando se solicita de verdad.
+  if(uBlur>1.02){
+    vec2 dx=vec2(r,0.),dy=vec2(0.,r);
+    c=(c*2.+textureLod(t,q+dx,lod).rgb+textureLod(t,q-dx,lod).rgb+
+       textureLod(t,q+dy,lod).rgb+textureLod(t,q-dy,lod).rgb)/6.;
+  }
+  return c;
 }
 void main(){
   float asp=uRes.x/uRes.y;
@@ -162,7 +167,6 @@ void main(){
   c=pow(max(c,0.),vec3(1./2.2));
   c=clamp((c-.5)*uCon+.5,0.,1.);
   c=mix(c,c*c*(3.-2.*c),.22);
-  c+=(hash(gl_FragCoord.xy+uTime)-.5)/255.*1.6;
   o=vec4(c,1.);
 }`;
 
@@ -202,7 +206,6 @@ void main(){
   float m=max(x.r,max(x.g,x.b));
   x*=m>1e-4?(1.-exp(-m))/m:1.;
   x=pow(x,vec3(uGamma));
-  x+=max(0.,hash(gl_FragCoord.xy+uTime)-.5)/255.;
   o=vec4(x,1.);
 }`;
 
@@ -317,31 +320,26 @@ void main(){
   const RULES = [
     { sel: '.art img', mode: 0, gain: 1.15, react: 'img' },
     { sel: '.bc-i img', mode: 0, gain: 0.85, react: 'img' },
-    { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.45, react: 'title' },
-    { sel: '.view .h2,.sec-h', mode: 2, gain: 0.45, react: 'title' },
-    { sel: '.kicker,.meta span,.tgs button,.tgs a', mode: 2, gain: 0.4, react: 'ui' },
-    { sel: '.buy .tot,.bc-pr,.ci-p .nv', mode: 2, gain: 0.55, react: 'ui' },
-    { sel: '.bc-b h3', mode: 2, gain: 0.45, react: 'ui' },
-    { sel: '.lnk,.bc-go,.foot a', mode: 2, gain: 0.35, react: 'ui' },
-    { sel: '#mq span', mode: 2, gain: 0.5, react: 'ui' },
+    { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.5, react: 'title', follow: true },
+    { sel: '.view .h2,.sec-h', mode: 2, gain: 0.42, react: 'title' },
+    { sel: '.kicker,.meta span,.tgs button,.tgs a', mode: 2, gain: 0.38, react: 'ui' },
+    { sel: '.buy .tot,.bc-pr,.ci-p .nv', mode: 2, gain: 0.5, react: 'ui' },
+    { sel: '.bc-b h3', mode: 2, gain: 0.4, react: 'ui' },
+    { sel: '.lnk,.bc-go,.foot a', mode: 2, gain: 0.32, react: 'ui' },
+    { sel: '#mq span', mode: 2, gain: 0.42, react: 'ui' },
     { sel: '.play', mode: 1, color: [1, 1, 1], gain: 0.3, react: 'ui', circle: true },
-    { sel: '.btn.fill,.chip.on,.cnt', mode: 1, color: 'auto', gain: 0.45, react: 'ui' },
-    { sel: '.ib svg,.cartb svg,.nav svg,.dock svg,.btn:not(.fill) svg,.sbx svg', mode: 2, svg: true, gain: 0.5, react: 'ui' },
-    { sel: '.glass,.pane,.buy,.priv,.btn:not(.fill):not(.license-launch),.ib,.cartb,.sbx,.chip,.seg,.lic,.bc,.play', mode: 3, gain: 0.55, react: 'ui' },
-    { sel: '.eq i', mode: 1, color: [1, 1, 1], gain: 1.1, react: 'ui', rs: true },
-    { sel: '.brand b,.nav button:not(.on) span,.nav a:not(.on) span,.cartb .cl', mode: 2, gain: 0.4, react: 'ui', chrome: true },
-    { sel: '.mini b,.mini small,#mt,#md', mode: 2, gain: 0.4, react: 'ui' },
-    { sel: '.mini svg', mode: 2, svg: true, gain: 0.55, react: 'ui' },
-    { sel: '.mini button,.mini .tk img', mode: 3, gain: 0.6, react: 'ui' },
-    { sel: '#mpp', mode: 1, color: [1, 1, 1], gain: 0.3, react: 'ui', circle: true },
-    { sel: '.mini .bar i,.mini input[type=range]', mode: 1, color: 'auto', gain: 1.2, react: 'ui', range: true },
-    { sel: '.btn:not(.license-launch),.lic.on,.lic.sel,.cnt,.window-led', mode: 1, color: 'auto', gain: 0.55, react: 'ui' },
-    { sel: '.lic.on,.lic.sel', mode: 3, gain: 1, react: 'ui' },
+    { sel: '.btn.fill,.chip.on,.cnt', mode: 1, color: 'auto', gain: 0.42, react: 'ui' },
+    { sel: '.ib svg,.cartb svg,.nav svg,.dock svg,.btn:not(.fill) svg,.sbx svg', mode: 2, svg: true, gain: 0.46, react: 'ui' },
+    { sel: '.brand b,.nav button:not(.on) span,.nav a:not(.on) span,.cartb .cl', mode: 2, gain: 0.38, react: 'ui', chrome: true },
+    { sel: '.mini b,.mini small,#mt,#md', mode: 2, gain: 0.38, react: 'ui' },
+    { sel: '.mini svg', mode: 2, svg: true, gain: 0.5, react: 'ui' },
+    { sel: '.mini .bar i,.mini input[type=range]', mode: 1, color: 'auto', gain: 1.05, react: 'ui', range: true },
+    { sel: '.btn:not(.license-launch),.lic.on,.lic.sel,.window-led', mode: 1, color: 'auto', gain: 0.5, react: 'ui' },
     { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.12, react: 'ui', chrome: true },
-    { sel: '.brand img', mode: 0, gain: 0.7, react: 'ui', chrome: true }
+    { sel: '.brand img', mode: 0, gain: 0.65, react: 'ui', chrome: true }
   ];
-  const MAXITEMS = 160;
-  const srgb2lin = v => Math.pow(v / 255, 2.2);
+  const MAXITEMS = 220;
+ = v => Math.pow(v / 255, 2.2);
   const parseRGB = s => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const scratch = D.createElement('canvas'), tcanvas = D.createElement('canvas');
 
@@ -375,43 +373,66 @@ void main(){
       return (it.sty = { borderTopLeftRadius: c.borderTopLeftRadius, color: c.color, backgroundColor: c.backgroundColor, borderTopColor: c.borderTopColor, borderTopWidth: c.borderTopWidth, pRadius: p ? getComputedStyle(p).borderTopLeftRadius : '' });
     }
     textTex(it) {
-      // el texto solo se vuelve a medir cada pocos frames (offsetWidth/getComputedStyle fuerzan layout)
-      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % 6) return it.tex;
+      // El título se vuelve a hornear cada dos cuadros usando los rectángulos REALES
+      // de cada letra animada. El resto del texto conserva una caché más amplia.
+      const follow = !!it.r.follow;
+      const every = follow ? 2 : 6;
+      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % every) return it.tex;
       const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
       if (w < 4 || h < 4) return null;
       const cs = getComputedStyle(el), raw = el.textContent || '';
       if (!raw.trim() || raw.length > 140) return null;
-      const key = [raw, w, h, cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing].join('|');
-      if (it.key === key) return it.tex;
-      // esperar a que terminen las animaciones de letras (máx. 2,5 s) para no capturarlas a medio camino
-      const busy = el.getAnimations && el.getAnimations({ subtree: true }).some(n => n.playState === 'running' && n.effect.getTiming().iterations !== Infinity);
-      if (busy) { it.wait = it.wait || performance.now(); if (performance.now() - it.wait < 1400) return it.tex; }
-      it.wait = 0;
-      const turn = el.style.rotate; el.style.rotate = '';
-      const er = el.getBoundingClientRect(), sc = Math.min(2, 2048 / w);
+
+      // Quita solo el giro del bloque mientras se calculan coordenadas locales.
+      // Los translate/rotate individuales de .l siguen activos y se incorporan al glow.
+      const turn = el.style.rotate;
+      if (follow) el.style.rotate = '';
+      const er = el.getBoundingClientRect();
+      if (er.width < 1 || er.height < 1) { if (follow) el.style.rotate = turn; return null; }
+      const sc = Math.min(follow ? 1.35 : 2, 1536 / w);
       tcanvas.width = Math.ceil(w * sc); tcanvas.height = Math.ceil(h * sc);
-      const x = tcanvas.getContext('2d'); x.setTransform(sc, 0, 0, sc, 0, 0); x.fillStyle = '#fff';
+      const x = tcanvas.getContext('2d');
+      x.setTransform(sc, 0, 0, sc, 0, 0); x.fillStyle = '#fff';
       const range = D.createRange(), walk = D.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      let n;
+      let n, sig = '';
       while ((n = walk.nextNode())) {
+        if (!n.data.trim()) continue;
         const c = getComputedStyle(n.parentElement);
-        const wy = c.translate && c.translate !== 'none' ? (parseFloat(c.translate.split(' ')[1]) || 0) : 0;   // la ondulación de letras no se hornea en el glow
-        x.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+        x.font = c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily;
         const asc = x.measureText('Hg').fontBoundingBoxAscent || parseFloat(c.fontSize) * 0.85;
         for (let i = 0; i < n.data.length; i++) {
           if (!n.data[i].trim()) continue;
           range.setStart(n, i); range.setEnd(n, i + 1);
-          const r = range.getClientRects()[0]; if (!r) continue;
+          const r = range.getBoundingClientRect();
+          if (!r || !r.width || !r.height) continue;
+          const px = (r.left - er.left) * w / er.width;
+          const py = (r.top - er.top) * h / er.height + asc;
+          if (follow) {
+            const alpha = parseFloat(c.opacity);
+            x.globalAlpha = Number.isFinite(alpha) ? alpha : 1;
+            sig += Math.round(px * 2) + ',' + Math.round(py * 2) + ',' +
+              Math.round(r.width * 2) + ',' + Math.round(r.height * 2) + ',' + c.opacity + ';';
+          }
           const ch = c.textTransform === 'uppercase' ? n.data[i].toUpperCase() : n.data[i];
-          x.fillText(ch, (r.left - er.left) * w / er.width, (r.top - er.top - wy) * h / er.height + asc);
+          x.fillText(ch, px, py);
         }
       }
-      el.style.rotate = turn;
-      if (it.tex) this.gl.deleteTexture(it.tex);
-      it.key = key; it.tex = texAlpha(this.gl, tcanvas); it.tw = w; it.th = h;
+      x.globalAlpha = 1;
+      if (follow) el.style.rotate = turn;
+      const key = [raw, w, h, cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing, follow ? sig : ''].join('|');
+      if (it.tex && it.key === key) return it.tex;
+      if (it.tex) {
+        const gl = this.gl;
+        gl.bindTexture(gl.TEXTURE_2D, it.tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, tcanvas);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      } else it.tex = texAlpha(this.gl, tcanvas);
+      it.key = key; it.tw = w; it.th = h;
       return it.tex;
     }
-    svgTex(it) {
+
       if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 11) | 0)) % 8) return it.tex;
       const str = it.el.outerHTML;
       if (it.key !== str) {
@@ -431,21 +452,47 @@ void main(){
     }
 
     scan(force) {
-      const seen = new Set();
+      const seen = new Set(), vh = innerHeight, vw = innerWidth;
+      const marginY = Math.max(340, vh * 0.45), marginX = 260;
+      const keep = (it) => {
+        const el = it.el, v = el.closest('.view');
+        if (!el.isConnected || (v && !v.classList.contains('active') && !v.classList.contains('leave'))) return false;
+        if (!el.matches(it.r.sel)) return false;
+        const r = el.getBoundingClientRect();
+        return r.width >= 4 && r.height >= 4 && r.bottom >= -marginY && r.top <= vh + marginY &&
+          r.right >= -marginX && r.left <= vw + marginX;
+      };
+      // Libera primero lo que salió de pantalla o pertenece a una vista oculta.
+      for (const [k, it] of this.items) {
+        if (!keep(it)) {
+          if (it.tex) this.gl.deleteTexture(it.tex);
+          this.items.delete(k);
+        }
+      }
       RULES.forEach((r, ri) => {
         D.querySelectorAll(r.sel).forEach(el => {
+          const v = el.closest('.view');
+          if (v && !v.classList.contains('active') && !v.classList.contains('leave')) return;
+          const bb = el.getBoundingClientRect();
+          if (bb.width < 4 || bb.height < 4 || bb.bottom < -marginY || bb.top > vh + marginY ||
+              bb.right < -marginX || bb.left > vw + marginX) return;
           const ks = el.__fxk || (el.__fxk = []), k = ks[ri] || (ks[ri] = {});
           seen.add(k);
           let it = this.items.get(k);
-          if (!it && this.items.size >= MAXITEMS) return;
-          if (!it) { it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: el.closest('.view'), ch: !!el.closest('.rail,.dock,.mini,.nav,.cartb,.brand') }; this.items.set(k, it); }
-          if (force) it.key = '';
+          if (!it) {
+            if (this.items.size >= MAXITEMS) return;
+            it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: v,
+              ch: !!el.closest('.rail,.dock,.mini,.nav,.cartb,.brand') };
+            this.items.set(k, it);
+          } else if (force) it.key = '';
         });
       });
-      for (const [k, it] of this.items) if (!seen.has(k) || !it.el.isConnected) { if (it.tex) this.gl.deleteTexture(it.tex); this.items.delete(k); }
+      // Se eliminan nodos que dejaron de coincidir con alguna regla.
+      for (const [k, it] of this.items) if (!seen.has(k)) {
+        if (it.tex) this.gl.deleteTexture(it.tex);
+        this.items.delete(k);
+      }
     }
-
-    draw() {
       this.tick = (this.tick || 0) + 1;
       const gl = this.gl, W = this.W, H = this.H, vw = innerWidth, vh = innerHeight;
       const st = { left: 0, top: 0, right: vw, bottom: vh };
@@ -504,7 +551,7 @@ void main(){
         const act = !v || v.classList.contains('active');
         if (!act && vis) it.a = Math.min(it.a, 0.001 + it.a * Math.exp(-dt * 60));   // vista saliente: fuera de golpe
         if (this.snap > 0) it.a = rect ? 1 : 0;
-        else if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 9 : 16)));
+        else if (act || !vis) it.a += ((rect ? 1 : 0) - it.a) * (1 - Math.exp(-dt * (rect ? 24 : 16)));
         if (!rect || it.a < 0.01) continue;
         const r = it.r; scissor((r.chrome || it.ch) ? 0 : 1);
         let tex = null, color = [1, 1, 1], radius = 0, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2, rot = 0, sc = 1;
@@ -601,7 +648,6 @@ let pw = 0, ph = 0, fall = 1;
 
   /* ───────── orquestación ───────── */
   let coverWait = 0, bg = null, glow = null, bgC = null, glowC = null, lost = false, pendingCover = null, firstDraw = true, rsT = 0;
-  const grain = { el: null, n: 0 };
 
   const dims = (scale) => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -617,13 +663,10 @@ let pw = 0, ph = 0, fall = 1;
   /* ajustes de página: contraste, línea de los contenedores, sombras y HDR de las imágenes */
   FX.look = () => {
     const st = root.style;
-    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--grain', cfg.grain); st.setProperty('--red', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--ivg', cfg.imgVig); st.setProperty('--ivs', cfg.imgVigSize); st.setProperty('--bbl', cfg.btnBloom); st.setProperty('--bsp', Math.max(0.05, cfg.btnSpeed)); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
+    st.setProperty('--gray', cfg.imgGray); st.setProperty('--line-a', cfg.line); st.setProperty('--sh', Math.min(1, cfg.shadow)); st.setProperty('--shy', cfg.shadowY + 'px'); st.setProperty('--shb', cfg.shadowBlur + 'px'); st.setProperty('--red', cfg.redGlow); st.setProperty('--reds', cfg.redSize); st.setProperty('--redp', cfg.redSpread); st.setProperty('--ivg', cfg.imgVig); st.setProperty('--ivs', cfg.imgVigSize); st.setProperty('--bbl', cfg.btnBloom); st.setProperty('--bsp', Math.max(0.05, cfg.btnSpeed)); st.setProperty('--tsh', cfg.titleShadow); st.setProperty('--tshy', cfg.titleShadowY + 'px'); st.setProperty('--tshb', cfg.titleShadowBlur + 'px'); st.setProperty('--btx', cfg.btnTex); st.setProperty('--bpw', cfg.btnPower);
     st.filter = '';
-    let svg = D.getElementById('fx-svg');
-    if (!svg) { svg = D.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'fx-svg'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0'; D.body.appendChild(svg); }
-    const a = cfg.hdr, g = 1 - 0.22 * Math.min(2, a), f = ch => `<feFunc${ch} type="gamma" exponent="${g}" amplitude="1"/>`;
-    // claridad local (máscara de enfoque amplia) + sombras levantadas + saturación
-    svg.innerHTML = `<filter id="fx-hdr" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${cfg.hdrRadius}" edgeMode="duplicate" result="b"/><feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="${1 + a}" k3="${-a}"/><feComponentTransfer>${f('R')}${f('G')}${f('B')}</feComponentTransfer><feColorMatrix type="saturate" values="${cfg.hdrSat}"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
+    const a = cfg.hdr;
+    // El acabado principal se resuelve en el shader; no se crea un SVG con GaussianBlur por portada.
     root.classList.toggle('fx-hdr', a > 0.01);
   };
 
@@ -647,19 +690,37 @@ let pw = 0, ph = 0, fall = 1;
       if (glow) glow.scan();
       if (pendingCover) { const i = pendingCover; pendingCover = null; bg.setCover(i); }
       else if (window.__fxCover) FX.scene.setCover(window.__fxCover);
-      // capas de acabado (CSS): viñeta y grano fino a resolución real
+      // Una sola viñeta estática; se elimina el grano animado.
       if (!D.getElementById('fx-vig')) {
         const v = D.createElement('div'); v.id = 'fx-vig'; v.setAttribute('aria-hidden', 'true');
-        const g = D.createElement('div'); g.id = 'fx-grain'; g.setAttribute('aria-hidden', 'true');
-        D.body.append(v, g); grain.el = g;
-        const c = D.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d'), id = x.createImageData(192, 192);
-        for (let i = 0; i < id.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; id.data[i] = id.data[i + 1] = id.data[i + 2] = n > 128 ? 255 : 0; id.data[i + 3] = Math.min(255, Math.abs(n - 128) * 2.4); }
-        x.putImageData(id, 0, 0); g.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
+        D.body.appendChild(v);
       }
-      let mo = 0;
+      let scanFrame = 0, scanForce = false;
+      const scheduleScan = (force = false) => {
+        scanForce = scanForce || force;
+        if (scanFrame) return;
+        scanFrame = requestAnimationFrame(() => {
+          scanFrame = 0;
+          const f = scanForce; scanForce = false;
+          if (glow) glow.scan(f);
+        });
+      };
       const main = D.body;
-      if (main && glow && 'MutationObserver' in window) new MutationObserver(() => { clearTimeout(mo); mo = setTimeout(() => glow && glow.scan(), 90); }).observe(main, { childList: true, subtree: true });
-      addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { sizeAll(); glow && glow.scan(true); }, 120); }, { passive: true });
+      if (main && glow && 'MutationObserver' in window)
+        new MutationObserver(() => scheduleScan(false)).observe(main, { childList: true, subtree: true });
+      if (glow && 'MutationObserver' in window) {
+        const vo = new MutationObserver(() => scheduleScan(false));
+        D.querySelectorAll('.view').forEach(v => vo.observe(v, { attributes: true, attributeFilter: ['class'] }));
+      }
+      addEventListener('scroll', () => scheduleScan(false), { capture: true, passive: true });
+      D.addEventListener('load', e => {
+        const el = e.target;
+        if (el && el.tagName === 'IMG' && el.matches('.art img,.bc-i img,.brand img')) scheduleScan(false);
+      }, true);
+      addEventListener('resize', () => {
+        clearTimeout(rsT);
+        rsT = setTimeout(() => { sizeAll(); scheduleScan(true); }, 120);
+      }, { passive: true });
       if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => glow && glow.scan(true)).catch(() => {});
       D.fonts && D.fonts.addEventListener && D.fonts.addEventListener('loadingdone', () => glow && glow.scan(true));
     },
@@ -673,7 +734,7 @@ let pw = 0, ph = 0, fall = 1;
         if (lastCoverImg) bg.setCover(lastCoverImg);
       } catch (e) { FX.off('rebuild: ' + (e && e.message)); }
     },
-    scan(force) { glow && glow.scan(force); },
+    scan(force) { if (glow) glow.scan(force); },
     resize() { try { sizeAll(); } catch (e) { console.warn('[RONALL FX] resize:', e && e.message); } },
     update() {},
     draw() {
@@ -681,8 +742,6 @@ let pw = 0, ph = 0, fall = 1;
       sizeAll();
       bg.draw();
       if (glow) { try { glow.draw(); } catch (e) { console.warn('[RONALL FX] glow:', e && e.message); glow = null; glowC && glowC.remove(); root.classList.add('fx-noglow'); } }
-      // grano: 12 fps de pasos, sin gasto de GPU
-      if (grain.el && !FX.reduce && (++grain.n & 3) === 0) grain.el.style.transform = `translate3d(${((Math.random() * 160) | 0) - 80}px,${((Math.random() * 160) | 0) - 80}px,0)`;
       if (firstDraw && (bg.cur || ++coverWait > 100)) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
     }
   };
