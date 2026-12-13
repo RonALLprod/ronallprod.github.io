@@ -182,7 +182,7 @@
         if (++slow > 85) { slow = 0; cool = now + 7000; Q.down(); }
       } else slow = Math.max(0, slow - 2);
     }
-    FX.fps = 1000 / ema; FX.ms = ms;    FX.fps = 1000 / ema; FX.ms = ms;
+    FX.fps = 1000 / ema; FX.ms = ms;
   };
   const failed = new Set();
   function fail(m, e) {
