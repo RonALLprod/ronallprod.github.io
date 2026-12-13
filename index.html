@@ -18,7 +18,8 @@
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
-</script></head>
+</script><style>#cartb:not(.has) .cnt{display:none}</style>
+</head>
 <body>
 <noscript><p style="padding:24px;font:16px system-ui;color:#fff;background:#000">RONALL PROD necesita JavaScript para reproducir y comprar beats.</p></noscript>
 
@@ -88,7 +89,7 @@ window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function()
   <div class="wrap cat-top">
    <div class="sec-top st" style="--i:0"><h2 class="h2">Catalogo</h2><span class="cnt2" id="count"></span></div>
    <div class="tools pane st" style="--i:1">
-    <label class="sbx"><span data-i="search" data-s="18"></span><input id="f-q" type="search" placeholder="Buscar beat, artista, #tag o bpm:130-150" autocomplete="off" spellcheck="false" aria-label="Buscar"><kbd>/</kbd><button class="clr" id="f-clr" type="button" hidden aria-label="Limpiar búsqueda">×</button></label>
+    <label class="sbx"><span data-i="search" data-s="18"></span><input id="f-q" type="search" placeholder="Buscar beat, #tag o bpm:130-150" autocomplete="off" spellcheck="false" aria-label="Buscar"><kbd>/</kbd><button class="clr" id="f-clr" type="button" hidden aria-label="Limpiar búsqueda">×</button></label>
     <div class="fl">
      <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="chips">Géneros y etiquetas ↓</button>
      <div class="chips" id="chips"></div>
@@ -143,85 +144,10 @@ window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function()
 </nav>
 
 <script>
-window.SITE = {
-  brand: { name: "RONALL PROD", short: "RonALL", tagline: "Instrumentales con identidad. Producción hecha a mano." },
-
-  url: "https://ronallprod.github.io",
-
-  currency: "USD",
-
-  paypal: { me: "https://www.paypal.com/paypalme/Ronallprod" },
-
-  whatsapp: { number: "573042831505", confirmed: false },
-
-  supabase: {
-    url: "https://kwmofbiiwvpojtkvlmxz.supabase.co",
-    key: "sb_publishable_HL_vNXAUhonkIgq7RRaPmQ_ojk54lmW"
-  },
-
-  privateSupabase: {
-    url: "https://kwmofbiiwvpojtkvlmxz.supabase.co",
-    key: "sb_publishable_HL_vNXAUhonkIgq7RRaPmQ_ojk54lmW"
-  },
-
-  producer: { name: "RONALL PROD", legalName: "[Nombre legal del productor — por definir]", country: "[por definir]", email: "[por definir]" },
-
-  previewKey: "hamy+oo+h/A5eYbjiP9iTI1WVi7md/vzcE5DfJd1Zk4=",
-
-  youtubeTemplate:
-"RONALL PROD\n\n🎧 Listen / Purchase: {URL}\n\nLicenses available: Basic / Premium / Unlimited / Exclusive.\n\nContact: {WHATSAPP}\n{WA_LINK}",
-
-  bundle: { tiers: [[2, 10], [3, 15], [4, 20]] },
-
-  catalog: {
-    genres: ["Detroit", "Trap", "Drill", "Reggaeton", "Boom Bap", "R&B"],
-    types: ["YN Jay Type Beat"]
-  },
-
-  licenses: {
-    basic: {
-      name: "BASIC", price: 17, was: 20, exclusive: false,
-      desc: "Licencia no exclusiva para empezar.",
-      formats: ["MP3"],
-      limit: "Uso limitado",
-      distribution: "Por definir",
-      monetization: "Por definir",
-      permissions: ["Uso en 1 canción (proyecto) del comprador"],
-      restrictions: ["No exclusiva: el beat puede licenciarse a otros artistas", "No se transfiere la titularidad de derechos de autor"]
-    },
-    premium: {
-      name: "PREMIUM", price: 30, exclusive: false, tag: "Más elegida",
-      desc: "Más formatos y más permisos que BASIC.",
-      formats: ["MP3", "WAV"],
-      limit: "Streaming limitado",
-      distribution: "Por definir",
-      monetization: "Por definir",
-      permissions: ["Uso en 1 canción (proyecto) del comprador"],
-      restrictions: ["No exclusiva: el beat puede licenciarse a otros artistas", "No se transfiere la titularidad de derechos de autor"]
-    },
-    unlimited: {
-      name: "UNLIMITED", price: 60, exclusive: false,
-      desc: "Permisos comerciales ampliados.",
-      formats: ["MP3", "WAV", "STEMS"],
-      limit: "Ilimitado",
-      distribution: "Por definir",
-      monetization: "Por definir",
-      permissions: ["Uso en 1 canción (proyecto) del comprador"],
-      restrictions: ["No exclusiva: el beat puede licenciarse a otros artistas", "No se transfiere la titularidad de derechos de autor"]
-    },
-    exclusive: {
-      name: "EXCLUSIVE", price: 200, exclusive: true,
-      desc: "Solo para ti: el beat se retira de la venta.",
-      formats: ["MP3", "WAV", "STEMS"],
-      limit: "Derechos exclusivos",
-      distribution: "Por definir",
-      monetization: "Por definir",
-      permissions: ["Uso en el proyecto del comprador según contrato"],
-      restrictions: ["Se retira de la venta tras confirmarse el pago", "Las licencias no exclusivas anteriores conservan su validez", "Una licencia exclusiva de uso no es una cesión total de derechos de autor salvo pacto escrito expreso"]
-    }
-  }
-};
-
+</script>
+<script src="config/site-config.js?v=1"></script>
+<script>
+if(!window.SITE)throw new Error("config");
 ;
 (()=>{
 const S=window.SITE,D=document,ROOT=D.documentElement.dataset.root||'';
@@ -280,7 +206,7 @@ const P=(()=>{
  const key=()=>keyP||(keyP=crypto.subtle.importKey('raw',Uint8Array.from(atob(S.previewKey),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']));
  const blob=b=>{if(cache.has(b.id))return cache.get(b.id);const p=(async()=>{if(!crypto.subtle)throw new Error('https');const r=await fetch(ROOT+b.preview);if(!r.ok)throw new Error('audio '+r.status);const buf=await r.arrayBuffer();
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},await key(),buf.slice(12));return URL.createObjectURL(new Blob([pt],{type:'audio/mpeg'}))})();
-  cache.set(b.id,p);p.catch(()=>cache.delete(b.id));if(cache.size>6){const k=cache.keys().next().value;if(k!==b.id){cache.get(k).then(u=>URL.revokeObjectURL(u),()=>{});cache.delete(k)}}return p};
+  cache.set(b.id,p);p.catch(()=>cache.delete(b.id));if(cache.size>6){const k=[...cache.keys()].find(k=>k!==b.id&&!(cur&&k===cur.id));if(k!==undefined){cache.get(k).then(u=>URL.revokeObjectURL(u),()=>{});cache.delete(k)}}return p};
  const emit=(t,d)=>ev.dispatchEvent(new CustomEvent(t,{detail:d}));
  async function play(b,list){if(list)q=list;
   if(cur&&cur.id===b.id&&a.src){if(a.paused){try{await a.play();return true}catch(e){emit('state',{paused:true});return false}}a.pause();return false}
@@ -308,7 +234,7 @@ const P=(()=>{
  }
  return{play,step,ev,audio:a,get cur(){return cur},preload:b=>blob(b).catch(()=>{}),bind,setList:l=>q=l}})();
 
-const Cart=(()=>{let items=[];try{items=JSON.parse(localStorage.ronCart||'[]')}catch(e){}const ev=new EventTarget();
+const Cart=(()=>{let items=[];try{items=JSON.parse(localStorage.ronCart||'[]')}catch(e){}if(!Array.isArray(items))items=[];items=items.filter(i=>i&&i.id&&S.licenses[i.lic]);const ev=new EventTarget();
  const save=()=>{try{localStorage.ronCart=JSON.stringify(items)}catch(e){}paint();ev.dispatchEvent(new Event('change'))};
  const tiers=(S.bundle&&S.bundle.tiers)||[];
  const pctFor=n=>tiers.reduce((p,[c,d])=>n>=c?d:p,0);
@@ -322,7 +248,7 @@ const Cart=(()=>{let items=[];try{items=JSON.parse(localStorage.ronCart||'[]')}c
    f.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${t.left+t.width/2-r.left-r.width/2}px,${t.top+t.height/2-r.top-r.height/2}px) scale(.1)`,opacity:.15}],{duration:700,easing:'cubic-bezier(.5,0,.2,1)'}).onfinish=()=>{f.remove();flash(b)}}else flash(b)}
  function flash(b){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');setTimeout(()=>b.classList.remove('bump'),600)}
  function add(beat,lic,from){if(!avail(beat,lic))return toast('Licencia no disponible');const it={id:beat.id,slug:beat.slug,name:beat.name,thumb:beat.thumb,lic,price:price(beat,lic)};items=items.filter(i=>i.id!==beat.id);items.push(it);save();ping(from);track('cart',{beat:beat.id,lic});toast(`${beat.name} · ${S.licenses[lic].name} añadido`)}
- return{ev,get items(){return items},total,subtotal,net,pct,nextTier,add,has:(id,lic)=>items.some(i=>i.id===id&&i.lic===lic),remove:id=>{items=items.filter(i=>i.id!==id);save()},clear:()=>{items=[];save()},paint}})();
+ return{ev,get items(){return items},total,subtotal,net,pct,nextTier,add,has:(id,lic)=>items.some(i=>i.id===id&&i.lic===lic),remove:id=>{items=items.filter(i=>i.id!==id);save()},clear:()=>{items=[];save()},paint,sync:list=>{const before=JSON.stringify(items);items=items.flatMap(i=>{const b=list.find(x=>x.id===i.id);return b&&avail(b,i.lic)?[{...i,slug:b.slug,name:b.name,thumb:b.thumb,price:price(b,i.lic)}]:[]});if(JSON.stringify(items)!==before)save()}}})();
 
 let step='cart',pending=null;try{pending=JSON.parse(localStorage.ronPending||'null')}catch(e){}
 const setPending=p=>{pending=p;try{p?localStorage.ronPending=JSON.stringify(p):localStorage.removeItem('ronPending')}catch(e){}};
@@ -983,6 +909,7 @@ try {
 }
 const at = b => (R.at ? R.at(b) : 0);
 beats.sort((a, b) => at(b) - at(a));
+if (beats.length) R.Cart.sync(beats);
 bump(.8);
 const soldPromise = Promise.resolve().then(() => R.sold()).then(x => Array.isArray(x) ? x : []).catch(() => []);
 
@@ -1065,7 +992,7 @@ function route(first) {
   let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {}
   if (!h) h = new URLSearchParams(location.search).get('beat') || '';
   if (!h) { const pm = /\/beats\/([^\/]+)\/?$/.exec(location.pathname); if (pm) h = pm[1]; }
-  if (!h) { show(st.q ? 'catalogo' : 'home', { first, push: false }); return; }
+  if (!h) { show(first && st.q ? 'catalogo' : 'home', { first, push: false }); return; }
   if (h === 'beats' || h === 'catalogo') { show('catalogo', { first, push: false }); return; }
   if (h === 'hero') { show('home', { first, push: false }); return; }
   if (VIEWS.includes(h)) { show(h, { first, push: false }); return; }
@@ -1194,7 +1121,7 @@ function select(b, o = {}) {
     im.classList.remove('swap'); requestAnimationFrame(() => im.classList.add('swap'));
     im.alt = 'Portada de ' + b.name; im.src = b.cover || b.thumb;
     U.scene(b.thumb || b.cover);
-    $('#ty').textContent = b.type || 'Beat';
+    $('#ty').textContent = b.type || b.genre || 'Instrumental';
     $('#meta').innerHTML = [b.genre, b.bpm && b.bpm + ' BPM', b.key, b.duration && R.fmt(b.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
     $('#tgs').innerHTML = SHOW_TAGS ? tagsOf(b).slice(0, 6).map(x => `<button type="button" data-t="${esc(x)}">#${esc(x)}</button>`).join('') : '';
     renderLics();
@@ -1226,7 +1153,7 @@ P.ev.addEventListener('time', e => { if (cur && P.cur && P.cur.id === cur.id && 
 
 soldPromise.then(sold => {
   let ch = false; beats.forEach(b => { if (sold.includes(b.id) && !b.exclusiveSold) { b.exclusiveSold = true; ch = true; } });
-  if (ch) { if (cur) { $('#sold').hidden = !cur.exclusiveSold; renderLics(); } draw(); }
+  if (ch) { R.Cart.sync(beats); if (cur) { $('#sold').hidden = !cur.exclusiveSold; renderLics(); } draw(); }
 }).catch(() => {});
 
 addEventListener('ron:newbeats', e => { (e.detail || []).forEach(n => { if (!beats.some(b => b.id === n.id)) beats.push(n); }); beats.sort(sortFns.new); idx.clear(); chipsBuild(); draw(); });
@@ -1244,7 +1171,7 @@ $('#ct-wa').href = $('#ft-wa').href = R.wa('Hola Ronall Prod 👋 Quiero más in
 addEventListener('keydown', e => {
   const t = e.target, typing = /INPUT|SELECT|TEXTAREA/.test(t.tagName);
   if (typing) { if (e.key === 'Escape') t.blur(); return; }
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || D.body.classList.contains('license-window-open') || $('.drawer.on')) return;
   if (e.key === '/') { e.preventDefault(); $('#tsearch').click(); }
   else if (e.key === ' ' && (t === D.body || t === root)) { e.preventDefault(); cplay.click(); }
   else if (e.key === 'ArrowRight' && P.cur) P.step(1);
