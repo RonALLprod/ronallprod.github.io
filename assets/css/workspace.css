@@ -50,7 +50,8 @@ html,body{height:100%;overflow:hidden}.stage{overflow:hidden}
 .chip{transition:transform .4s var(--workspace-spring),color .25s,background .3s,border-color .3s,box-shadow .35s}
 .chip:hover{transform:translateY(-2px)}.chip.on{box-shadow:0 0 30px rgba(255,255,255,.32)}
 .btn,.ib,.play{touch-action:manipulation}
-body.license-window-open .mini{z-index:80!important}\nbody.license-window-open #fx-glow{z-index:240!important;visibility:visible!important}
+body.license-window-open .mini{z-index:80!important}
+body.license-window-open #fx-glow{z-index:240!important;visibility:visible!important}
 body.license-window-open .dock,body.license-window-open .rail{filter:brightness(.65);pointer-events:none}
 
 @media(min-width:900px){
