@@ -318,7 +318,6 @@ void main(){
      chrome:true → fuera del escenario (rail, barra, dock), sin recorte; rs:true → tamaño tomado del rectángulo (escalas) */
   const RULES = [
     { sel: '.art img:not(.art-x)', mode: 0, gain: 1.15, react: 'img' },
-    { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.5, react: 'title', follow: true },
     { sel: '.view .h2,.sec-h', mode: 2, gain: 0.42, react: 'title' },
     { sel: '.license-window h2,.license-window .window-mark span,.license-window .window-foot span', mode: 2, gain: 0.54, react: 'title' },
     { sel: '.license-window .ln,.license-window .lp,.license-window .lf,.license-window .ld', mode: 2, gain: 0.36, react: 'ui' },

@@ -1,115 +1,198 @@
-:root{color-scheme:dark}
-html,body{overscroll-behavior-y:none}
-#main,.side,.lib,.list{overscroll-behavior:contain}
-button,a,summary{touch-action:manipulation}
-h1,h2,h3,.row .t b,.card b,.tile b{text-wrap:balance}
-:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid rgba(var(--rgb,255,255,255),.9);outline-offset:3px}
-.scrim,.scrim.on,.main,.side,.main .top,.main.sc .top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.scrim{background:rgba(0,0,0,.74)!important}
-.side{background-color:rgba(10,10,12,.7)!important}
-.mini{transition:border-color .45s ease,box-shadow .45s ease}
-.mini .tk img{transition:box-shadow .45s ease,scale .45s cubic-bezier(.16,1,.3,1)}
-.app.live .mini{border-color:rgba(var(--rgb,255,255,255),.2)!important;box-shadow:0 12px 34px rgba(0,0,0,.38),0 0 22px rgba(var(--rgb,255,255,255),.045)!important}
-.app.live .mini .tk img{box-shadow:0 0 22px rgba(var(--rgb,255,255,255),.24),0 6px 18px rgba(0,0,0,.6);scale:1.035}
-.app.live .mini .bar i{box-shadow:0 0 9px var(--ink,#fff),0 0 20px rgba(var(--rgb,255,255,255),.45)}
-.btn,.chip,.row,.lic,.card,.tile,.tabs button,.snav button,.cartb,.ib,.play,.ctl button{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:translate .3s cubic-bezier(.16,1,.3,1),scale .2s cubic-bezier(.16,1,.3,1),background-color .22s,border-color .22s,box-shadow .3s}
-.btn:active,.chip:active,.lic:active,.cartb:active,.ib:active,.ctl button:active,.tabs button:active{scale:.97;transition-duration:.08s}
-.play:active{scale:.94;transition-duration:.08s}
-@media(hover:hover) and (pointer:fine){.row:hover{translate:2px 0}.card:hover,.tile:hover,.lic:hover{translate:0 -2px}.btn:hover,.chip:hover{translate:0 -1px}}
-.row .t b,.row .p,.row .n,.card b,.ci-t b{text-shadow:var(--tb)}
-.main{scroll-padding-top:84px}
-.page p,.sold,.lead,.ld{text-wrap:pretty}
-.hero h1,.page h2,.page-h h2{hyphens:manual}
+/* RONALL PROD · public polish
+   Tipografía estable, crossfades breves y entradas limitadas a opacidad.
+   Se carga después de final.css para neutralizar reglas históricas duplicadas. */
 
-.fx-scene{background:#020203!important}
-#fx-camera{filter:brightness(.76) contrast(1.08) saturate(.46) blur(5px)!important;mix-blend-mode:screen!important}
-#fx-camera.on{opacity:.46!important}
-#gl{opacity:.12!important}
-.shade{
- background:
-  linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.28) 52%,rgba(0,0,0,.5)),
-  linear-gradient(0deg,rgba(0,0,0,.58),rgba(0,0,0,.26) 48%,rgba(0,0,0,.36)),
-  radial-gradient(120% 90% at 50% 42%,transparent 24%,rgba(0,0,0,.44))!important;
-}
-.fx-scene:before,.fx-scene:after{display:block!important;animation-play-state:running!important}
-.fx-scene:before{opacity:.39!important;animation:ronAmbientHaze 34s ease-in-out infinite alternate!important}
-.fx-scene:after{opacity:.27!important;animation:ronAmbientHaze2 42s ease-in-out infinite alternate!important}
-.fx-ambient{display:block!important;opacity:.82!important;animation-play-state:running!important}
-.fx-ambient i{display:block!important;animation-play-state:running!important}
-.fx-ambient i:nth-child(1){animation:ronOrbA 31s ease-in-out infinite alternate!important}
-.fx-ambient i:nth-child(2){animation:ronOrbB 37s ease-in-out infinite alternate!important}
-.fx-ambient i:nth-child(3){animation:ronOrbC 43s ease-in-out infinite alternate!important}
+@keyframes rpFadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes rpFadeOut { from { opacity: 1 } to { opacity: 0 } }
+@keyframes rpArtFade { from { opacity: 0 } to { opacity: 1 } }
 
-.hero .info{will-change:transform;animation:ronallTextFloat 8s ease-in-out infinite}
-.page-h h2,.page h2{will-change:transform;animation:ronallTextFloat 9s ease-in-out infinite}
-@keyframes ronallTextFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-2px,0)}}
-.hero.swap .info>*{animation:ronallTextEnter .34s cubic-bezier(.2,.8,.2,1) both!important;filter:none!important}
-.hero.swap .kicker{animation-delay:0s!important}
-.hero.swap h1{animation-delay:.035s!important}
-.hero.swap .meta{animation-delay:.07s!important}
-@keyframes ronallTextEnter{from{opacity:.5;transform:translate3d(0,6px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-#list .row{animation:ronallRowIn .24s ease-out both!important;animation-delay:calc(var(--i,0)*15ms)!important;filter:none!important}
-@keyframes ronallRowIn{from{opacity:0;transform:translate3d(-6px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-.view.on{animation:ronallViewIn .28s ease-out both!important;filter:none!important}
-@keyframes ronallViewIn{from{opacity:.72;transform:translate3d(0,5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-.rv2{filter:none!important;transition:opacity .3s ease,transform .3s cubic-bezier(.2,.8,.2,1)!important}
-.marq,.marq div{backface-visibility:hidden}
-.marq div{will-change:transform;animation:mq 42s linear infinite!important}
-@media(max-width:899px){
- #fx-camera{filter:brightness(.72) contrast(1.08) saturate(.42) blur(5px)!important}
- .fx-ambient{opacity:.76!important}
- .mini,.drawer,.tabs{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+/* Título: degradado aplicado al bloque de texto completo, nunca letra por letra. */
+html body :is(#ttl, #bp-ttl) {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  background-image: linear-gradient(
+    180deg,
+    #d8d2d3 0%,
+    #b0a6a9 42%,
+    #7b6b70 72%,
+    #4a393e 100%
+  ) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .78) !important;
+  filter: none !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  will-change: auto !important;
+  transition: opacity .14s ease !important;
 }
-@media not all{
- .fx-scene:before{animation-duration:58s!important}
- .fx-scene:after{animation-duration:66s!important}
- .fx-ambient i{animation-duration:62s!important}
- .marq div{animation-duration:90s!important}
- .hero .info,.page-h h2,.page h2{animation-duration:14s!important}
- .btn,.chip,.cartb,.ib,.play,.ctl button,.tile,.card,.lic,.row,.snav button,.tabs button{transition-duration:.16s!important}
+html body :is(#ttl, #bp-ttl).out { opacity: 0 !important; }
+html body :is(#ttl, #bp-ttl).swap {
+  animation: rpFadeIn .34s ease both !important;
+}
+html body :is(#ttl, #bp-ttl) .l,
+html body :is(#ttl, #bp-ttl) .l::after {
+  animation: none !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+  content: none !important;
+  will-change: auto !important;
 }
 
-#main,.main{scroll-behavior:auto!important}
-body.text-selecting .hero .info,
-body.text-selecting .page-h h2,
-body.text-selecting .page h2{animation-play-state:paused!important}
-
-body.is-scrolling .fx-scene:before,
-body.is-scrolling .fx-scene:after,
-body.is-scrolling .fx-ambient i,
-body.is-scrolling .marq div,
-body.is-scrolling .hero .info,
-body.is-scrolling .page-h h2,
-body.is-scrolling .page h2,
-body.text-selecting .fx-scene:before,
-body.text-selecting .fx-scene:after,
-body.text-selecting .fx-ambient i,
-body.text-selecting .marq div {
-  animation-play-state: paused !important;
+/* La intro conserva su presencia, pero elimina zoom, blur y respiración decorativa. */
+html body #intro {
+  transition: opacity .4s ease, visibility 0s linear .4s !important;
+  transform: none !important;
+}
+html body #intro.out {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: none !important;
+}
+html body #intro .in-glow {
+  animation: none !important;
+  opacity: .38 !important;
+  transform: none !important;
+}
+html body #intro .in-c {
+  animation: rpFadeIn .42s ease both !important;
+}
+html body #intro .in-c img {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+html body #intro .in-t,
+html body #intro .in-t * {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  will-change: auto !important;
 }
 
-@supports (animation-timeline:scroll()){
-  .top{position:relative}
-  .top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
-    background:linear-gradient(90deg,transparent,var(--ink,#fff) 12%,var(--ink,#fff));box-shadow:0 0 8px rgba(var(--rgb,255,255,255),.55);
-    transform-origin:left;scale:0 1;animation:ronProg linear both;animation-timeline:scroll(nearest)}
-  @keyframes ronProg{to{scale:1 1}}
+/* La portada usa únicamente un crossfade corto; la anterior se retira al terminar. */
+html body .art img.xin {
+  animation: rpArtFade .38s ease both !important;
+  position: relative;
+  z-index: 1;
+}
+html body .art-x {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.sec-h{display:flex;align-items:center;gap:14px}
-.sec-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--rgb,255,255,255),.16),transparent)}
+/* Metadatos del beat: fundido corto, sin desplazamientos ni desenfoque. */
+html body #ty,
+html body #meta,
+html body #tgs {
+  transition: opacity .16s ease !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  filter: none !important;
+}
+html body .sw-out {
+  opacity: 0 !important;
+  transition: opacity .14s ease !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  filter: none !important;
+}
 
-.buy{position:relative}
-.buy:before{content:"";position:absolute;left:20px;right:20px;top:0;height:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(var(--rgb,255,255,255),.55),transparent)}
+/* Cambio de sección: una sola entrada/salida por opacidad. */
+html:not(.rm) body .view.active.enter {
+  animation: rpFadeIn .32s ease both !important;
+  transform: none !important;
+  filter: none !important;
+  will-change: opacity;
+}
+html:not(.rm) body .view.leave {
+  animation: rpFadeOut .18s ease both !important;
+  transform: none !important;
+  filter: none !important;
+  will-change: opacity;
+}
+html:not(.rm) body .view.enter .st {
+  animation: rpFadeIn .3s ease both !important;
+  animation-delay: calc(var(--i, 0) * 24ms + 40ms) !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  filter: none !important;
+  will-change: auto !important;
+}
+html:not(.rm) body .view.enter :is(
+  .chip, .fr, .sbx, .foot, .tgs button, .meta span, .priv, .ctc .btn, .acts > *
+) {
+  animation: rpFadeIn .28s ease both !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  filter: none !important;
+}
 
-.app.live .sk .rng::-webkit-slider-runnable-track{box-shadow:0 0 14px rgba(var(--rgb,255,255,255),.22)}
+/* Revelado por scroll: mantiene IntersectionObserver, pero solo cambia opacity. */
+html.js body .rvb {
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  filter: none !important;
+  transition: opacity .36s ease !important;
+}
+html.js body .rvb.in {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
 
-@media(max-width:899px){.buy:before{display:none}}
-@media not all{.top:after{display:none}}
+/* Las tarjetas no hacen pop/scale al entrar o al refrescar el catálogo. */
+html:not(.rm) body .view.enter #grid .bc,
+html:not(.rm) body #grid.again .bc {
+  animation: rpFadeIn .26s ease both !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  filter: none !important;
+}
 
-@media (pointer:coarse){
-  .mbrand,.nfb,#b-pg,#ft-wa{position:relative}
-  .mbrand:before,.nfb:before,#b-pg:before,#ft-wa:before{content:"";position:absolute;inset:-7px -6px}
-  #ft-wa:before{inset:-13px -8px}
+/* Accesibilidad: respeta la preferencia del sistema además del ajuste interno. */
+@media (prefers-reduced-motion: reduce) {
+  html body #intro,
+  html body #intro *,
+  html body .view,
+  html body .view *,
+  html body :is(#ttl, #bp-ttl),
+  html body .art img.xin,
+  html body .rvb {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html.rm body #intro,
+html.rm body #intro *,
+html.rm body .view,
+html.rm body .view *,
+html.rm body :is(#ttl, #bp-ttl),
+html.rm body .art img.xin,
+html.rm body .rvb {
+  animation: none !important;
+  transition: none !important;
 }
