@@ -10,3 +10,15 @@ html body .license-layer.is-open .license-backdrop{background:rgba(0,0,0,.92)!im
 @media(max-width:760px){#v-home .hero{align-content:center;justify-items:center;text-align:center;min-height:calc(100dvh - 230px)}#v-home .hero .art-w{order:-1;width:min(82vw,44dvh);margin-inline:auto}#v-home .info .meta,#v-home .info .acts{justify-content:center;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.view.enter *,.grid.again .bc{animation:none!important}}
 @media(max-width:760px){#v-home .hero .art-w{width:min(76vw,38dvh);margin-bottom:26px}#v-home .hero .info{width:100%}#v-home .info .kicker,#v-home .info h1{text-align:center;justify-content:center}}
+/* licencias sin postprocesado */
+html body.license-window-open #fx-glow{opacity:0!important;visibility:hidden!important;transition:none!important}
+html body .license-window,html body .license-window *{text-shadow:none!important;filter:none!important;mix-blend-mode:normal!important}
+.license-layer.is-open .lic,.license-layer.is-open .buy{animation:rin .45s cubic-bezier(.2,.8,.2,1) backwards}
+.license-layer.is-open .lic:nth-child(2){animation-delay:50ms}.license-layer.is-open .lic:nth-child(3){animation-delay:100ms}.license-layer.is-open .lic:nth-child(4){animation-delay:150ms}.license-layer.is-open .buy{animation-delay:90ms}
+/* cambio de sección: solo transform y opacidad (sin blur) */
+html:not(.rm) body .view.leave{animation:fout .2s ease both!important;filter:none!important}
+html:not(.rm) body .view.active.enter{animation:fin .42s cubic-bezier(.2,.8,.2,1) both!important;filter:none!important}
+@keyframes fout{to{opacity:0;transform:translateY(-10px)}}
+@keyframes fin{from{opacity:0;transform:translateY(18px)}}
+#fx-glow{transition:opacity .28s ease}
+html.vt #fx-glow{opacity:0;transition:none}

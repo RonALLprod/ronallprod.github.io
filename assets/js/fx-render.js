@@ -522,6 +522,7 @@ void main(){
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(this.emit.p);
       const U = this.emit.U;
+      if (root.classList.contains('vt') || root.classList.contains('license-window-open')) { this.snap = Math.max(this.snap, 2); return; }
       gl.uniform2f(U.uView, vw, vh);
       let drawn = 0;
       const dt = S.dt;
@@ -544,7 +545,7 @@ void main(){
             it.rect = rect; it.off = !rect;
           } else rect = it.rect;
         }
-        if (rect && (modal || it.op === undefined || this.snap > 0 || ((this.tick + it.seed * 5) | 0) % 12 === 0)) {
+        if (rect && (modal || it.op === undefined || this.snap > 0 || (it.view && it.view.classList.contains('enter')) || ((this.tick + it.seed * 5) | 0) % 12 === 0)) {
           // el glow sigue la opacidad REAL del elemento (producto de la de sus ancestros): no brilla antes de que aparezca
           let o = 1, n = el, d = 0;
           while (n && n !== D.body && d++ < 7) {
@@ -764,7 +765,9 @@ let pw = 0, ph = 0, fall = 1;
     draw() {
       if (lost || !bg) return;
       sizeAll();
-      bg.draw();
+      // durante el cambio de sección o con licencias abiertas el fondo va a media cadencia
+      this.n = (this.n || 0) + 1;
+      if (!(root.classList.contains('vt') || root.classList.contains('license-window-open')) || this.n % 3 === 0 || firstDraw) bg.draw();
       if (glow) { try { glow.draw(); } catch (e) { console.warn('[RONALL FX] glow:', e && e.message); glow = null; glowC && glowC.remove(); root.classList.add('fx-noglow'); } }
       if (firstDraw && (bg.cur || ++coverWait > 100)) { firstDraw = false; FX.on = true; root.classList.add('fx-on'); root.classList.remove('fx-off'); }
     }
