@@ -34,7 +34,7 @@ function openWindow(){
 function closeWindow(){
  if(!isOpen)return;isOpen=false;layer.classList.remove('is-open');layer.setAttribute('aria-hidden','true');
  root.classList.remove('license-window-open');body.classList.remove('license-window-open');D.body.style.overflow='';
- closeTimer=setTimeout(()=>{if(!isOpen)layer.hidden=true},620);
+ closeTimer=setTimeout(()=>{if(!isOpen)layer.hidden=true},480);
  if(returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true});
 }
 trigger.addEventListener('click',openWindow);
