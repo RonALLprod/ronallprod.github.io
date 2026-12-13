@@ -108,3 +108,18 @@ html.fx-want:not(.fx-off) :is(.glass,.pane,.buy,.priv,.bc,.lic,.rail,.dock,.mini
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
 }
+
+
+/* Acabado ligero: una sola sombra suave, sin triple sombra en títulos ni halos en capas. */
+html.fx-want:not(.fx-off):not(#_) :is(#ttl,#bp-ttl,#ttl * ,#bp-ttl *,.h2,.sec-h,.license-window h2,.bc-b h3,.tot){
+  text-shadow:0 3px 12px rgba(0,0,0,.42)!important;
+}
+html.fx-want:not(.fx-off):not(#_) :is(.btn.fill,.lic.on,.lic.sel,.cnt){
+  box-shadow:0 0 18px rgba(255,35,55,.22),0 12px 24px -20px rgba(0,0,0,.8)!important;
+}
+html.fx-want:not(.fx-off):not(#_) :is(.lic.on,.lic.sel) :is(.lp,.ln){
+  text-shadow:none!important;
+}
+html.fx-want:not(.fx-off):not(#_) :is(.cnt,.window-led,.lic.on .radio,.rp){
+  filter:none!important;
+}
