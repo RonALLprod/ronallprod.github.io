@@ -59,8 +59,11 @@ const P=(()=>{
  const emit=(t,d)=>ev.dispatchEvent(new CustomEvent(t,{detail:d}));
  async function play(b,list){if(list)q=list;
   if(cur&&cur.id===b.id&&a.src){if(a.paused){try{await a.play();return true}catch(e){emit('state',{paused:true});return false}}a.pause();return false}
-  const my=++tok;cur=b;a.pause();emit('load',b);ui(b);
-  try{const u=await blob(b);if(my!==tok)return false;a.src=u;await a.play();track('play',{beat:b.id});const n=nextOf(1);n&&blob(n).catch(()=>{});return true}
+  const my=++tok;cur=b;a.pause();
+  a.dataset.fxBeatId=String(b.id);a.dataset.fxBeatSrc='pending:'+b.id;
+  if(window.FX&&FX.motion&&FX.motion.sourceChange)FX.motion.sourceChange();
+  emit('load',b);ui(b);
+  try{const u=await blob(b);if(my!==tok)return false;a.dataset.fxBeatSrc=u;a.src=u;await a.play();track('play',{beat:b.id});const n=nextOf(1);n&&blob(n).catch(()=>{});return true}
   catch(e){if(my!==tok)return false;if(e.name==='NotAllowedError'){emit('state',{paused:true});return false}emit('error',b);toast('No se pudo reproducir');return false}}
  const nextOf=d=>{if(!q.length||!cur)return null;const i=q.findIndex(x=>x.id===cur.id);return q[(i+d+q.length)%q.length]};
  const step=d=>{const n=nextOf(d);n&&play(n)};
