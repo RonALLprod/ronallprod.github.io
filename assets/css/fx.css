@@ -122,10 +122,6 @@ html.fx-want:not(.fx-off):not(#_) :is(.cnt,.window-led,.lic.on .radio,.rp){
   filter:none!important;
 }
 
-/* Especificidad igual a las reglas antiguas: neutraliza también sus triples sombras. */
-
-  text-shadow:0 3px 12px rgba(0,0,0,.42)!important;
-}
 html.fx-want:not(.fx-off):not(#_):not(#__) .kicker::before{
   box-shadow:0 0 14px rgba(255,35,55,.42)!important;
 }
