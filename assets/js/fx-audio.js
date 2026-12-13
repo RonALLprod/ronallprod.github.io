@@ -63,12 +63,19 @@
       const P = window.RON && window.RON.P, a = P && P.audio;
       if (!a) return;
       const src = a.currentSrc || a.src || '', id = P.cur && P.cur.id;
-      if (id !== curId || src !== curSrc) {
-        curId = id; curSrc = src; A = null; hi = si = di = 0; armed = -1;
+      // P.cur cambia ANTES de que termine la descarga del siguiente blob. No asociar el src
+      // antiguo al ID nuevo: el reproductor marca el blob cuando realmente lo asigna al audio.
+      const sourceId = a.dataset.fxBeatId || '';
+      const readySrc = id && sourceId === String(id) && src.startsWith('blob:') ? src : '';
+      if (id !== curId || readySrc !== curSrc) {
+        curId = id; curSrc = readySrc; A = null; hi = si = di = 0; armed = -1;
+        S.sub = S.mid = S.hat = S.lvl = S.energy = 0;
+        S.kick = 0;
         const c = id && cache.get(id);
-        if (c && typeof c === 'object') bind(c);
-        else if (id && src.startsWith('blob:') && !c) request(id, src);
-        else if (id && !src.startsWith('blob:')) curSrc = '';   // aún cargando: reintentar el próximo cuadro
+        if (readySrc) {
+          if (c && typeof c === 'object') bind(c);
+          else if (!c) request(id, readySrc);
+        } else clock = a.currentTime || 0;
         clock = a.currentTime || 0;
       }
       const playing = !a.paused && !a.ended && a.readyState > 2;
