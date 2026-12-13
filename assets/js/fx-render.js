@@ -717,7 +717,7 @@ let pw = 0, ph = 0, fall = 1;
           if (glow) glow.scan(f);
         });
       };
-      const main = D.body;
+      const main = D.getElementById('main') || D.body;
       if (main && glow && 'MutationObserver' in window)
         new MutationObserver(() => scheduleScan(false)).observe(main, { childList: true, subtree: true });
       if (glow && 'MutationObserver' in window) {
