@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://kwmofbiiwvpojtkvlmxz.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/kosmos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V71.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G2"><link rel="stylesheet" href="assets/css/clean.css?v=V79.1"><link rel="stylesheet" href="assets/css/fx.css?v=G10">
+<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.0"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G2"><link rel="stylesheet" href="assets/css/clean.css?v=V79.1"><link rel="stylesheet" href="assets/css/fx.css?v=G11">
 <script>window.__FXV="FX9"</script>
 <script src="assets/js/fx-core.js?v=G6"></script>
 <script src="assets/js/mode.js?v=G2"></script>
-<script defer src="assets/js/fx-motion.js?v=G5"></script><script defer src="assets/js/fx-audio.js?v=G3"></script><script defer src="assets/js/fx-render.js?v=G8"></script>
+<script defer src="assets/js/fx-motion.js?v=G5"></script><script defer src="assets/js/fx-audio.js?v=G3"></script><script defer src="assets/js/fx-render.js?v=G9"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 17 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
@@ -56,7 +56,6 @@ window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function()
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <button class="ib" id="b-sh" data-i="share" data-s="18" aria-label="Compartir"></button>
       <button class="ib" id="b-cp" data-i="link" data-s="18" aria-label="Copiar enlace"></button>
-      <a class="lnk" id="b-pg">Página del beat</a>
      </div>
      <div class="sold st" id="sold" hidden style="--i:5">La licencia EXCLUSIVE de este beat ya fue vendida. Las demás licencias siguen disponibles.</div>
     </div>
@@ -135,7 +134,6 @@ window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function()
 </div></div>
 
 <nav class="dock glass" id="dock" aria-label="Principal móvil">
- <button type="button" id="mobileNavToggle" aria-expanded="false" aria-controls="mobileNavMenu" data-i="menu" data-s="18"><span>Menú</span></button>
  <div class="mobile-nav-menu" id="mobileNavMenu"><div class="nav"><i class="ind"></i>
   <button class="on" data-go="home" data-i="home" data-s="20"><span>Beats</span></button>
   <button data-go="catalogo" data-i="grid" data-s="20"><span>Catalogo</span></button>
@@ -855,25 +853,6 @@ window.RON={S,$,$$,esc,money,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waR
   }
 
 
-  // Mobile navigation: compact dropdown, closes after navigation or outside taps.
-  const mobileDock = $('#dock'), mobileToggle = $('#mobileNavToggle'), mobileMenu = $('#mobileNavMenu');
-  if (mobileDock && mobileToggle && mobileMenu) {
-    const closeMenu = () => {
-      mobileDock.classList.remove('menu-open');
-      mobileToggle.setAttribute('aria-expanded', 'false');
-    };
-    mobileToggle.addEventListener('click', () => {
-      const open = !mobileDock.classList.contains('menu-open');
-      mobileDock.classList.toggle('menu-open', open);
-      mobileToggle.setAttribute('aria-expanded', String(open));
-    });
-    mobileMenu.addEventListener('click', e => {
-      if (e.target.closest('[data-go],a[href]')) closeMenu();
-    });
-    D.addEventListener('click', e => { if (!mobileDock.contains(e.target)) closeMenu(); });
-    D.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
-  }
-
   // Keep catalog genres hidden until the user asks to expand them.
   const filterToggle = $('#filterToggle'), catalogTools = $('#v-catalogo .tools'), chipList = $('#chips');
   if (filterToggle && catalogTools && chipList) {
@@ -1052,14 +1031,14 @@ const compute = () => {
 const VIEWS = ['home', 'catalogo', 'privado', 'contacto'], ORD = Object.fromEntries(VIEWS.map((v, i) => [v, i]));
 let curView = null, vtTimer = 0;
 const vEl = id => $('#v-' + id);
-const kick = v => { if (!v) return; v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); clearTimeout(v._k); v._k = setTimeout(() => v.classList.remove('enter'), 2000); };
+const kick = v => { if (!v) return; v.classList.remove('enter'); requestAnimationFrame(() => { v.classList.add('enter'); clearTimeout(v._k); v._k = setTimeout(() => v.classList.remove('enter'), 780); }); };
 const placeRail = U.indicator($('#nav')), placeDock = U.indicator($('#dock .nav'));
 function placeNav() { try { placeRail(); placeDock(); } catch (e) {} }
 function navSync() {
   $$('.nav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === curView));
   placeNav();
 }
-const urlFor = v => v === 'home' ? (cur ? 'beats/' + cur.slug + '/' : './') : '#' + v;   // links limpios (sin #) para que WhatsApp muestre la portada
+const urlFor = v => v === 'home' ? (cur ? '/?beat=' + encodeURIComponent(cur.slug) : '/') : '#' + v;
 function show(id, o = {}) {
   if (!VIEWS.includes(id)) id = 'home';
   const to = vEl(id), from = curView && vEl(curView);
@@ -1067,7 +1046,7 @@ function show(id, o = {}) {
   if (!o.first) {
     root.classList.add('vt');
     clearTimeout(vtTimer);
-    vtTimer = setTimeout(() => root.classList.remove('vt'), 1600);
+    vtTimer = setTimeout(() => root.classList.remove('vt'), 520);
   }
   if (!from) VIEWS.forEach(v => { if (v !== id) vEl(v).classList.remove('active', 'enter', 'leave'); }); // al recargar, el HTML trae Beats activa
   const dir = curView ? (ORD[id] >= ORD[curView] ? 1 : -1) : 1;
@@ -1084,6 +1063,7 @@ function show(id, o = {}) {
 }
 function route(first) {
   let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {}
+  if (!h) h = new URLSearchParams(location.search).get('beat') || '';
   if (!h) { const pm = /\/beats\/([^\/]+)\/?$/.exec(location.pathname); if (pm) h = pm[1]; }
   if (!h) { show(st.q ? 'catalogo' : 'home', { first, push: false }); return; }
   if (h === 'beats' || h === 'catalogo') { show('catalogo', { first, push: false }); return; }
@@ -1095,6 +1075,41 @@ function route(first) {
 }
 
 const grid = $('#grid'), more = $('#more'), playIc = R.svg('play', 22), pauseIc = R.svg('pause', 22);
+const cardIndex = new Map();
+let indexedSelected = null, indexedPlaying = null;
+const cardNodes = id => id == null ? [] : (cardIndex.get(String(id)) || []);
+function paintCards(id, cls, on, icon) {
+  for (const el of cardNodes(id)) {
+    el.classList.toggle(cls, on);
+    if (cls === 'playing' && icon) {
+      const b = el.querySelector('.bc-pl');
+      if (b && b.innerHTML !== icon) b.innerHTML = icon;
+    }
+  }
+}
+function syncCardStates() {
+  const selectedId = cur ? String(cur.id) : null;
+  if (selectedId !== indexedSelected) {
+    if (indexedSelected) paintCards(indexedSelected, 'sel', false);
+    if (selectedId) paintCards(selectedId, 'sel', true);
+    indexedSelected = selectedId;
+  }
+  const playingId = P.cur && !P.audio.paused ? String(P.cur.id) : null;
+  if (playingId !== indexedPlaying) {
+    if (indexedPlaying) paintCards(indexedPlaying, 'playing', false, playIc);
+    if (playingId) paintCards(playingId, 'playing', true, pauseIc);
+    indexedPlaying = playingId;
+  }
+}
+function indexCards() {
+  cardIndex.clear();
+  [grid, more].forEach(parent => parent.querySelectorAll('.bc').forEach(el => {
+    const id = String(el.dataset.id), rows = cardIndex.get(id) || [];
+    rows.push(el); cardIndex.set(id, rows);
+  }));
+  indexedSelected = indexedPlaying = null;
+  syncCardStates();
+}
 const isPlaying = b => !!(P.cur && P.cur.id === b.id && !P.audio.paused);
 const card = (b, i) => {
   const from = R.fromPrice(b), pl = isPlaying(b);
@@ -1105,6 +1120,7 @@ const card = (b, i) => {
 function drawMore() {
   const o = beats.filter(b => !cur || b.id !== cur.id);
   $('#moreS').hidden = !o.length; more.innerHTML = o.map(card).join('');
+  indexCards();
 }
 function draw() {
   compute();
@@ -1168,20 +1184,22 @@ const paintBuy = k => {
 };
 const renderLics = () => { lui = R.licUI(cur, $('#lics'), paintBuy); };
 function select(b, o = {}) {
-  if (!b) return; const changed = !cur || cur.id !== b.id; cur = b;
+  if (!b) return;
+  const changed = !cur || cur.id !== b.id;
+  cur = b;
   if (changed) {
     U.letters($('#ttl'), b.name);
-    im.classList.remove('swap'); void im.offsetWidth; im.classList.add('swap'); im.alt = 'Portada de ' + b.name; im.src = b.cover || b.thumb;
+    im.classList.remove('swap'); requestAnimationFrame(() => im.classList.add('swap'));
+    im.alt = 'Portada de ' + b.name; im.src = b.cover || b.thumb;
     U.scene(b.thumb || b.cover);
+    $('#ty').textContent = b.type || 'Beat';
+    $('#meta').innerHTML = [b.genre, b.bpm && b.bpm + ' BPM', b.key, b.duration && R.fmt(b.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
+    $('#tgs').innerHTML = SHOW_TAGS ? tagsOf(b).slice(0, 6).map(x => `<button type="button" data-t="${esc(x)}">#${esc(x)}</button>`).join('') : '';
+    renderLics();
   }
-  $('#ty').textContent = b.type || 'Beat';
-  $('#meta').innerHTML = [b.genre, b.bpm && b.bpm + ' BPM', b.key, b.duration && R.fmt(b.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
-  $('#tgs').innerHTML = SHOW_TAGS ? tagsOf(b).slice(0, 6).map(x => `<button type="button" data-t="${esc(x)}">#${esc(x)}</button>`).join('') : '';
-  $('#b-pg').href = `beats/${b.slug}/`; $('#sold').hidden = !b.exclusiveSold;
-  renderLics(); sync(); drawMore();
-  $$('.bc').forEach(c => c.classList.toggle('sel', c.dataset.id === b.id));
-  if (!o.noHash) { try { history.replaceState(null, '', 'beats/' + b.slug + '/'); } catch (e) {} }
-  P.preload(b);
+  $('#sold').hidden = !b.exclusiveSold;
+  sync(); syncCardStates();
+  if (!o.noHash) { try { history.replaceState(null, '', '/?beat=' + encodeURIComponent(b.slug)); } catch (e) {} }
   if (o.scroll) vEl('home').scrollTo({ top: 0, behavior: 'smooth' });
 }
 $('#tgs').onclick = e => { const x = e.target.closest('[data-t]'); if (!x) return; setQ(x.dataset.t); show('catalogo'); };
@@ -1195,12 +1213,11 @@ $('#mtk').onclick = () => { const b = P.cur; if (!b) return; const x = beats.fin
 
 function sync() {
   const on = !!(cur && isPlaying(cur));
-  cpi.innerHTML = R.svg(on ? 'pause' : 'play', 34); cplay.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
+  const playHtml = R.svg(on ? 'pause' : 'play', 34);
+  if (cpi.innerHTML !== playHtml) cpi.innerHTML = playHtml;
+  cplay.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
   if (!(cur && P.cur && P.cur.id === cur.id)) ring.style.setProperty('--p', 0);
-  $$('.bc').forEach(c => {
-    const pl = !!(P.cur && P.cur.id === c.dataset.id && !P.audio.paused); c.classList.toggle('playing', pl);
-    const b = c.querySelector('.bc-pl'); if (b) b.innerHTML = pl ? pauseIc : playIc;
-  });
+  syncCardStates();
 }
 P.ev.addEventListener('state', sync); P.ev.addEventListener('load', sync);
 P.ev.addEventListener('time', e => { if (cur && P.cur && P.cur.id === cur.id && e.detail.d) ring.style.setProperty('--p', (e.detail.t / e.detail.d).toFixed(4)); });
@@ -1246,6 +1263,7 @@ draw();
 U.tilt(art); U.sheen(); U.pulse(P.audio, { art });
 if (beats.length) {
   let h0 = location.hash.slice(1); try { h0 = decodeURIComponent(h0); } catch (e) {}
+  if (!h0) h0 = new URLSearchParams(location.search).get('beat') || '';
   if (!h0) { const pm0 = /\/beats\/([^\/]+)\/?$/.exec(location.pathname); if (pm0) h0 = pm0[1]; }
   select(beats.find(b => b.slug === h0 || b.id === h0) || beats[0], { noHash: true });
 } else { U.letters($('#ttl'), 'RONALL PROD'); $('.acts').hidden = true; }
@@ -1290,7 +1308,7 @@ function openWindow(){
 function closeWindow(){
  if(!isOpen)return;isOpen=false;layer.classList.remove('is-open');layer.setAttribute('aria-hidden','true');
  root.classList.remove('license-window-open');body.classList.remove('license-window-open');D.body.style.overflow='';
- closeTimer=setTimeout(()=>{if(!isOpen)layer.hidden=true},480);
+ closeTimer=setTimeout(()=>{if(!isOpen)layer.hidden=true},390);
  if(returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true});
 }
 trigger.addEventListener('click',openWindow);
