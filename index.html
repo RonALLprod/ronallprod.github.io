@@ -8,17 +8,17 @@
 <link rel="preconnect" href="https://kwmofbiiwvpojtkvlmxz.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/kosmos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G2"><link rel="stylesheet" href="assets/css/clean.css?v=V79.2"><link rel="stylesheet" href="assets/css/fx.css?v=G13">
+<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G2"><link rel="stylesheet" href="assets/css/clean.css?v=V79.2"><link rel="stylesheet" href="assets/css/fx.css?v=G14">
 <script>window.__FXV="FX10"</script>
 <script src="assets/js/fx-core.js?v=G7"></script>
 
-<script defer src="assets/js/fx-motion.js?v=G8"></script><script defer src="assets/js/fx-audio.js?v=G4"></script><script defer src="assets/js/fx-render.js?v=G12"></script>
+<script defer src="assets/js/fx-motion.js?v=G9"></script><script defer src="assets/js/fx-audio.js?v=G4"></script><script defer src="assets/js/fx-render.js?v=G12"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 17 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
-</script><link rel="stylesheet" href="assets/css/final.css?v=9">
+</script><link rel="stylesheet" href="assets/css/final.css?v=10">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Product", "name": "LUCERO DEL ALBA", "image": "https://ronallprod.github.io/public-img/lucero-del-alba-v2-1200.jpg", "description": "Instrumental de RONALL PROD", "url": "https://ronallprod.github.io/?beat=lucero-del-alba", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Product", "name": "LA CAMA VACÍA", "image": "https://ronallprod.github.io/public-img/la-cama-vacia-1200.jpg", "description": "Instrumental Detroit trap de RONALL PROD", "url": "https://ronallprod.github.io/?beat=la-cama-vacia", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}, {"@type": "ListItem", "position": 3, "item": {"@type": "Product", "name": "CLICK CLACK", "image": "https://ronallprod.github.io/public-img/click-clack-1200.jpg", "description": "Instrumental Detroit trap de RONALL PROD", "url": "https://ronallprod.github.io/?beat=click-clack", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}, {"@type": "ListItem", "position": 4, "item": {"@type": "Product", "name": "CAMBIO DE PAREJA", "image": "https://ronallprod.github.io/public-img/cambio-de-pareja-1200.jpg", "description": "Instrumental Detroit trap de RONALL PROD", "url": "https://ronallprod.github.io/?beat=cambio-de-pareja", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": 20, "highPrice": 500, "offerCount": 4}}}]}</script>
 </head>
 <body>
@@ -1210,11 +1210,11 @@ const focusables=()=>[...win.querySelectorAll('button:not([disabled]),a[href],in
 function openWindow(){
  if(isOpen)return;isOpen=true;clearTimeout(closeTimer);returnFocus=D.activeElement;
  layer.hidden=false;layer.setAttribute('aria-hidden','false');root.classList.add('license-window-open');body.classList.add('license-window-open');D.body.style.overflow='hidden';
- requestAnimationFrame(()=>requestAnimationFrame(()=>{layer.classList.add('is-open');const first=$('.lic:not(.off) input',win)||$('.window-close',win)||win;first.focus({preventScroll:true})}));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{layer.classList.add('is-open');if(window.FX?.motion?.refresh)FX.motion.refresh();const first=$('.lic:not(.off) input',win)||$('.window-close',win)||win;first.focus({preventScroll:true})}));
 }
 function closeWindow(){
  if(!isOpen)return;isOpen=false;layer.classList.remove('is-open');layer.setAttribute('aria-hidden','true');
- root.classList.remove('license-window-open');body.classList.remove('license-window-open');D.body.style.overflow='';
+ root.classList.remove('license-window-open');body.classList.remove('license-window-open');D.body.style.overflow='';if(window.FX?.motion?.refresh)FX.motion.refresh();
  closeTimer=setTimeout(()=>{if(!isOpen)layer.hidden=true},720);
  if(returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true});
 }
