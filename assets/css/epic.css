@@ -158,3 +158,43 @@ html.lite body .scene::after{display:none}
 .art-fl{position:absolute;z-index:3;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .12s;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.4) 50%,transparent 72%);mix-blend-mode:screen}
 @media(max-width:680px){#hud{inset:7px}#hud .tc{display:none}#hud .c{width:14px;height:14px}#v-home::before{top:8rem;font-size:22vw}}
 @media not all{#hud .dot{animation:none!important;transition:none!important}.scene .leak{transition:none!important}}
+
+/* Ondulación por letras: entrada, balanceo y ola usan propiedades separadas. */
+@keyframes ronSway{from{rotate:-.35deg}to{rotate:.35deg}}
+@keyframes ronWave{
+  0%,100%{translate:0 0}
+  50%{translate:0 calc(0px - var(--wave-a,.045em))}
+}
+html body h1.swap .l{
+  will-change:transform,translate,rotate;
+  animation:
+    ronLetter 1.25s var(--soft) calc(var(--i)*42ms) backwards,
+    ronSway 11s ease-in-out calc(var(--i)*-.48s) infinite alternate,
+    ronWave 4.8s ease-in-out calc(var(--i)*-.24s) infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  html body h1.swap .l{animation:none!important;will-change:auto}
+}
+html.rm body h1.swap .l{animation:none!important;will-change:auto}
+
+/* Invitación discreta para activar avisos de beats nuevos. */
+.nfa{
+  position:fixed;left:50%;
+  bottom:calc(var(--tab,0px) + var(--miniH,0px) + env(safe-area-inset-bottom) + 18px);
+  z-index:140;width:min(460px,calc(100vw - 28px));
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;
+  padding:13px 15px;border-radius:18px;
+  background:rgba(12,12,12,.94);border:1px solid rgba(255,255,255,.17);
+  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 24px rgba(192,22,29,.15);
+  opacity:0;transform:translate(-50%,12px);pointer-events:none;
+  transition:opacity .32s ease,transform .42s cubic-bezier(.2,.85,.2,1);
+}
+.nfa.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.nfa b{display:block;font-size:13px;letter-spacing:.01em}
+.nfa small{display:block;margin-top:4px;opacity:.72;font-size:11.5px;line-height:1.4}
+.nfa .btn{white-space:nowrap}
+@media(max-width:560px){
+  .nfa{grid-template-columns:1fr 1fr;gap:8px;bottom:calc(var(--miniH,0px) + var(--tab,0px) + env(safe-area-inset-bottom) + 14px)}
+  .nfa>div{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.nfa{transition:none}}
