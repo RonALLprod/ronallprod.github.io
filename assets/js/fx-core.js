@@ -109,8 +109,8 @@
   /* ── Calidad adaptativa ── */
   const TIERS = {
     low:  { name: 'low',  bg: 0.40, glow: 0.38, levels: 4, fps: 30, ca: 1, mb: 0 },
-    mid:  { name: 'mid',  bg: 0.58, glow: 0.54, levels: 5, fps: 50, ca: 1, mb: 0 },
-    high: { name: 'high', bg: 0.72, glow: 0.64, levels: 5, fps: 60, ca: 1, mb: 0 }
+    mid:  { name: 'mid',  bg: 0.60, glow: 0.56, levels: 5, fps: 60, ca: 1, mb: 0 },
+    high: { name: 'high', bg: 0.82, glow: 0.80, levels: 6, fps: 144, ca: 1, mb: 0 }
   };
   const ORDER = ['low', 'mid', 'high'];
   const q = new URLSearchParams(location.search).get('fx');
@@ -167,7 +167,7 @@
     if (dt <= 0) return;
     acc += dt;
     // tope de ~60 fps también en pantallas de 120/144 Hz: el postprocesado no gana nada por encima y el coste se multiplica
-    const step = 1 / Q.tier.fps - 0.0035;
+    const step = (1 / Q.tier.fps) * 0.9;   // sigue la frecuencia real del monitor (hasta 144 Hz)
     if (acc < step) return;
     dt = Math.min(acc, 1 / 20); acc = 0;
     const t0 = performance.now();
@@ -180,7 +180,7 @@
     else slow = Math.max(0, slow - 3);
     const now = performance.now();
     if (!t0run) t0run = now;
-    const budget = Q.tier.name === 'high' ? 15.5 : Q.tier.name === 'mid' ? 18 : 25;
+    const budget = Q.tier.name === 'high' ? 9 : Q.tier.name === 'mid' ? 14 : 22;
     if (D.readyState === 'complete' && now - t0run > 5000 && now > cool) {
       if (emaWork > budget || ema > (Q.tier.name === 'high' ? 25 : 38)) {
         if (++slow > 85) { slow = 0; cool = now + 7000; Q.down(); }

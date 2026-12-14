@@ -359,9 +359,9 @@ html body :is(#ttl,#bp-ttl)::before{content:"";position:absolute;z-index:-2;inse
    El degradado vive en un pseudo-elemento propio con padding generoso: los trazos largos de la fuente quedan dentro y la sombra nunca lo tapa */
 html body :is(#ttl,#bp-ttl) .l{position:relative;isolation:isolate;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important}
 html body :is(#ttl,#bp-ttl) .l::after{content:attr(data-c);position:absolute;z-index:1;left:-.1em;top:-.7em;padding:.7em .1em;white-space:pre;pointer-events:none;color:transparent;text-shadow:none!important;
-  background:linear-gradient(0deg,#b9b0b3 0%,#c8c0c3 30%,#e9e5e6 50%,#fff 70%,#fff 100%);-webkit-background-clip:text;background-clip:text}
+  background:linear-gradient(0deg,#6f6367 0%,#8d8185 30%,#d3cccf 50%,#fff 70%,#fff 100%);background:linear-gradient(0deg,color-mix(in srgb,rgb(var(--ac-d2)) 38%,#4f4549) 0%,color-mix(in srgb,rgb(var(--ac-d2)) 16%,#7f7478) 30%,#cfc9cb 50%,#fff 70%,#fff 100%);-webkit-background-clip:text;background-clip:text}
 html body :is(#ttl,#bp-ttl) .l::before{content:attr(data-c);position:absolute;z-index:0;left:0;top:0;white-space:pre;pointer-events:none;color:transparent;
-  text-shadow:0 2px 1px rgba(0,0,0,.95),0 5px 6px rgba(0,0,0,.9),0 10px 14px rgba(0,0,0,.85),0 20px 28px rgba(0,0,0,.8),0 36px 54px rgba(0,0,0,.65)}
+  text-shadow:0 2px 1px rgba(0,0,0,.95),0 5px 6px rgba(0,0,0,.9),0 10px 14px rgba(0,0,0,.85),0 20px 28px rgba(0,0,0,.8),0 36px 54px rgba(0,0,0,.65),0 14px 40px rgba(var(--ac),.24)}
 html body :is(#ttl,#bp-ttl) .l.hot{text-shadow:none!important}
 
 /* entrada y salida de letras: solo opacidad + subida corta (sin blur, giro ni escala) */
@@ -378,3 +378,7 @@ html body h1.out.swap .l,html body h1.out .l{animation:ronOut .16s ease-out forw
 /* datos del beat: mismas curvas y tiempos que el resto */
 #ty,#meta,#tgs{transition:opacity .4s cubic-bezier(.22,1,.36,1)}
 .sw-out{opacity:0!important;transition:opacity .16s ease-out!important}
+
+
+/* rendimiento en PC: sin backdrop-filter en la barra, el dock ni el reproductor (se recalculaba en cada frame sobre el fondo animado). Fondo sólido translúcido en su lugar */
+html.fx-on:not(#_):not(#__) :is(.rail,.dock,.mini){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:rgba(9,9,12,.8)!important}

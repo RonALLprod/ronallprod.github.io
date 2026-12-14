@@ -204,7 +204,8 @@ void main(){
   vec4 e=texture(uE,uv);
   vec3 x=e.rgb*uSelf*step(.5,e.a)+bl;
   float m=max(x.r,max(x.g,x.b));
-  if(m>1e-4)x*=pow(1.-exp(-m),uGamma)/m;   // curva sobre el canal máximo: tono y saturación intactos (rojo sigue siendo rojo)
+  if(m>1e-4)x*=pow(1.-exp(-m),uGamma)/m;
+  x+=step(1e-4,m)*(hash(gl_FragCoord.xy+uTime)-.5)*(1./255.);   // dither solo donde hay luz: sin bandas en el halo   // curva sobre el canal máximo: tono y saturación intactos (rojo sigue siendo rojo)
   o=vec4(x,1.);
 }`;
 
@@ -212,7 +213,7 @@ void main(){
   class Pipe {
     constructor(canvas) {
       this.c = canvas;
-      const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
+      const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
       if (!gl) throw new Error('WebGL2 no disponible');
       if (!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) throw new Error('sin render a float');
       this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
@@ -378,8 +379,9 @@ void main(){
       // El título se vuelve a hornear cada dos cuadros usando los rectángulos REALES
       // de cada letra animada. El resto del texto conserva una caché más amplia.
       const follow = !!it.r.follow;
-      const every = follow ? (FX.touch ? 4 : 3) : 6;
-      if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % every) return it.tex;
+      const tnow = performance.now();
+      if (follow) { if (it.tex && it.key && this.snap <= 0 && tnow - (it.tb || 0) < 34) return it.tex; it.tb = tnow; }   // el título se hornea a ~30 Hz, no a cada frame del monitor
+      else if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % 6) return it.tex;
       const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
       if (w < 4 || h < 4) return null;
       const cs = getComputedStyle(el), raw = el.textContent || '';
@@ -530,9 +532,10 @@ void main(){
       let drawn = 0;
       const dt = S.dt;
       // el glow se retira rápido al empezar un cambio de sección y vuelve despacio cuando la nueva ya se asentó: nunca queda superpuesto
-      const trans = root.classList.contains('vt') || !!D.querySelector('.view.leave');
+      if (!(this.tick % 3)) { this._trans = root.classList.contains('vt') || !!D.querySelector('.view.leave'); this._modal = D.querySelector('.license-layer:not([hidden]),.drawer.on'); }
+      const trans = !!this._trans;
       this.gm += ((trans ? 0 : 1) - this.gm) * (1 - Math.exp(-dt * (trans ? 18 : 2.6)));
-      const modal = D.querySelector('.license-layer:not([hidden]),.drawer.on');
+      const modal = this._modal || null;
       const zi = modal ? 240 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
       if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 4; this.scan(true); }
       for (const [, it] of this.items) {
@@ -679,7 +682,7 @@ let pw = 0, ph = 0, fall = 1;
   addEventListener('resize', () => { vw0 = innerWidth; vh0 = innerHeight; }, { passive: true });
   const dims = (scale) => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = clamp(Math.round(vw0 * scale * (0.75 + 0.25 * dpr)), 320, 1400);
+    const W = clamp(Math.round(vw0 * scale * (0.75 + 0.25 * dpr)), 320, Q.tier.name === 'high' ? 1920 : 1400);
     return [W, Math.max(180, Math.round(W * vh0 / Math.max(1, vw0)))];
   };
   function sizeAll() {
