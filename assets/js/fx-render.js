@@ -341,7 +341,7 @@ void main(){
     { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.12, react: 'ui', chrome: true },
     { sel: '.brand img', mode: 0, gain: 0.65, react: 'ui', chrome: true }
   ];
-  const MAXITEMS = 176;
+  const MAXITEMS = 128;
   const srgb2lin = v => Math.pow(v / 255, 2.2);
   const parseRGB = s => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const scratch = D.createElement('canvas'), tcanvas = D.createElement('canvas');
@@ -536,6 +536,11 @@ void main(){
       const trans = !!this._trans, bsw = root.classList.contains('bsw');
       this.gm += ((trans ? 0 : 1) - this.gm) * (1 - Math.exp(-dt * (trans ? 18 : 5)));
       const modal = this._modal || null;
+      if (!modal && this.gm < 0.006) {
+        if (this.shown) { this.c.style.visibility = 'hidden'; this.shown = false; }
+        return;
+      }
+      if (!this.shown) { this.c.style.visibility = ''; this.shown = true; }
       const zi = modal ? 240 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
       if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 4; this.scan(true); }
       for (const [, it] of this.items) {
@@ -693,7 +698,8 @@ let pw = 0, ph = 0, fall = 1;
   function sizeAll() {
     const T = Q.tier;
     if (bg) { const [w, h] = dims(T.bg); if (w !== bg.W || h !== bg.H || bg.L.length !== T.levels) bg.resize(w, h, T.levels); }
-    if (glow) { const [w, h] = dims(T.glow); if (w !== glow.W || h !== glow.H || glow.L.length !== T.levels) glow.resize(w, h, T.levels); }
+    const glowLevels = T.glowLevels || T.levels;
+    if (glow) { const [w, h] = dims(T.glow); if (w !== glow.W || h !== glow.H || glow.L.length !== glowLevels) glow.resize(w, h, glowLevels); }
   }
 
   /* ajustes de página: contraste, línea de los contenedores, sombras y HDR de las imágenes */
@@ -799,8 +805,8 @@ let pw = 0, ph = 0, fall = 1;
     update() {},
     draw() {
       if (lost || !bg) return;
-      if (grain.el && !FX.reduce && (++grain.n & 3) === 0) grain.el.style.transform = `translate3d(${((Math.random() * 160) | 0) - 80}px,${((Math.random() * 160) | 0) - 80}px,0)`;
-      sizeAll();
+      if (grain.el && !FX.reduce && (++grain.n & 7) === 0) grain.el.style.transform = `translate3d(${((Math.random() * 160) | 0) - 80}px,${((Math.random() * 160) | 0) - 80}px,0)`;
+      // Los buffers se redimensionan solo en resize/cambio de calidad, nunca desde cada frame.
       // durante el cambio de sección o con licencias abiertas el fondo va a media cadencia
       this.n = (this.n || 0) + 1;
       if (firstDraw || !(root.classList.contains('license-window-open') && this.n % 3)) bg.draw();
