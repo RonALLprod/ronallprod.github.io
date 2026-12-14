@@ -1,96 +1,74 @@
-/* RONALL PROD · barrido negro, cromo, cadenas y desgaste analógico */
+/* RONALL PROD · telón de siete franjas, texturas de marca */
 #curtain{
   position:fixed;z-index:299;overflow:hidden;visibility:hidden;pointer-events:none;
-  contain:strict;isolation:isolate;background:#020203
+  contain:strict;isolation:isolate;background:transparent
 }
 #curtain.on{visibility:visible;pointer-events:auto}
-#curtain .cu-sheet{
-  position:absolute;top:-7%;bottom:-7%;left:-18%;width:136%;overflow:hidden;
-  transform:translate3d(112%,0,0) skewX(-5deg);will-change:transform;isolation:isolate;
-  border:1px solid rgba(255,255,255,.12)
+#curtain .cu-st{
+  position:absolute;inset:-6% -10%;display:flex;overflow:hidden;
+  transform:skewX(-9deg);transform-origin:center;isolation:isolate
 }
-#curtain .cu-body{
-  position:absolute;inset:0;overflow:hidden;
-  clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);
-  background:#030304;box-shadow:0 0 90px rgba(0,0,0,.8)
+#curtain .cu-s{
+  position:relative;flex:1 0 0%;min-width:0;margin-right:-1px;
+  overflow:hidden;background:#060607;
+  transform:translate3d(0,-101%,0);will-change:transform
 }
-#curtain .cu-body>i{position:absolute;inset:0;display:block;pointer-events:none}
-#curtain .cu-base{
-  background:
-    linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.35) 45%,rgba(0,0,0,.72)),
-    url("../img/brand/tex-plastic.webp") center/cover no-repeat;
-  opacity:1
+#curtain .cu-s::before{
+  content:"";position:absolute;inset:0;
+  background:var(--tx) var(--x) 50%/auto 118% no-repeat;
+  opacity:.66;transform:skewX(9deg) scale(1.25);pointer-events:none
 }
-#curtain .cu-chain{
-  background:url("../img/brand/tex-chains.webp") center/cover no-repeat;
-  opacity:.52;mix-blend-mode:screen;will-change:transform
+#curtain .cu-s::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:rgb(var(--ac-l,236,52,64));
+  box-shadow:0 0 16px 2px rgba(var(--ac,207,23,37),.86),0 -28px 56px 4px rgba(var(--ac,207,23,37),.2)
 }
-#curtain .cu-pendant{
-  background:url("../img/brand/pendant.webp") 82% 42%/min(68vw,920px) auto no-repeat;
-  opacity:.18;mix-blend-mode:screen;will-change:transform
+#curtain .cu-bg{
+  position:absolute;inset:0;
+  background:var(--pend) center/cover no-repeat;
+  mix-blend-mode:screen;opacity:0;will-change:transform,opacity;pointer-events:none
 }
-#curtain .cu-dots{
-  background:url("../img/brand/tex-halftone.webp") right center/auto 118% no-repeat;
-  opacity:.34;mix-blend-mode:screen;
-  -webkit-mask-image:linear-gradient(90deg,transparent 38%,rgba(0,0,0,.22) 60%,#000 100%);
-  mask-image:linear-gradient(90deg,transparent 38%,rgba(0,0,0,.22) 60%,#000 100%);
-  will-change:transform
+#curtain .cu-sc{
+  position:absolute;inset:-40px;
+  background:var(--scr) 0 0/520px repeat;
+  mix-blend-mode:screen;opacity:0;will-change:transform,opacity;pointer-events:none
 }
-#curtain .cu-scratch{
-  background:url("../img/brand/tex-scratch.webp") center/cover no-repeat;
-  opacity:.22;mix-blend-mode:screen;will-change:transform
+#curtain .cu-ln{
+  position:absolute;left:0;width:100%;height:2px;opacity:0;
+  background:linear-gradient(90deg,transparent,rgb(var(--ac-l,236,52,64)) 30%,#fff 50%,rgb(var(--ac-l,236,52,64)) 70%,transparent);
+  box-shadow:0 0 22px rgba(var(--ac,207,23,37),.9);will-change:transform,opacity;pointer-events:none
 }
-#curtain .cu-streak{
-  background:url("../img/brand/tex-streaks.webp") center/cover no-repeat;
-  opacity:.13;mix-blend-mode:screen;will-change:transform
-}
-#curtain .cu-edge{
-  inset:0 auto 0 0!important;width:3px;
-  background:linear-gradient(180deg,transparent,rgba(var(--ac-l,236,52,64),.8) 20%,#fff 52%,rgba(var(--ac,207,23,37),.7) 82%,transparent);
-  box-shadow:0 0 14px 2px rgba(var(--ac,207,23,37),.7),0 0 36px rgba(var(--ac,207,23,37),.32)
-}
-#curtain .cu-sheet::after{
-  content:"";position:absolute;top:0;bottom:0;right:0;width:3px;
-  background:rgba(255,255,255,.65);box-shadow:0 0 14px rgba(255,255,255,.35)
-}
-#curtain .cu-flash{
-  position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:screen;
-  background:radial-gradient(68% 60% at 50% 50%,rgba(255,255,255,.42),rgba(255,255,255,0) 72%)
-}
+#curtain .cu-ln:nth-of-type(1){top:30%}
+#curtain .cu-ln:nth-of-type(2){top:52%;height:3px}
+#curtain .cu-ln:nth-of-type(3){top:71%}
 #curtain .cu-mark{
-  position:absolute;z-index:2;inset:0;display:grid;place-content:center;justify-items:center;
-  gap:clamp(10px,1.8vh,18px);padding:0 5%;text-align:center;pointer-events:none
-}
-#curtain .cu-logo{
-  display:block;width:min(54%,560px);max-height:34vh;object-fit:contain;opacity:0;
-  filter:drop-shadow(0 0 24px rgba(255,255,255,.19)) drop-shadow(0 10px 24px rgba(0,0,0,.9));
-  will-change:transform,opacity
-}
-#curtain .cu-name{
-  display:block;max-width:90%;font:400 clamp(20px,3vw,38px)/1.05 Kosmos,serif;
-  letter-spacing:.08em;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.95),0 10px 28px rgba(0,0,0,.85);
-  overflow-wrap:anywhere;opacity:0;will-change:transform,opacity
-}
-#curtain .cu-name.long{font-size:clamp(17px,2.25vw,30px)}
-#curtain .cu-rule{
-  display:block;width:min(42%,240px);height:1px;transform:scaleX(0);transform-origin:center;
-  opacity:0;background:linear-gradient(90deg,transparent,rgba(var(--ac-l,236,52,64),.9),#fff,rgba(var(--ac,207,23,37),.8),transparent);
-  box-shadow:0 0 12px rgba(var(--ac,207,23,37),.55)
-}
-#curtain .cu-sub{
-  display:block;max-width:88%;font:600 10px/1.5 Inter,system-ui,sans-serif;
-  letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.74);opacity:0
+  position:absolute;z-index:5;inset:0;display:grid;place-content:center;justify-items:center;
+  gap:clamp(8px,1.6vh,16px);text-align:center;padding:0 4%;pointer-events:none
 }
 #curtain .cu-frog{
-  position:absolute;right:clamp(20px,4vw,62px);bottom:clamp(18px,4vh,48px);
-  width:clamp(42px,5vw,68px);height:auto;object-fit:contain;opacity:0;
-  filter:grayscale(1) contrast(1.15);mix-blend-mode:screen;pointer-events:none
+  width:clamp(34px,5.5vh,56px);height:auto;opacity:0;
+  object-fit:contain;will-change:transform,opacity;filter:grayscale(1) contrast(1.08)
+}
+#curtain .cu-logo{
+  width:min(62%,620px);max-height:34vh;object-fit:contain;opacity:0;
+  will-change:transform,opacity;filter:drop-shadow(0 0 26px rgba(255,255,255,.18))
+}
+#curtain .cu-name{
+  display:block;max-width:92%;font:400 clamp(20px,3.6vw,44px)/1 Kosmos,serif;
+  letter-spacing:.04em;color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.9),0 10px 28px rgba(0,0,0,.8);
+  overflow-wrap:anywhere;white-space:pre-wrap;will-change:transform,opacity
+}
+#curtain .cu-name.long{font-size:clamp(17px,2.25vw,30px)}
+#curtain .cu-name span{display:inline-block;opacity:0;will-change:transform,opacity}
+#curtain .cu-sub{
+  display:block;max-width:90%;font:600 10px/1.5 Inter,system-ui,sans-serif;
+  letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.8);opacity:0
 }
 @media(max-width:700px){
-  #curtain .cu-logo{width:min(66%,360px);max-height:25vh}
+  #curtain .cu-mark{gap:clamp(8px,1.4vh,13px)}
+  #curtain .cu-frog{width:clamp(30px,5vh,44px)}
+  #curtain .cu-logo{width:min(68%,420px);max-height:27vh}
   #curtain .cu-name{font-size:clamp(18px,5vw,28px)}
   #curtain .cu-name.long{font-size:clamp(16px,4vw,22px)}
   #curtain .cu-sub{font-size:9px;letter-spacing:.18em}
-  #curtain .cu-frog{width:40px;right:18px;bottom:18px}
 }
-@media(prefers-reduced-motion:reduce){#curtain{display:none!important}}
