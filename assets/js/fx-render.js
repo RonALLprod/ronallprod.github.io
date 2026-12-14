@@ -632,7 +632,12 @@ void main(){
           scis = -1;
         }
         let boost = modal ? 1 : 1;
-        if (r.react === 'img') boost *= 1 + S.pop * 0.55 + S.kick * 0.35 + S.flash * 0.5;
+        if (r.react === 'img') {
+          boost *= 1 + S.pop * 0.55 + S.kick * 0.35 + S.flash * 0.5;
+          // al cambiar de beat el brillo entra al mismo ritmo que la portada (si no, se adelanta y parpadea)
+          const x = el.classList.contains('xin') && el.getAnimations && el.getAnimations().find(n => n.animationName === 'artXn');
+          if (x) boost *= x.effect.getComputedTiming().progress ?? 1;
+        }
         else if (r.react === 'title') boost *= 1 + S.titleE * 1.5 + S.pop * 0.45 + S.kick * 0.25 + S.flash * 0.4;
         else boost *= 1 + S.pop * 0.3 + S.flash * 0.25;
         const cx = rect.left + rect.width / 2 + ox, cy = rect.top + rect.height / 2;

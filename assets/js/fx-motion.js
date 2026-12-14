@@ -220,6 +220,7 @@
         S.kick *= k; S.flash *= k; for (const sk of shakes) { sk.ax *= k; sk.ay *= k; sk.ar *= k; }
       }
       // envolventes de golpe
+      if (S.mix < 1) S.flash = S.pop = 0;   // sin destellos mientras cambia el beat
       S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
       S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
       if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.9);
