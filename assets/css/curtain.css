@@ -1,6 +1,6 @@
 /* RONALL PROD · barrido negro, cromo, cadenas y desgaste analógico */
 #curtain{
-  position:fixed;z-index:160;overflow:hidden;visibility:hidden;pointer-events:none;
+  position:fixed;z-index:299;overflow:hidden;visibility:hidden;pointer-events:none;
   contain:strict;isolation:isolate;background:#020203
 }
 #curtain.on{visibility:visible;pointer-events:auto}

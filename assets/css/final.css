@@ -216,3 +216,162 @@ html:has(.dd.open) #fx-glow{opacity:0!important}
 
 /* Que la cinta de beats no se lea a través del reproductor */
 html body .mini.glass:not(#_a):not(#_b):not(#_c){background:#0b0b0d!important}
+
+
+/* ═════════ RONALL MATERIAL SYSTEM · textura presente na interfaz ═════════
+   Las texturas no sustituyen el diseño: añaden material, trama y desgaste
+   en baja intensidad sobre superficies, tarjetas, controles y paneles. */
+:root{
+  --rp-plastic:url("../img/brand/tex-plastic.webp");
+  --rp-halftone:url("../img/brand/tex-halftone.webp");
+  --rp-scratch:url("../img/brand/tex-scratch.webp");
+  --rp-chains:url("../img/brand/tex-chains.webp");
+  --rp-streaks:url("../img/brand/tex-streaks.webp");
+}
+
+/* Superficies grandes: plástico negro prensado + desgaste fino. */
+html body :is(.rail,.dock,.mini,.glass,.pane,.tools,.priv,.drawer,.bc,.bc-b){
+  background-image:
+    linear-gradient(135deg,rgba(255,255,255,.035),rgba(0,0,0,.10) 42%,rgba(0,0,0,.22)),
+    var(--rp-plastic),
+    var(--rp-scratch)!important;
+  background-size:auto,780px 780px,920px 920px!important;
+  background-position:center,18% 42%,center!important;
+  background-repeat:no-repeat,repeat,repeat!important;
+  background-blend-mode:normal,soft-light,screen!important;
+}
+
+/* El panel principal y el resumen de compra tienen una trama algo más visible. */
+html body .license-layer .license-window,
+html body .license-layer.is-open .license-window{
+  background-image:
+    linear-gradient(145deg,rgba(255,255,255,.055),rgba(0,0,0,.20) 48%,rgba(0,0,0,.28)),
+    var(--rp-plastic),
+    var(--rp-halftone),
+    var(--rp-scratch)!important;
+  background-size:auto,760px 760px,auto 100%,900px 900px!important;
+  background-position:center,center,right center,center!important;
+  background-repeat:no-repeat,repeat,no-repeat,repeat!important;
+  background-blend-mode:normal,soft-light,screen,soft-light!important;
+}
+html body .license-window-head{
+  background-image:
+    linear-gradient(90deg,rgba(255,255,255,.075),transparent 55%,rgba(255,255,255,.035)),
+    var(--rp-streaks),
+    var(--rp-plastic)!important;
+  background-size:auto,auto 145%,680px 680px!important;
+  background-position:center,center,center!important;
+  background-repeat:no-repeat,repeat,repeat!important;
+  background-blend-mode:normal,soft-light,soft-light!important;
+}
+html body .license-window-body .buy,
+html body .license-layer .buy{
+  background-image:
+    linear-gradient(145deg,rgba(255,255,255,.075),rgba(0,0,0,.20) 54%,rgba(0,0,0,.34)),
+    var(--rp-chains),
+    var(--rp-plastic)!important;
+  background-size:auto,auto 150%,620px 620px!important;
+  background-position:center,right 14%,center!important;
+  background-repeat:no-repeat,repeat-x,repeat!important;
+  background-blend-mode:normal,soft-light,screen!important;
+}
+
+/* Filas de licencia: material visible incluso cuando no están seleccionadas. */
+html body .license-layer .lic{
+  background-image:
+    linear-gradient(110deg,rgba(255,255,255,.055),rgba(0,0,0,.12)),
+    var(--rp-plastic),
+    var(--rp-halftone)!important;
+  background-size:auto,520px 520px,auto 100%!important;
+  background-position:center,center,right center!important;
+  background-repeat:no-repeat,repeat,no-repeat!important;
+  background-blend-mode:normal,soft-light,screen!important;
+}
+html body .license-layer .lic.sel{
+  background-image:
+    linear-gradient(115deg,rgba(255,255,255,.16),rgba(255,255,255,.035)),
+    var(--rp-chains),
+    var(--rp-halftone)!important;
+  background-size:auto,auto 125%,auto 100%!important;
+  background-position:center,right center,right center!important;
+  background-repeat:no-repeat,repeat-x,no-repeat!important;
+  background-blend-mode:normal,soft-light,screen!important;
+}
+
+/* Controles y botones: microtextura sin cubrir el texto ni el brillo de interacción. */
+html body :is(.btn:not(.fill),.ib,.chip,.seg button,.license-launch,.window-close,.nav button,.nav a,.sel2 select){
+  background-image:
+    linear-gradient(145deg,rgba(255,255,255,.055),rgba(0,0,0,.14)),
+    var(--rp-plastic),
+    var(--rp-halftone)!important;
+  background-size:auto,420px 420px,auto 100%!important;
+  background-position:center,center,right center!important;
+  background-repeat:no-repeat,repeat,no-repeat!important;
+  background-blend-mode:normal,soft-light,screen!important;
+}
+
+/* Las superficies claras también llevan una impresión muy tenue, no un blanco plano. */
+html body :is(.btn.fill,.chip.on,.seg button.on,.nav button.on,.nav a.on){
+  background-image:
+    linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.82)),
+    var(--rp-halftone),
+    var(--rp-scratch)!important;
+  background-size:auto,auto 100%,620px 620px!important;
+  background-position:center,right center,center!important;
+  background-repeat:no-repeat,no-repeat,repeat!important;
+  background-blend-mode:normal,multiply,multiply!important;
+}
+
+/* El CTA de compra usa reflejos de cadena en vez de un degradado genérico. */
+html body .license-window .buy .btn.fill,
+html body .license-layer .buy .btn.fill{
+  background-image:
+    linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.84)),
+    var(--rp-chains),
+    var(--rp-halftone)!important;
+  background-size:auto,auto 180%,auto 100%!important;
+  background-position:center,right center,right center!important;
+  background-repeat:no-repeat,repeat-x,no-repeat!important;
+  background-blend-mode:normal,multiply,multiply!important;
+}
+
+/* Catálogo: la fotografía manda; la zona informativa lleva la textura. */
+html body .bc-b{
+  background-image:
+    linear-gradient(180deg,rgba(4,4,5,.38),rgba(3,3,4,.88)),
+    var(--rp-plastic),
+    var(--rp-halftone)!important;
+  background-size:auto,640px 640px,auto 100%!important;
+  background-position:center,center,right center!important;
+  background-repeat:no-repeat,repeat,no-repeat!important;
+  background-blend-mode:normal,soft-light,screen!important;
+}
+
+/* Entradas, filtros y desplegables: una textura ligera en superficies oscuras. */
+html body :is(.sbx input,.fm input,.fm textarea,.sel2 select){
+  background-image:
+    linear-gradient(145deg,rgba(255,255,255,.035),rgba(0,0,0,.16)),
+    var(--rp-plastic)!important;
+  background-size:auto,520px 520px!important;
+  background-position:center,center!important;
+  background-repeat:no-repeat,repeat!important;
+  background-blend-mode:normal,soft-light!important;
+}
+
+/* Aro raspado discreto y reflejo cromado en accesos principales. */
+html body .license-launch,
+html body .btn.fill,
+html body .play{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 12px 34px -22px rgba(255,255,255,.55),0 18px 44px -24px #000!important;
+}
+html body :is(.btn,.ib,.chip,.license-launch,.play,.window-close):hover{
+  background-blend-mode:normal,screen,screen!important;
+}
+@media(max-width:899px){
+  html body :is(.rail,.dock,.mini,.glass,.pane,.tools,.priv,.drawer,.bc,.bc-b){
+    background-size:auto,620px 620px,760px 760px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html body :is(.btn,.ib,.chip,.license-launch,.play){transition:none!important}
+}
