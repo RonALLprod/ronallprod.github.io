@@ -9,13 +9,15 @@
   const lite = () => root.classList.contains('lite');
   const vib = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 
-  function letters(el, text) {
+  function letters(el, text, o = {}) {
     if (!el) return;
     const value = String(text ?? '');
     const seq = (el._ronLettersSeq || 0) + 1;
     el._ronLettersSeq = seq;
     el.setAttribute('aria-label', value);
-    const had = !!el.querySelector('.l');
+    const inst = !!o.instant;   // con el telón cerrado: sin fundido de salida y con la entrada retrasada hasta que se abre
+    const had = !!el.querySelector('.l') && !inst;
+    el.style.setProperty('--ld', (inst ? (o.delay || 0) : 0) + 'ms');
     if (!had) el.textContent = value; else el.classList.add('out');   // las letras anteriores se funden hacia fuera
     const render = () => {
       if (el._ronLettersSeq !== seq) return;

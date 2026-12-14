@@ -532,7 +532,7 @@ void main(){
       let drawn = 0;
       const dt = S.dt;
       // el glow se retira rápido al empezar un cambio de sección y vuelve despacio cuando la nueva ya se asentó: nunca queda superpuesto
-      if (!(this.tick % 3)) { this._trans = root.classList.contains('vt') || !!D.querySelector('.view.leave'); this._modal = D.querySelector('.license-layer:not([hidden]),.drawer.on'); }
+      if (!(this.tick % 3)) { this._trans = root.classList.contains('vt') || root.classList.contains('cu-run') || !!D.querySelector('.view.leave'); this._modal = D.querySelector('.license-layer:not([hidden]),.drawer.on'); }
       const trans = !!this._trans, bsw = root.classList.contains('bsw');
       this.gm += ((trans ? 0 : 1) - this.gm) * (1 - Math.exp(-dt * (trans ? 18 : 5)));
       const modal = this._modal || null;
@@ -720,6 +720,7 @@ let pw = 0, ph = 0, fall = 1;
       const scene = D.querySelector('.scene');
       bgC = D.createElement('canvas'); bgC.id = 'fx-bg'; bgC.setAttribute('aria-hidden', 'true');
       (scene || D.body).appendChild(bgC);
+      if (scene && !D.getElementById('fx-tex')) { const tx = D.createElement('div'); tx.id = 'fx-tex'; tx.setAttribute('aria-hidden', 'true'); scene.appendChild(tx); }   // textura de rayones de la marca sobre el fondo
       bg = new BG(bgC);
       bgC.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
       bgC.addEventListener('webglcontextrestored', () => { lost = false; R.rebuild(); });
@@ -841,6 +842,8 @@ let pw = 0, ph = 0, fall = 1;
       img.onload = () => {
         lastCoverImg = img;
         try { const t = accentFrom(img); for (const k in t) S.accT[k] = t[k]; } catch (e) {}
+        const curt = !!(bg && bg.cur && window.CURT && CURT.ok());   // cambio de beat con telón: acento y fondo cambian rápido, detrás del telón
+        if (curt) S.accSnap = true;
         if (!bg) { pendingCover = img; return; }
         const my = ++coverSeq; coverTry = 0;
         const apply = () => {
@@ -849,7 +852,7 @@ let pw = 0, ph = 0, fall = 1;
           coverTry = 0;
           const had = !!bg.cur;
           try { bg.setCover(img); } catch (e) { console.warn('[RONALL FX] portada:', e && e.message); return; }
-          if (had && FX.motion) FX.motion.beatChange();
+          if (had && FX.motion) { S.mixDur = curt ? 0.55 : 0; FX.motion.beatChange(); }
         };
         apply();
       };

@@ -205,6 +205,7 @@
       if (first) { S.vel.x = S.vel.y = 0; first = false; }
       prevX = x; prevY = y;
 
+      if (S.accSnap) { for (const key of ['c', 'l', 'd', 'd2']) for (let i = 0; i < 3; i++) S.acc[key][i] = S.accT[key][i]; S.accSnap = false; M._acc = 0; }   // con el telón cerrado el acento cambia de golpe (nadie lo ve)
       // acento de la interfaz por beat (--ac*): transición suave hacia el color de la portada
       {
         accT0 -= dt; const A = S.acc, T = S.accT, ka = 1 - Math.exp(-0.12 * 3.2); let ch = false;
@@ -223,7 +224,7 @@
       if (S.mix < 1) S.flash = S.pop = 0;   // sin destellos mientras cambia el beat
       S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
       S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
-      if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.5);
+      if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / (S.mixDur || 1.5));
       // ondulación del título: la amplitud respira con el beat
       wvT -= dt; if (wvT <= 0) { wvT = 0.5; wvEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl')); }
       if (wvEls.length) { const v = (0.11 + S.titleE * 0.08 + S.kick * 0.07).toFixed(3) + 'em'; if (v !== wvV) { wvV = v; const k = (S.kick * 0.5 + S.titleE * 0.4).toFixed(3); for (const e of wvEls) { e.style.setProperty('--wa', v); e.style.setProperty('--wk', k); } } }

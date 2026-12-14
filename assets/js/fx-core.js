@@ -202,7 +202,7 @@
     FX.stop(); FX.off(why || 'usuario');
     try { FX.motion && FX.motion.reset && FX.motion.reset(); } catch (e) {}
     root.classList.remove('fx-want', 'fx-hdr', 'fx-on'); root.classList.add('fx-off');
-    for (const id of ['fx-bg', 'fx-glow', 'fx-vig', 'fx-grain', 'fx-svg']) { const e = D.getElementById(id); if (e) e.remove(); }
+    for (const id of ['fx-bg', 'fx-glow', 'fx-vig', 'fx-grain', 'fx-tex', 'fx-svg']) { const e = D.getElementById(id); if (e) e.remove(); }
   };
   D.addEventListener('visibilitychange', () => { last = 0; });
 })();

@@ -14,7 +14,7 @@
 
 /* ── con el motor activo se retira la escena antigua (orbes, líneas de escaneo, capas de portada) ── */
 html.fx-want:not(.fx-off) .scene{background:#000!important}
-html.fx-want:not(.fx-off) .scene>:not(#fx-bg){display:none!important}
+html.fx-want:not(.fx-off) .scene>:not(#fx-bg):not(#fx-tex){display:none!important}
 html.fx-want:not(.fx-off) .scene::before,
 html.fx-want:not(.fx-off) .scene::after{display:none!important}
 
@@ -376,10 +376,10 @@ html body :is(#ttl,#bp-ttl) .l.hot{text-shadow:none!important}
 @keyframes ronLetter{from{opacity:0;transform:translate3d(0,.2em,0)}to{opacity:1;transform:none}}
 @keyframes ronOut{to{opacity:0}}
 html body h1.swap .l{animation:
-  ronLetter .6s cubic-bezier(.22,1,.36,1) calc(var(--i)*16ms + 40ms) backwards,
+  ronLetter .6s cubic-bezier(.22,1,.36,1) calc(var(--i)*16ms + 40ms + var(--ld,0ms)) backwards,
   ronSway 7s ease-in-out calc(var(--i)*-.55s) infinite alternate,
   ronWave 2.6s ease-in-out calc(var(--i)*-.17s) infinite!important}
-html.lite body h1.swap .l{animation:ronLetter .6s cubic-bezier(.22,1,.36,1) calc(var(--i)*16ms + 40ms) backwards!important}
+html.lite body h1.swap .l{animation:ronLetter .6s cubic-bezier(.22,1,.36,1) calc(var(--i)*16ms + 40ms + var(--ld,0ms)) backwards!important}
 html.rm body h1.swap .l{animation:none!important}
 html body h1.out.swap .l,html body h1.out .l{animation:ronOut .16s ease-out forwards!important}
 
@@ -393,3 +393,9 @@ html.fx-on:not(#_):not(#__) :is(.rail,.dock,.mini){-webkit-backdrop-filter:none!
 
 /* licencias y detalle: mismo fundido que los datos del beat */
 #lics,#ldet{transition:opacity .4s cubic-bezier(.22,1,.36,1)}
+
+
+/* ═════════ Marca: textura de rayones sobre el fondo y entrada de la portada tras el telón ═════════ */
+#fx-tex{position:absolute;inset:0;pointer-events:none;background:url(../img/brand/tex-scratch.webp) center/640px;mix-blend-mode:screen;opacity:.11;z-index:2}
+@keyframes cuArt{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+html body .art img.cu-in{animation:cuArt .95s cubic-bezier(.16,1,.3,1) .3s both!important}
