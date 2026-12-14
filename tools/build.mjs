@@ -5,7 +5,7 @@ import {fileURLToPath} from 'url';
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = new Function('window', fs.readFileSync(R + '/config/site-config.js', 'utf8') + ';return window.SITE')({});
 const cat = JSON.parse(fs.readFileSync(R + '/data/catalog.json', 'utf8'));
-const BUILD = 'V100.0';
+const BUILD = 'V101.0';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const live = cat.beats.filter(b => b.visibility === 'public' && b.active !== false);
 
@@ -72,6 +72,7 @@ fs.writeFileSync(bd + '/index.html', page({
 const HT = `${S.brand.name} | Beats e instrumentales: Trap, Detroit y Type Beats`;
 const HD = `Beats de ${S.brand.name}: trap latino, Detroit trap y YN Jay type beats. Escucha y compra tu licencia online.`;
 let home = fs.readFileSync(R + '/index.html', 'utf8')
+  .replace(/data-build="[^"]*"/, `data-build="${BUILD}"`)
   .replace(/<title>.*?<\/title>/, `<title>${esc(HT)}</title>`)
   .replace(/(<meta (?:name|property)="(?:og:|twitter:)?title" content=")[^"]*/g, `$1${esc(HT)}`)
   .replace(/(<meta (?:name|property)="(?:og:|twitter:)?description" content=")[^"]*/g, `$1${esc(HD)}`)

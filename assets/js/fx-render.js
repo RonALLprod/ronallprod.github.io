@@ -341,7 +341,7 @@ void main(){
     { sel: '.nav .ind.on', mode: 1, color: [0.9, 0.88, 0.84], gain: 0.12, react: 'ui', chrome: true },
     { sel: '.brand img', mode: 0, gain: 0.65, react: 'ui', chrome: true }
   ];
-  const MAXITEMS = 128;
+  const MAXITEMS = Q.tier.name === 'low' ? 52 : Q.tier.name === 'mid' ? 88 : 128;
   const srgb2lin = v => Math.pow(v / 255, 2.2);
   const parseRGB = s => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const scratch = D.createElement('canvas'), tcanvas = D.createElement('canvas');
@@ -380,7 +380,7 @@ void main(){
       // de cada letra animada. El resto del texto conserva una caché más amplia.
       const follow = !!it.r.follow;
       const tnow = performance.now();
-      if (follow) { if (it.tex && it.key && this.snap <= 0 && tnow - (it.tb || 0) < 34) return it.tex; it.tb = tnow; }   // el título se hornea a ~30 Hz, no a cada frame del monitor
+      if (follow) { const interval = Q.tier.name === 'low' ? 62 : Q.tier.name === 'mid' ? 48 : 40; if (it.tex && it.key && this.snap <= 0 && tnow - (it.tb || 0) < interval) return it.tex; it.tb = tnow; }   // el título se hornea a cadencia adaptativa, separada del refresco del monitor
       else if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % 6) return it.tex;
       const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
       if (w < 4 || h < 4) return null;
