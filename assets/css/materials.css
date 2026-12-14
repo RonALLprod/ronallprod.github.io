@@ -31,7 +31,7 @@ html body .grid:not(.list) .bc-b{
 }
 
 /* Controles pequeños: una impresión material, no un bloque de ruido. */
-html body :is(.ib,.chip:not(.on),.license-launch,.window-close,.btn:not(.fill)){
+html body :is(.ib,.chip:not(.on),.license-launch,.window-close,.btn:not(.fill),.priv){
   background-image:
     linear-gradient(145deg,rgba(255,255,255,.06),rgba(0,0,0,.16)),
     var(--rp-plastic)!important;
@@ -40,7 +40,7 @@ html body :is(.ib,.chip:not(.on),.license-launch,.window-close,.btn:not(.fill)){
   background-repeat:no-repeat,repeat!important;
   background-blend-mode:normal,soft-light!important;
 }
-html body :is(.chip.on,.nav button.on){
+html body .chip.on{
   background-image:
     linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.84)),
     var(--rp-halftone)!important;
@@ -62,7 +62,7 @@ html.lq body .license-layer .license-window{
   background-size:auto,740px 740px,auto 100%!important;
   background-position:center,22% 36%,right center!important;
   background-repeat:no-repeat,repeat,no-repeat!important;
-  background-blend-mode:normal,soft-light,soft-light!important;
+  background-blend-mode:normal,soft-light,screen!important;
 }
 
 /* Reaprovecha el pseudo-elemento solo para el barrido cromado de apertura. */

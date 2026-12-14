@@ -287,17 +287,17 @@
       animate(mark, [
         { opacity: 0, transform: 'translate3d(0,12px,0) scale(.985)' },
         { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }
-      ], { duration: 460, delay: Math.round(CFG.cover * 0.34), easing: OUT }, animations);
+      ], { duration: 460, delay: Math.round(CFG.cover * 0.72), easing: OUT }, animations);
 
       animate(logo, [
         { opacity: 0, transform: 'scale(1.09)' },
         { opacity: 0.96, transform: 'scale(1)' }
-      ], { duration: 500, delay: Math.round(CFG.cover * 0.42), easing: OUT }, animations);
+      ], { duration: 500, delay: Math.round(CFG.cover * 0.76), easing: OUT }, animations);
 
       animate(frog, [
         { opacity: 0, transform: 'translate3d(0,7px,0)' },
         { opacity: 0.72, transform: 'translate3d(0,0,0)' }
-      ], { duration: 360, delay: Math.round(CFG.cover * 0.5), easing: OUT }, animations);
+      ], { duration: 360, delay: Math.round(CFG.cover * 0.8), easing: OUT }, animations);
 
       Array.from(nameEl.children).forEach((letter, index) => {
         animate(letter, [
@@ -305,7 +305,7 @@
           { opacity: 1, transform: 'translate3d(0,0,0)' }
         ], {
           duration: 390,
-          delay: Math.round(CFG.cover * 0.52) + index * 9,
+          delay: Math.round(CFG.cover * 0.84) + index * 8,
           easing: OUT
         }, animations);
       });
@@ -313,7 +313,7 @@
       animate(subEl, [
         { opacity: 0, transform: 'translateY(5px)' },
         { opacity: 0.72, transform: 'translateY(0)' }
-      ], { duration: 360, delay: Math.round(CFG.cover * 0.67), easing: OUT }, animations);
+      ], { duration: 360, delay: Math.round(CFG.cover * 0.9), easing: OUT }, animations);
 
       if (cover) {
         await Promise.race([finished(cover), wait(CFG.cover + 380)]);
@@ -362,7 +362,15 @@
       }
     } catch (error) {
       console.warn('[RONALL curtain] transition fallback:', error);
-      if (!swapped) await applySwap(queued || activeTask);
+      if (!swapped) {
+        if (queued) {
+          activeTask = queued;
+          queued = null;
+          setMark(activeTask.info, true);
+        }
+        await applySwap(activeTask);
+        swapped = true;
+      }
     } finally {
       cleanup();
       const next = queued;
