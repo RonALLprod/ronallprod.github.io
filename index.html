@@ -1049,10 +1049,25 @@ $('#f-q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() 
 $('#f-clr').onclick = () => setQ('', true);
 $('#f-sort').onchange = e => { st.sort = e.target.value; draw(); };
 $('#seg').onclick = e => { const b = e.target.closest('[data-view]'); if (!b) return; st.view = b.dataset.view; LS.set('ron_view', st.view); draw(); };
+function playBeatCard(b) {
+  if (!b) return null;
+  const changed = !cur || cur.id !== b.id;
+  if (changed && curtainOK()) {
+    CURT.play(beatInfo(b), () => {
+      const ready = select(b, { noHash: true, behind: true });
+      P.play(b, view.length ? view : beats);
+      return ready;
+    });
+    return 'curtain';
+  }
+  select(b, { noHash: true });
+  P.play(b, view.length ? view : beats);
+  return null;
+}
 const onCard = e => {
   if (e.target.closest('[data-reset]')) { st.g = ''; setQ(''); return; }
   const c = e.target.closest('.bc'); if (!c) return; const b = beats.find(x => x.id === c.dataset.id); if (!b) return;
-  if (e.target.closest('[data-pl]')) { select(b, { noHash: true }); P.play(b, view.length ? view : beats); }
+  if (e.target.closest('[data-pl]')) playBeatCard(b);
   else goBeat(b, true);
 };
 [grid, more].forEach(g => {
