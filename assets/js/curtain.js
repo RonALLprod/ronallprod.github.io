@@ -28,6 +28,44 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const finished = animation => animation.finished.catch(() => {});
   const imageCache = new Map();
+  const mediaCache = new Map();
+
+  function preloadMedia(source) {
+    const url = String(source || '').trim();
+    if (!url) return Promise.resolve();
+    if (mediaCache.has(url)) return mediaCache.get(url);
+
+    const promise = new Promise(resolve => {
+      const image = new Image();
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        resolve(image);
+      };
+      image.decoding = 'async';
+      image.onload = finish;
+      image.onerror = finish;
+      image.src = url;
+      if (image.complete) finish();
+      if (typeof image.decode === 'function') image.decode().then(finish, finish);
+    });
+
+    mediaCache.set(url, promise);
+    return promise;
+  }
+
+  function makeTask(info, swap) {
+    const payload = info || {};
+    return {
+      info: payload,
+      swap,
+      mediaReady: Promise.all([
+        preloadMedia(payload.cover),
+        preloadMedia(payload.thumb)
+      ])
+    };
+  }
 
   function preload(file) {
     if (imageCache.has(file)) return imageCache.get(file);
@@ -204,7 +242,7 @@
   }
 
   async function play(info, swap) {
-    const task = { info: info || {}, swap };
+    const task = makeTask(info, swap);
 
     if (!D.body || !window.Element || !Element.prototype.animate ||
         D.hidden || root.classList.contains('rm') ||
@@ -328,6 +366,8 @@
           queued = null;
           setMark(activeTask.info, true);
         }
+
+        await Promise.race([activeTask.mediaReady, wait(340)]);
 
         if (!swapped || attempt > 0) {
           await applySwap(activeTask);
