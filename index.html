@@ -1078,6 +1078,13 @@ function select(b, o = {}) {
   cur = b;
   if (changed) {
     U.letters($('#ttl'), b.name);
+    { // cambio limpio: el brillo del postprocesado se apaga mientras todo cambia y vuelve cuando ya está quieto
+      const fg = D.getElementById('fx-glow');
+      if (fg && fg.animate && window.__sel1) {
+        const from = getComputedStyle(fg).opacity;
+        if (fg._sw) fg._sw.cancel();
+        fg._sw = fg.animate([{ opacity: from }, { opacity: 0, offset: .08 }, { opacity: 0, offset: .65 }, { opacity: 1 }], { duration: 2200, easing: 'ease-in-out' });
+      } }
     im.alt = 'Portada de ' + b.name;
     { const src = b.cover || b.thumb, pre = new Image(); pre.src = src;
       const put = () => {
