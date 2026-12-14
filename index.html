@@ -12,7 +12,7 @@
 <script>window.__FXV="FX10"</script>
 <script src="assets/js/fx-core.js?v=G24"></script>
 
-<script defer src="assets/js/fx-motion.js?v=G26"></script><script defer src="assets/js/fx-audio.js?v=G24"></script><script defer src="assets/js/fx-render.js?v=G27"></script>
+<script defer src="assets/js/fx-motion.js?v=G27"></script><script defer src="assets/js/fx-audio.js?v=G24"></script><script defer src="assets/js/fx-render.js?v=G28"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 20 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
@@ -404,10 +404,10 @@ window.RON={S,$,$$,esc,money,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waR
   const fxCover = u => { if (!fxOn() || !u) return; const a = absUrl(u); if (window.FX.scene) window.FX.scene.setCover(a); else window.__fxCover = a; };
   function bake(img) {
     const N = 128, c = D.createElement('canvas'); c.width = c.height = N;
-    const x = c.getContext('2d'); try { x.filter = 'blur(5px)'; } catch (e) {}
+    const x = c.getContext('2d', { willReadFrequently: true }); try { x.filter = 'blur(5px)'; } catch (e) {}
     x.drawImage(img, -12, -12, N + 24, N + 24); x.filter = 'none';
     const d = x.getImageData(0, 0, N, N), p = d.data, glow = D.createElement('canvas'); glow.width = glow.height = N;
-    const gx = glow.getContext('2d'), gd = gx.createImageData(N, N), q = gd.data;
+    const gx = glow.getContext('2d', { willReadFrequently: true }), gd = gx.createImageData(N, N), q = gd.data;
     for (let i = 0; i < p.length; i += 4) {
       const y0 = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11;
       const y = Math.max(0, Math.min(255, (y0 - 100) * 1.5 + 100));
@@ -417,8 +417,12 @@ window.RON={S,$,$$,esc,money,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waR
     x.putImageData(d, 0, 0); gx.putImageData(gd, 0, 0);
     return { bg: c.toDataURL('image/jpeg', .82), glow: glow.toDataURL('image/jpeg', .8) };
   }
+  let lastScene = '';
+  try { new MutationObserver(() => { if (root.classList.contains('fx-off') && lastScene) { const u = lastScene; lastScene = ''; scene(u); } }).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
   function scene(url) {
     fxCover(url);
+    // con el motor WebGL activo el fondo CSS está oculto: hornearlo (getImageData + toDataURL) congelaba el hilo justo al cambiar de beat
+    if (window.FX && FX.wanted && !root.classList.contains('fx-off')) { lastScene = url; return; }
     const bg = $$('.bgc'); if (bg.length < 2 || !url) return;
     const my = ++sceneSeq, i = new Image(), abs = absUrl(url);
     i.onload = () => {
@@ -1071,20 +1075,14 @@ const paintBuy = k => {
   refresh(k);
 };
 const renderLics = () => { lui = R.licUI(cur, $('#lics'), paintBuy); };
-let selScene = false, fzT = 0, swT = 0;
+let selScene = false, fzT = 0, swT = 0, bswT = 0;
 function select(b, o = {}) {
   if (!b) return;
   const changed = !cur || cur.id !== b.id;
   cur = b;
   if (changed) {
     U.letters($('#ttl'), b.name);
-    { // cambio limpio: el brillo del postprocesado se apaga mientras todo cambia y vuelve cuando ya está quieto
-      const fg = D.getElementById('fx-glow');
-      if (fg && fg.animate && window.__sel1) {
-        const from = getComputedStyle(fg).opacity;
-        if (fg._sw) fg._sw.cancel();
-        fg._sw = fg.animate([{ opacity: from }, { opacity: 0, offset: .07 }, { opacity: 0, offset: .58 }, { opacity: 1 }], { duration: 1800, easing: 'ease-in-out' });
-      } }
+    clearTimeout(bswT); root.classList.add('bsw'); bswT = setTimeout(() => root.classList.remove('bsw'), 1100);   // el glow sigue la opacidad real de lo que cambia, cada frame
     im.alt = 'Portada de ' + b.name;
     { const src = b.cover || b.thumb, pre = new Image(); pre.src = src;
       const put = () => {
@@ -1098,7 +1096,7 @@ function select(b, o = {}) {
         setTimeout(() => old.remove(), 900);
       };
       if (im.getAttribute('src') && pre.decode) pre.decode().then(put, put); else put(); }
-    if (selScene) setTimeout(() => { if (cur && cur.id === b.id) U.scene(b.thumb || b.cover); }, 200); else { selScene = true; U.scene(b.thumb || b.cover); }
+    if (selScene) setTimeout(() => { if (cur && cur.id === b.id) U.scene(b.thumb || b.cover); }, 60); else { selScene = true; U.scene(b.thumb || b.cover); }
     const swapInfo = () => {
       $('#ty').textContent = b.type || b.genre || 'Instrumental';
       $('#meta').innerHTML = [b.genre, b.bpm && b.bpm + ' BPM', b.key, b.duration && R.fmt(b.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');

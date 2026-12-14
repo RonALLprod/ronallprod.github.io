@@ -52,10 +52,10 @@
   const fxCover = u => { if (!fxOn() || !u) return; const a = absUrl(u); if (window.FX.scene) window.FX.scene.setCover(a); else window.__fxCover = a; };
   function bake(img) {
     const N = 128, c = D.createElement('canvas'); c.width = c.height = N;
-    const x = c.getContext('2d'); try { x.filter = 'blur(5px)'; } catch (e) {}
+    const x = c.getContext('2d', { willReadFrequently: true }); try { x.filter = 'blur(5px)'; } catch (e) {}
     x.drawImage(img, -12, -12, N + 24, N + 24); x.filter = 'none';
     const d = x.getImageData(0, 0, N, N), p = d.data, glow = D.createElement('canvas'); glow.width = glow.height = N;
-    const gx = glow.getContext('2d'), gd = gx.createImageData(N, N), q = gd.data;
+    const gx = glow.getContext('2d', { willReadFrequently: true }), gd = gx.createImageData(N, N), q = gd.data;
     for (let i = 0; i < p.length; i += 4) {
       const y0 = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11;
       const y = Math.max(0, Math.min(255, (y0 - 100) * 1.5 + 100));
@@ -65,8 +65,12 @@
     x.putImageData(d, 0, 0); gx.putImageData(gd, 0, 0);
     return { bg: c.toDataURL('image/jpeg', .82), glow: glow.toDataURL('image/jpeg', .8) };
   }
+  let lastScene = '';
+  try { new MutationObserver(() => { if (root.classList.contains('fx-off') && lastScene) { const u = lastScene; lastScene = ''; scene(u); } }).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
   function scene(url) {
     fxCover(url);
+    // con el motor WebGL activo el fondo CSS está oculto: hornearlo (getImageData + toDataURL) congelaba el hilo justo al cambiar de beat
+    if (window.FX && FX.wanted && !root.classList.contains('fx-off')) { lastScene = url; return; }
     const bg = $$('.bgc'); if (bg.length < 2 || !url) return;
     const my = ++sceneSeq, i = new Image(), abs = absUrl(url);
     i.onload = () => {

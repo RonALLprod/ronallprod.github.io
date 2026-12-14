@@ -490,10 +490,10 @@ void main(){
           let it = this.items.get(k);
           if (!it) {
             if (this.items.size >= MAXITEMS) return;
-            it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: v,
+            it = { el, r, a: 0, tex: null, key: '', seed: Math.random() * 10, view: v, hero: !!el.closest('.hero,#lics,#ldet'),
               ch: !!el.closest('.rail,.dock,.mini,.nav,.cartb,.brand') };
             this.items.set(k, it);
-          } else { if (force) it.key = ''; it.el = el; it.r = r; it.view = v; it.ch = !!el.closest('.rail,.dock,.mini,.nav,.cartb,.brand'); it.rect = null; it.op = undefined; }
+          } else { if (force) it.key = ''; it.el = el; it.r = r; it.view = v; it.hero = !!el.closest('.hero,#lics,#ldet'); it.ch = !!el.closest('.rail,.dock,.mini,.nav,.cartb,.brand'); it.rect = null; it.op = undefined; }
         });
       });
       // Se eliminan nodos que dejaron de coincidir con alguna regla.
@@ -533,8 +533,8 @@ void main(){
       const dt = S.dt;
       // el glow se retira rápido al empezar un cambio de sección y vuelve despacio cuando la nueva ya se asentó: nunca queda superpuesto
       if (!(this.tick % 3)) { this._trans = root.classList.contains('vt') || !!D.querySelector('.view.leave'); this._modal = D.querySelector('.license-layer:not([hidden]),.drawer.on'); }
-      const trans = !!this._trans;
-      this.gm += ((trans ? 0 : 1) - this.gm) * (1 - Math.exp(-dt * (trans ? 18 : 2.6)));
+      const trans = !!this._trans, bsw = root.classList.contains('bsw');
+      this.gm += ((trans ? 0 : 1) - this.gm) * (1 - Math.exp(-dt * (trans ? 18 : 5)));
       const modal = this._modal || null;
       const zi = modal ? 240 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
       if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 4; this.scan(true); }
@@ -554,7 +554,7 @@ void main(){
             it.rect = rect; it.off = !rect;
           } else rect = it.rect;
         }
-        if (rect && (modal || it.op === undefined || this.snap > 0 || (it.view && it.view.classList.contains('enter')) || ((this.tick + it.seed * 5) | 0) % 12 === 0)) {
+        if (rect && (modal || it.op === undefined || this.snap > 0 || (it.view && it.view.classList.contains('enter')) || (bsw && it.hero) || ((this.tick + it.seed * 5) | 0) % 12 === 0)) {
           // el glow sigue la opacidad REAL del elemento (producto de la de sus ancestros): no brilla antes de que aparezca
           let o = 1, n = el, d = 0;
           while (n && n !== D.body && d++ < 7) {
