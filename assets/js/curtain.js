@@ -1,193 +1,241 @@
-/* RONALL PROD · telón texturizado */
+/* RONALL PROD · transición cinematográfica de beat */
 (() => {
   'use strict';
-  const D = document, root = D.documentElement;
+
+  const D = document;
+  const root = D.documentElement;
   const BASE = (root.dataset.root || '') + 'assets/img/brand/';
-  const ASSETS = {
+  const ASSETS = Object.freeze({
     plastic: 'tex-plastic.webp',
     chains: 'tex-chains.webp',
     halftone: 'tex-halftone.webp',
     scratches: 'tex-scratch.webp',
+    streaks: 'tex-streaks.webp',
     logo: 'logo-chrome.webp',
     frog: 'frog-line.webp'
-  };
-  const OS_REDUCED = (() => {
+  });
+
+  const REDUCED = (() => {
     try { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
-    catch (e) { return false; }
+    catch (error) { return false; }
   })();
-  const CFG = Object.freeze(OS_REDUCED
-    ? { slats: 5, close: 230, stagger: 12, hold: 120, open: 250 }
-    : { slats: 5, close: 390, stagger: 28, hold: 250, open: 430 });
-  const IN = 'cubic-bezier(.70,0,.20,1)';
+  const CFG = Object.freeze(REDUCED
+    ? { cover: 360, hold: 90, open: 380, swapLimit: 650 }
+    : { cover: 640, hold: 210, open: 590, swapLimit: 1100 });
+
+  const SWEEP = 'cubic-bezier(.78,0,.16,1)';
   const OUT = 'cubic-bezier(.16,1,.3,1)';
-  const OPEN = 'cubic-bezier(.65,0,.25,1)';
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const finished = animation => animation.finished.catch(() => {});
-  const cache = new Map();
+  const imageCache = new Map();
 
   function preload(file) {
-    if (cache.has(file)) return cache.get(file);
+    if (imageCache.has(file)) return imageCache.get(file);
     const promise = new Promise(resolve => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = img.onerror = () => resolve(img);
-      img.src = BASE + file;
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = image.onerror = () => resolve(image);
+      image.src = BASE + file;
     });
-    cache.set(file, promise);
+    imageCache.set(file, promise);
     return promise;
   }
 
-  let el = null, stage = null, slats = [], bgEl = null, scEl = null, lines = [];
-  let frog = null, logo = null, nameEl = null, subEl = null;
-  let busy = false, queued = null;
+  function node(tag, className, parent) {
+    const element = D.createElement(tag);
+    if (className) element.className = className;
+    if (parent) parent.appendChild(element);
+    return element;
+  }
+
+  let el = null;
+  let sheet = null;
+  let chain = null;
+  let scratches = null;
+  let halftone = null;
+  let shimmer = null;
+  let flash = null;
+  let mark = null;
+  let logo = null;
+  let frog = null;
+  let nameEl = null;
+  let subEl = null;
+  let busy = false;
+  let queued = null;
 
   function build() {
     if (el) return;
-    el = D.createElement('div');
+
+    el = node('div');
     el.id = 'curtain';
     el.setAttribute('aria-hidden', 'true');
 
-    const wrap = D.createElement('div');
-    wrap.className = 'cu-st';
-    for (let i = 0; i < CFG.slats; i++) {
-      const slat = D.createElement('i');
-      slat.className = 'cu-s';
-      slat.style.setProperty('--x', ((i / (CFG.slats - 1)) * 100).toFixed(3) + '%');
-      wrap.appendChild(slat);
-    }
+    sheet = node('div', 'cu-sheet', el);
+    const body = node('div', 'cu-body', sheet);
 
-    bgEl = D.createElement('div');
-    bgEl.className = 'cu-bg';
-    scEl = D.createElement('div');
-    scEl.className = 'cu-sc';
+    node('i', 'cu-base', body);
+    chain = node('i', 'cu-chain', body);
+    scratches = node('i', 'cu-scratch', body);
+    halftone = node('i', 'cu-halftone', body);
+    node('i', 'cu-streaks', body);
+    shimmer = node('i', 'cu-shimmer', body);
+    node('i', 'cu-rim cu-rim-left', body);
+    node('i', 'cu-rim cu-rim-right', body);
+    node('i', 'cu-topline', body);
+    node('i', 'cu-bottomline', body);
+    flash = node('i', 'cu-flash', body);
 
-    el.append(wrap, bgEl, scEl);
-
-    for (let i = 0; i < 2; i++) {
-      const line = D.createElement('i');
-      line.className = 'cu-ln';
-      el.appendChild(line);
-      lines.push(line);
-    }
-
-    const mark = D.createElement('div');
-    mark.className = 'cu-mark';
-
-    frog = D.createElement('img');
-    frog.className = 'cu-frog';
+    mark = node('div', 'cu-mark', el);
+    frog = node('img', 'cu-frog', mark);
     frog.alt = '';
     frog.decoding = 'async';
-
-    logo = D.createElement('img');
-    logo.className = 'cu-logo';
+    logo = node('img', 'cu-logo', mark);
     logo.alt = '';
     logo.decoding = 'async';
-
-    nameEl = D.createElement('b');
-    nameEl.className = 'cu-name';
-
-    subEl = D.createElement('small');
-    subEl.className = 'cu-sub';
-
-    mark.append(frog, logo, nameEl, subEl);
-    el.appendChild(mark);
-    D.body.appendChild(el);
-
-    stage = wrap;
-    slats = Array.from(wrap.querySelectorAll('.cu-s'));
+    nameEl = node('b', 'cu-name', mark);
+    subEl = node('small', 'cu-sub', mark);
 
     frog.src = BASE + ASSETS.frog;
     logo.src = BASE + ASSETS.logo;
+    D.body.appendChild(el);
+  }
 
-    el.style.setProperty('--tx', 'url("' + BASE + ASSETS.plastic + '")');
-    el.style.setProperty('--chain', 'url("' + BASE + ASSETS.chains + '")');
-    el.style.setProperty('--half', 'url("' + BASE + ASSETS.halftone + '")');
-    el.style.setProperty('--scr', 'url("' + BASE + ASSETS.scratches + '")');
+  function isVisible(element) {
+    if (!element) return false;
+    const style = getComputedStyle(element);
+    return style.display !== 'none' && style.visibility !== 'hidden';
   }
 
   function measure() {
     if (!el) return;
-    const vw = innerWidth, vh = innerHeight;
-    let left = 0, top = 0, bottom = vh;
+    const vw = innerWidth;
+    const vh = innerHeight;
+    let left = 0;
+    let top = 0;
+    let bottom = vh;
 
     const rail = D.querySelector('.rail');
-    if (rail) {
-      const r = rail.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0 && getComputedStyle(rail).display !== 'none') {
-        if (r.height > vh * 0.5 && r.width < vw * 0.5) left = Math.round(r.right);
-        else if (r.top < vh * 0.3) top = Math.round(r.bottom);
+    if (rail && isVisible(rail)) {
+      const rect = rail.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        if (rect.height > vh * 0.5 && rect.width < vw * 0.5) {
+          left = Math.max(0, Math.round(rect.right));
+        } else if (rect.top < vh * 0.3) {
+          top = Math.max(0, Math.round(rect.bottom));
+        }
       }
     }
 
-    for (const node of [D.querySelector('.mini'), D.getElementById('dock')]) {
-      if (!node) continue;
-      const r = node.getBoundingClientRect();
-      if (r.height > 0 && r.top > vh * 0.4 && r.bottom > 0 &&
-          getComputedStyle(node).display !== 'none') {
-        bottom = Math.min(bottom, Math.round(r.top));
+    for (const element of [D.querySelector('.mini'), D.getElementById('dock')]) {
+      if (!element || !isVisible(element)) continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.height > 0 && rect.top > vh * 0.4 && rect.bottom > 0) {
+        bottom = Math.min(bottom, Math.round(rect.top));
       }
+    }
+
+    if (bottom - top < Math.min(100, vh * 0.25)) {
+      top = 0;
+      bottom = vh;
+      left = 0;
     }
 
     el.style.left = left + 'px';
     el.style.top = top + 'px';
     el.style.right = '0px';
     el.style.bottom = Math.max(0, vh - bottom) + 'px';
+    el.style.setProperty('--slant', Math.max(34, Math.round((bottom - top) * 0.105)) + 'px');
   }
 
-  function setMark(info, alreadyCovered) {
+  function setMark(info, visible) {
     const title = String(info && info.name || '').trim().toUpperCase();
     nameEl.textContent = '';
-    for (const char of title) {
-      const span = D.createElement('span');
-      span.textContent = char === ' ' ? '\u00a0' : char;
-      if (alreadyCovered) span.style.opacity = '1';
-      nameEl.appendChild(span);
+
+    for (const character of Array.from(title)) {
+      const letter = node('span', '', nameEl);
+      letter.textContent = character === ' ' ? '\u00a0' : character;
+      if (visible) letter.style.opacity = '1';
     }
-    nameEl.classList.toggle('long', title.length > 22);
+
+    nameEl.classList.toggle('long', title.length > 23);
     subEl.textContent = String(info && info.sub || '').trim();
   }
 
-  async function play(info, swap) {
-    if (busy) {
-      queued = { info, swap };
+  function animate(nodeElement, keyframes, options, animations) {
+    if (!nodeElement || typeof nodeElement.animate !== 'function') return null;
+    const animation = nodeElement.animate(
+      keyframes,
+      Object.assign({ fill: 'both' }, options)
+    );
+    animations.push(animation);
+    return animation;
+  }
+
+  async function applySwap(task) {
+    if (!task || typeof task.swap !== 'function') return;
+    let result;
+    try {
+      result = task.swap();
+    } catch (error) {
+      console.warn('[RONALL curtain] content swap:', error);
       return;
     }
+
+    if (result && typeof result.then === 'function') {
+      await Promise.race([
+        Promise.resolve(result).catch(error => {
+          console.warn('[RONALL curtain] content ready:', error);
+        }),
+        wait(CFG.swapLimit)
+      ]);
+    }
+  }
+
+  function directSwap(swap) {
+    if (typeof swap !== 'function') return;
+    try {
+      const result = swap();
+      if (result && typeof result.catch === 'function') {
+        result.catch(error => console.warn('[RONALL curtain] direct swap:', error));
+      }
+    } catch (error) {
+      console.warn('[RONALL curtain] direct swap:', error);
+    }
+  }
+
+  async function play(info, swap) {
+    const task = { info: info || {}, swap };
+
+    if (!D.body || !window.Element || !Element.prototype.animate ||
+        D.hidden || root.classList.contains('rm') ||
+        (window.FX && window.FX.reduce)) {
+      directSwap(swap);
+      return;
+    }
+
+    if (busy) {
+      queued = task;
+      return;
+    }
+
     busy = true;
-
     const animations = [];
-    let swapped = false, cleaned = false;
-
-    const animate = (node, frames, options) => {
-      const animation = node.animate(frames, Object.assign({ fill: 'both' }, options));
-      animations.push(animation);
-      return animation;
-    };
-
-    const applySwap = async fn => {
-      if (swapped) return;
-      swapped = true;
-      if (typeof fn !== 'function') return;
-      let result;
-      try { result = fn(); }
-      catch (error) {
-        console.warn('[RONALL curtain] content swap:', error);
-        return;
-      }
-      if (result && typeof result.then === 'function') {
-        await Promise.race([
-          result.catch(error => console.warn('[RONALL curtain] content ready:', error)),
-          wait(1100)
-        ]);
-      }
-    };
+    let swapped = false;
+    let cleaned = false;
+    let activeTask = task;
 
     const cleanup = () => {
       if (cleaned) return;
       cleaned = true;
+
       for (const animation of animations) {
-        try { animation.cancel(); } catch (e) {}
+        try { animation.cancel(); } catch (error) {}
       }
-      if (el) el.classList.remove('on');
+
+      if (el) {
+        el.classList.remove('on');
+        el.setAttribute('aria-hidden', 'true');
+      }
       root.classList.remove('cu-run');
       busy = false;
     };
@@ -195,144 +243,151 @@
     try {
       build();
       measure();
-      setMark(info, false);
+      setMark(activeTask.info, false);
+
       el.classList.add('on');
+      el.setAttribute('aria-hidden', 'false');
       root.classList.add('cu-run');
 
-      // Use one continuous material across all five panels; the CSS maps each slat to its slice.
       Object.values(ASSETS).forEach(preload);
-      const top = 'translate3d(0,-101%,0)';
-      const closed = 'translate3d(0,0,0)';
-      const bottom = 'translate3d(0,101%,0)';
-      const n = slats.length;
 
-      const closeAnims = slats.map((slat, i) =>
-        animate(slat, [{ transform: top }, { transform: closed }], {
-          duration: CFG.close,
-          delay: i * CFG.stagger,
-          easing: IN
-        })
-      );
+      const cover = animate(sheet, [
+        { transform: 'translate3d(108%,0,0)' },
+        { transform: 'translate3d(0,0,0)' }
+      ], { duration: CFG.cover, easing: SWEEP }, animations);
 
-      animate(bgEl, [
-        { opacity: 0, transform: 'scale(1.06)' },
-        { opacity: 0.34, transform: 'scale(1)' }
-      ], { duration: 760, delay: 130, easing: OUT });
+      const motionDuration = CFG.cover + CFG.swapLimit + CFG.hold + CFG.open + 180;
+      animate(chain, [
+        { transform: 'translate3d(8%,0,0) scale(1.035)' },
+        { transform: 'translate3d(-7%,0,0) scale(1.035)' }
+      ], { duration: motionDuration, easing: 'linear' }, animations);
 
-      animate(scEl, [
-        { opacity: 0, transform: 'translate3d(0,0,0)' },
-        { opacity: 0.14, transform: 'translate3d(-8px,4px,0)' }
-      ], { duration: 900, delay: 100, easing: 'linear' });
+      animate(scratches, [
+        { transform: 'translate3d(-2%,0,0)' },
+        { transform: 'translate3d(4%,0,0)' }
+      ], { duration: motionDuration, easing: 'linear' }, animations);
 
-      lines.forEach((line, i) => animate(line, [
-        { opacity: 0, transform: 'translate3d(105%,0,0)' },
-        { opacity: 0.52, offset: 0.24 },
-        { opacity: 0, transform: 'translate3d(-105%,0,0)' }
-      ], {
-        duration: 540,
-        delay: 180 + i * 110,
-        easing: 'cubic-bezier(.3,0,.1,1)'
-      }));
+      animate(halftone, [
+        { transform: 'translate3d(3%,0,0)' },
+        { transform: 'translate3d(-4%,0,0)' }
+      ], { duration: motionDuration, easing: 'linear' }, animations);
+
+      animate(shimmer, [
+        { transform: 'translate3d(-125%,0,0) skewX(-18deg)', opacity: 0 },
+        { opacity: 1, offset: 0.48 },
+        { transform: 'translate3d(125%,0,0) skewX(-18deg)', opacity: 0 }
+      ], { duration: CFG.cover + CFG.open, delay: 80, easing: 'cubic-bezier(.2,0,.2,1)' }, animations);
+
+      animate(flash, [
+        { opacity: 0 },
+        { opacity: 0.23, offset: 0.45 },
+        { opacity: 0 }
+      ], { duration: 250, delay: Math.max(0, CFG.cover - 125), easing: 'ease-out' }, animations);
+
+      animate(mark, [
+        { opacity: 0, transform: 'translate3d(0,12px,0) scale(.985)' },
+        { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }
+      ], { duration: 460, delay: Math.round(CFG.cover * 0.34), easing: OUT }, animations);
 
       animate(logo, [
-        { opacity: 0, transform: 'scale(1.08)' },
-        { opacity: 1, transform: 'scale(1)' }
-      ], { duration: 520, delay: 230, easing: OUT });
+        { opacity: 0, transform: 'scale(1.09)' },
+        { opacity: 0.96, transform: 'scale(1)' }
+      ], { duration: 500, delay: Math.round(CFG.cover * 0.42), easing: OUT }, animations);
 
       animate(frog, [
-        { opacity: 0, transform: 'translate3d(0,8px,0)' },
-        { opacity: 0.68, transform: 'translate3d(0,0,0)' }
-      ], { duration: 430, delay: 300, easing: OUT });
+        { opacity: 0, transform: 'translate3d(0,7px,0)' },
+        { opacity: 0.72, transform: 'translate3d(0,0,0)' }
+      ], { duration: 360, delay: Math.round(CFG.cover * 0.5), easing: OUT }, animations);
 
-      [...nameEl.children].forEach((span, i) => animate(span, [
-        { opacity: 0, transform: 'translate3d(0,.35em,0)' },
-        { opacity: 1, transform: 'translate3d(0,0,0)' }
-      ], { duration: 390, delay: 350 + i * 15, easing: OUT }));
-
-      animate(subEl, [{ opacity: 0 }, { opacity: 0.66 }], {
-        duration: 340,
-        delay: 500,
-        easing: OUT
+      Array.from(nameEl.children).forEach((letter, index) => {
+        animate(letter, [
+          { opacity: 0, transform: 'translate3d(0,.38em,0)' },
+          { opacity: 1, transform: 'translate3d(0,0,0)' }
+        ], {
+          duration: 390,
+          delay: Math.round(CFG.cover * 0.52) + index * 9,
+          easing: OUT
+        }, animations);
       });
 
-      await Promise.race([
-        Promise.all(closeAnims.map(finished)),
-        wait(CFG.close + CFG.stagger * (n - 1) + 700)
-      ]);
+      animate(subEl, [
+        { opacity: 0, transform: 'translateY(5px)' },
+        { opacity: 0.72, transform: 'translateY(0)' }
+      ], { duration: 360, delay: Math.round(CFG.cover * 0.67), easing: OUT }, animations);
 
-      if (queued) {
-        info = queued.info;
-        swap = queued.swap;
-        queued = null;
-        setMark(info, true);
+      if (cover) {
+        await Promise.race([finished(cover), wait(CFG.cover + 380)]);
+      } else {
+        await wait(CFG.cover);
       }
 
-      await applySwap(swap);
+      // El último clic recibido mientras cubre gana: el cambio ocurre oculto.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (queued) {
+          activeTask = queued;
+          queued = null;
+          setMark(activeTask.info, true);
+        }
+
+        if (!swapped || attempt > 0) {
+          await applySwap(activeTask);
+          swapped = true;
+        }
+
+        await wait(70);
+        if (!queued) break;
+      }
+
       await wait(CFG.hold);
 
-      root.classList.remove('cu-run');
-      const opening = [];
+      const opening = animate(sheet, [
+        { transform: 'translate3d(0,0,0)' },
+        { transform: 'translate3d(-108%,0,0)' }
+      ], { duration: CFG.open, easing: SWEEP }, animations);
 
-      opening.push(animate(logo, [
-        { opacity: 1, transform: 'scale(1)' },
-        { opacity: 0, transform: 'scale(.96)' }
-      ], { duration: 320, easing: 'cubic-bezier(.5,0,.8,.3)' }));
+      animate(mark, [
+        { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' },
+        { opacity: 0, transform: 'translate3d(-2%,0,0) scale(.985)' }
+      ], { duration: Math.round(CFG.open * 0.52), easing: 'cubic-bezier(.5,0,.85,.35)' }, animations);
 
-      opening.push(animate(frog, [
-        { opacity: 0.68 },
+      animate(flash, [
+        { opacity: 0.08 },
         { opacity: 0 }
-      ], { duration: 250 }));
+      ], { duration: 220, easing: 'ease-out' }, animations);
 
-      opening.push(animate(nameEl, [
-        { opacity: 1, transform: 'translate3d(0,0,0)' },
-        { opacity: 0, transform: 'translate3d(0,-8px,0)' }
-      ], { duration: 280 }));
-
-      opening.push(animate(subEl, [
-        { opacity: 0.66 },
-        { opacity: 0 }
-      ], { duration: 230 }));
-
-      opening.push(animate(bgEl, [
-        { opacity: 0.34 },
-        { opacity: 0 }
-      ], { duration: 400, delay: 40 }));
-
-      opening.push(animate(scEl, [
-        { opacity: 0.14 },
-        { opacity: 0 }
-      ], { duration: 400, delay: 40 }));
-
-      slats.forEach((slat, i) => opening.push(animate(slat, [
-        { transform: closed },
-        { transform: bottom }
-      ], {
-        duration: CFG.open,
-        delay: 70 + (n - 1 - i) * CFG.stagger,
-        easing: OPEN
-      })));
-
-      await Promise.race([
-        Promise.all(opening.map(finished)),
-        wait(CFG.open + CFG.stagger * (n - 1) + 700)
-      ]);
+      if (opening) {
+        await Promise.race([finished(opening), wait(CFG.open + 380)]);
+      } else {
+        await wait(CFG.open);
+      }
     } catch (error) {
       console.warn('[RONALL curtain] transition fallback:', error);
-      if (!swapped) await applySwap(swap);
+      if (!swapped) await applySwap(queued || activeTask);
     } finally {
       cleanup();
       const next = queued;
       queued = null;
-      if (next) void play(next.info, next.swap);
+      if (next) Promise.resolve().then(() => play(next.info, next.swap));
     }
   }
 
   function ok() {
-    return !!(D.body && Element.prototype.animate && !D.hidden &&
-      !root.classList.contains('rm') && !(window.FX && FX.reduce));
+    return !!(
+      D.body &&
+      window.Element &&
+      Element.prototype.animate &&
+      !D.hidden &&
+      !root.classList.contains('rm') &&
+      !(window.FX && window.FX.reduce)
+    );
   }
 
-  window.CURT = { play, ok, CFG, get busy() { return busy; } };
+  window.CURT = {
+    play,
+    ok,
+    CFG,
+    get busy() { return busy; }
+  };
 
   addEventListener('resize', () => {
     if (busy) measure();
@@ -342,11 +397,11 @@
     setTimeout(() => {
       try {
         if (navigator.connection && navigator.connection.saveData) return;
-      } catch (e) {}
+      } catch (error) {}
       Object.values(ASSETS).forEach(preload);
       try {
         if (D.fonts && D.fonts.load) D.fonts.load('400 32px Kosmos').catch(() => {});
-      } catch (e) {}
-    }, 650);
+      } catch (error) {}
+    }, 500);
   }, { once: true });
 })();

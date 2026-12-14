@@ -1,0 +1,154 @@
+/* RONALL PROD · sistema de materiales, textura estática y selectiva */
+:root{
+  --rp-plastic:url("../img/brand/tex-plastic.webp");
+  --rp-chains:url("../img/brand/tex-chains.webp");
+  --rp-halftone:url("../img/brand/tex-halftone.webp");
+  --rp-scratch:url("../img/brand/tex-scratch.webp");
+  --rp-streaks:url("../img/brand/tex-streaks.webp");
+}
+
+/* Rail, dock, reproductor y paneles flotantes: plástico negro prensado. */
+html body :is(.rail,.dock,.mini,.drawer,.nfp){
+  background-image:
+    linear-gradient(145deg,rgba(255,255,255,.045),rgba(0,0,0,.18) 46%,rgba(0,0,0,.32)),
+    var(--rp-plastic)!important;
+  background-size:auto,760px 760px!important;
+  background-position:center,22% 38%!important;
+  background-repeat:no-repeat,repeat!important;
+  background-blend-mode:normal,soft-light!important;
+}
+
+/* El catálogo mantiene la portada intacta: material solo en la ficha inferior. */
+html body .grid:not(.list) .bc-b{
+  background-image:
+    linear-gradient(180deg,rgba(5,5,6,.42),rgba(3,3,4,.91)),
+    var(--rp-plastic),
+    var(--rp-halftone)!important;
+  background-size:auto,620px 620px,auto 100%!important;
+  background-position:center,center,right center!important;
+  background-repeat:no-repeat,repeat,no-repeat!important;
+  background-blend-mode:normal,soft-light,soft-light!important;
+}
+
+/* Controles pequeños: una impresión material, no un bloque de ruido. */
+html body :is(.ib,.chip:not(.on),.license-launch,.window-close,.btn:not(.fill)){
+  background-image:
+    linear-gradient(145deg,rgba(255,255,255,.06),rgba(0,0,0,.16)),
+    var(--rp-plastic)!important;
+  background-size:auto,440px 440px!important;
+  background-position:center,center!important;
+  background-repeat:no-repeat,repeat!important;
+  background-blend-mode:normal,soft-light!important;
+}
+html body :is(.chip.on,.nav button.on){
+  background-image:
+    linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.84)),
+    var(--rp-halftone)!important;
+  background-size:auto,auto 100%!important;
+  background-position:center,right center!important;
+  background-repeat:no-repeat,no-repeat!important;
+  background-blend-mode:normal,multiply!important;
+}
+
+/* Panel de licencias: textura de marca en lugar de grano animado. */
+html body .license-layer .license-window,
+html.lq body .license-layer .license-window{
+  isolation:isolate;
+  background-color:rgba(14,14,17,.94)!important;
+  background-image:
+    linear-gradient(135deg,rgba(255,255,255,.045),rgba(0,0,0,.36) 48%,rgba(0,0,0,.58)),
+    var(--rp-plastic),
+    var(--rp-halftone)!important;
+  background-size:auto,740px 740px,auto 100%!important;
+  background-position:center,22% 36%,right center!important;
+  background-repeat:no-repeat,repeat,no-repeat!important;
+  background-blend-mode:normal,soft-light,soft-light!important;
+}
+
+/* Reaprovecha el pseudo-elemento solo para el barrido cromado de apertura. */
+html body .license-layer .license-window::before,
+html body .license-layer.is-open .license-window::before{
+  content:""!important;display:block!important;position:absolute!important;
+  z-index:3!important;top:0!important;left:-45%!important;right:auto!important;
+  bottom:auto!important;width:35%!important;height:1px!important;
+  border-radius:0!important;pointer-events:none!important;opacity:0!important;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.92),transparent)!important;
+  animation:none!important
+}
+html body .license-layer.is-open .license-window::before{
+  animation:window-scan .82s .12s var(--workspace-ease) both!important
+}
+
+/* Cabecera con vetas finas; el texto conserva contraste y aire. */
+html body .license-window-head{
+  background-image:
+    linear-gradient(110deg,rgba(255,255,255,.065),transparent 58%,rgba(255,255,255,.025)),
+    var(--rp-streaks),
+    var(--rp-plastic)!important;
+  background-size:auto,auto 145%,640px 640px!important;
+  background-position:center,left center,center!important;
+  background-repeat:no-repeat,repeat-x,repeat!important;
+  background-blend-mode:normal,soft-light,soft-light!important;
+}
+
+/* Filas: plástico con detalle de puntos a la derecha; selección con cadena oscura. */
+html body .license-layer .license-window .lic{
+  background-image:
+    linear-gradient(120deg,rgba(255,255,255,.075),rgba(0,0,0,.16)),
+    var(--rp-plastic),
+    var(--rp-halftone)!important;
+  background-size:auto,540px 540px,auto 100%!important;
+  background-position:center,center,right center!important;
+  background-repeat:no-repeat,repeat,no-repeat!important;
+  background-blend-mode:normal,soft-light,soft-light!important;
+}
+html body .license-layer .license-window .lic.sel{
+  background-image:
+    linear-gradient(120deg,rgba(255,255,255,.17),rgba(0,0,0,.12)),
+    var(--rp-chains)!important;
+  background-size:auto,auto 145%!important;
+  background-position:center,right 34%!important;
+  background-repeat:no-repeat,repeat-x!important;
+  background-blend-mode:normal,soft-light!important;
+}
+
+/* Caja de precio: cadena metálica discreta para darle un material distinto. */
+html body .license-window-body .buy{
+  background-image:
+    linear-gradient(140deg,rgba(255,255,255,.09),rgba(0,0,0,.2) 52%,rgba(0,0,0,.35)),
+    var(--rp-chains),
+    var(--rp-plastic)!important;
+  background-size:auto,auto 160%,560px 560px!important;
+  background-position:center,right 28%,center!important;
+  background-repeat:no-repeat,repeat-x,repeat!important;
+  background-blend-mode:normal,soft-light,soft-light!important;
+}
+html body .license-window-body .buy .btn.fill{
+  background-image:
+    linear-gradient(135deg,rgba(255,255,255,.97),rgba(255,255,255,.86)),
+    var(--rp-halftone)!important;
+  background-size:auto,auto 100%!important;
+  background-position:center,right center!important;
+  background-repeat:no-repeat,no-repeat!important;
+  background-blend-mode:normal,multiply!important;
+}
+
+/* Buscador y filtros: textura fina solo dentro del control. */
+html body .tools :is(.sbx,.chip:not(.on),.dd-t){
+  background-image:
+    linear-gradient(140deg,rgba(255,255,255,.04),rgba(0,0,0,.16)),
+    var(--rp-plastic)!important;
+  background-size:auto,500px 500px!important;
+  background-position:center,center!important;
+  background-repeat:no-repeat,repeat!important;
+  background-blend-mode:normal,soft-light!important;
+}
+
+@media(max-width:899px){
+  html body :is(.rail,.dock,.mini,.drawer,.nfp){background-size:auto,560px 560px!important}
+  html body .grid:not(.list) .bc-b{background-size:auto,520px 520px,auto 100%!important}
+  html body .license-layer .license-window{background-size:auto,620px 620px,auto 100%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body .license-layer.is-open .license-window::before{animation:none!important}
+}

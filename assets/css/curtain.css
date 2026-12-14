@@ -1,85 +1,118 @@
-/* RONALL PROD · telón de material continuo con acentos de cadena y trama */
+/* RONALL PROD · shutter cinematográfico de textura real */
 #curtain{
   position:fixed;z-index:299;overflow:hidden;visibility:hidden;pointer-events:none;
-  contain:strict;isolation:isolate;background:#050506
+  contain:layout paint style;isolation:isolate;background:#030304
 }
-#curtain.on{visibility:visible;pointer-events:auto}
-#curtain .cu-st{
-  position:absolute;z-index:1;inset:-5% -5%;display:flex;overflow:hidden;
-  transform:skewX(-4deg);transform-origin:center;isolation:isolate
+#curtain.on{visibility:visible}
+#curtain .cu-sheet{
+  position:absolute;left:-18%;top:-3%;width:136%;height:106%;
+  transform:translate3d(108%,0,0);will-change:transform;isolation:isolate
 }
-#curtain .cu-s{
-  position:relative;flex:1 0 0%;min-width:0;margin-right:-1px;overflow:hidden;
-  background:#050506;transform:translate3d(0,-101%,0);
-  will-change:transform;box-shadow:inset 0 1px rgba(255,255,255,.035),inset 0 -1px rgba(0,0,0,.75)
+#curtain .cu-body{
+  position:absolute;inset:0;overflow:hidden;background:#050506;
+  clip-path:polygon(var(--slant,100px) 0,100% 0,calc(100% - var(--slant,100px)) 100%,0 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.13),0 28px 90px rgba(0,0,0,.7)
 }
-#curtain .cu-s::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background-image:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.30)),var(--tx);
-  background-size:100% 100%,500% 118%;
-  background-position:center,var(--x) 50%;
-  background-repeat:no-repeat;
-  opacity:.92;transform:skewX(4deg) scale(1.08)
+#curtain .cu-body>i{position:absolute;display:block;pointer-events:none}
+#curtain .cu-base{
+  inset:0;background:
+    linear-gradient(110deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 40%,rgba(0,0,0,.42) 100%),
+    url("../img/brand/tex-plastic.webp") center/cover no-repeat;
+  filter:contrast(1.08) brightness(1.14);transform:scale(1.035)
 }
-#curtain .cu-s::after{
-  content:"";position:absolute;top:0;right:0;bottom:0;width:1px;
-  background:linear-gradient(180deg,transparent,rgba(255,255,255,.17) 24%,rgba(255,255,255,.08) 76%,transparent);
-  box-shadow:1px 0 rgba(0,0,0,.55)
+#curtain .cu-chain{
+  inset:-3% -6%;background:url("../img/brand/tex-chains.webp") 58% 48%/auto 138% no-repeat;
+  opacity:.43;mix-blend-mode:screen;will-change:transform
 }
-#curtain .cu-bg{
-  position:absolute;z-index:2;inset:0;pointer-events:none;
-  background-image:linear-gradient(90deg,transparent 38%,rgba(0,0,0,.14)),var(--chain);
-  background-size:100% 100%,46% 100%;
-  background-position:center,right center;
-  background-repeat:no-repeat;
-  opacity:0;mix-blend-mode:screen;will-change:transform,opacity
+#curtain .cu-scratch{
+  inset:-3% -5%;background:url("../img/brand/tex-scratch.webp") center/760px 760px repeat;
+  opacity:.19;mix-blend-mode:screen;will-change:transform
 }
-#curtain .cu-bg::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:var(--half) left center/auto 100% no-repeat;
-  opacity:.22;mix-blend-mode:screen;
-  mask-image:linear-gradient(90deg,#000 0%,transparent 100%)
+#curtain .cu-halftone{
+  inset:0 0 0 auto;width:38%;
+  background:url("../img/brand/tex-halftone.webp") right center/auto 112% no-repeat;
+  opacity:.31;mix-blend-mode:screen;will-change:transform;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 56%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 56%)
 }
-#curtain .cu-sc{
-  position:absolute;z-index:3;inset:0;pointer-events:none;
-  background:var(--scr) center/cover no-repeat;
-  mix-blend-mode:screen;opacity:0;will-change:transform,opacity
+#curtain .cu-streaks{
+  inset:-8% 0;background:url("../img/brand/tex-streaks.webp") center/auto 118% repeat-x;
+  opacity:.14;mix-blend-mode:screen
 }
-#curtain .cu-ln{
-  position:absolute;z-index:4;left:0;width:100%;height:1px;opacity:0;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.38) 32%,rgba(255,255,255,.78) 50%,rgba(255,255,255,.38) 68%,transparent);
-  box-shadow:0 0 8px rgba(255,255,255,.20);will-change:transform,opacity;pointer-events:none
+#curtain .cu-shimmer{
+  z-index:5;top:-15%;bottom:-15%;left:-28%;width:42%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.035) 30%,rgba(255,255,255,.32) 49%,rgba(255,255,255,.08) 57%,transparent);
+  opacity:0;filter:blur(1px);will-change:transform,opacity
 }
-#curtain .cu-ln:nth-of-type(1){top:37%}
-#curtain .cu-ln:nth-of-type(2){top:64%}
+#curtain .cu-body::before{
+  content:"";position:absolute;z-index:4;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.18),transparent 1.4%,transparent 96%,rgba(0,0,0,.55)),
+    linear-gradient(90deg,rgba(0,0,0,.48),transparent 13%,transparent 87%,rgba(0,0,0,.42)),
+    radial-gradient(ellipse at 50% 45%,transparent 38%,rgba(0,0,0,.32) 100%);
+  box-shadow:inset 0 1px rgba(255,255,255,.32),inset 0 -2px rgba(0,0,0,.78)
+}
+#curtain .cu-body::after{
+  content:"";position:absolute;z-index:6;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 22%,rgba(255,255,255,.025) 38%,rgba(255,255,255,.11) 49%,rgba(255,255,255,.02) 59%,transparent 76%);
+  mix-blend-mode:screen
+}
+#curtain .cu-rim{
+  z-index:7;inset:0;width:auto;
+  background:linear-gradient(180deg,transparent 2%,rgba(var(--ac,207,23,37),.65) 18%,rgba(255,255,255,.9) 48%,rgba(var(--ac,207,23,37),.68) 80%,transparent);
+  box-shadow:0 0 8px rgba(var(--ac,207,23,37),.8),0 0 25px rgba(var(--ac,207,23,37),.42)
+}
+#curtain .cu-rim-left{
+  clip-path:polygon(var(--slant,100px) 0,calc(var(--slant,100px) + 3px) 0,3px 100%,0 100%)
+}
+#curtain .cu-rim-right{
+  clip-path:polygon(calc(100% - 3px) 0,100% 0,calc(100% - var(--slant,100px)) 100%,calc(100% - var(--slant,100px) - 3px) 100%)
+}
+#curtain .cu-topline{z-index:8;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.62);box-shadow:0 1px 14px rgba(255,255,255,.18)}
+#curtain .cu-bottomline{z-index:8;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),rgba(var(--ac,207,23,37),.68),rgba(255,255,255,.3),transparent);box-shadow:0 -4px 18px rgba(var(--ac,207,23,37),.24)}
+#curtain .cu-flash{
+  z-index:9;inset:0;opacity:0;
+  background:radial-gradient(70% 56% at 50% 48%,rgba(255,255,255,.36),transparent 72%);
+  mix-blend-mode:screen;will-change:opacity
+}
 #curtain .cu-mark{
-  position:absolute;z-index:5;inset:0;display:grid;place-content:center;justify-items:center;
-  gap:clamp(7px,1.4vh,13px);text-align:center;padding:0 4%;pointer-events:none
+  position:absolute;z-index:12;inset:0;display:grid;place-content:center;justify-items:center;
+  gap:clamp(8px,1.5vh,15px);padding:0 5%;text-align:center;pointer-events:none;
+  opacity:0;transform:translate3d(0,12px,0) scale(.985);will-change:transform,opacity
 }
 #curtain .cu-frog{
-  width:clamp(25px,3.5vh,38px);height:auto;opacity:0;object-fit:contain;
-  will-change:transform,opacity;filter:grayscale(1) contrast(1.03)
+  width:clamp(25px,3.5vh,38px);height:auto;object-fit:contain;opacity:0;
+  filter:grayscale(1) contrast(1.08) drop-shadow(0 2px 8px rgba(255,255,255,.18));
+  will-change:transform,opacity
 }
 #curtain .cu-logo{
-  width:min(48%,500px);max-height:25vh;object-fit:contain;opacity:0;
-  will-change:transform,opacity;filter:drop-shadow(0 4px 18px rgba(255,255,255,.12))
+  width:min(52vw,560px);max-height:27vh;object-fit:contain;opacity:0;
+  filter:drop-shadow(0 8px 24px rgba(0,0,0,.9)) drop-shadow(0 0 18px rgba(255,255,255,.17));
+  will-change:transform,opacity
 }
 #curtain .cu-name{
-  display:block;max-width:92%;font:400 clamp(22px,3.1vw,38px)/1 Kosmos,serif;
-  letter-spacing:.035em;color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.95),0 8px 22px rgba(0,0,0,.75);
+  display:block;max-width:92%;font:400 clamp(22px,3.4vw,44px)/1 Kosmos,serif;
+  letter-spacing:.055em;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.96),0 10px 30px rgba(0,0,0,.9);
   overflow-wrap:anywhere;white-space:pre-wrap;will-change:transform,opacity
 }
-#curtain .cu-name.long{font-size:clamp(16px,2vw,27px)}
+#curtain .cu-name.long{font-size:clamp(16px,2.2vw,29px)}
 #curtain .cu-name span{display:inline-block;opacity:0;will-change:transform,opacity}
 #curtain .cu-sub{
-  display:block;max-width:90%;font:600 9px/1.6 Inter,system-ui,sans-serif;
-  letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.72);opacity:0
+  display:block;max-width:90%;font:600 9px/1.7 Inter,system-ui,sans-serif;
+  letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.78);opacity:0;
+  text-shadow:0 2px 10px rgba(0,0,0,.9)
 }
 @media(max-width:700px){
+  #curtain .cu-sheet{left:-20%;width:140%}
+  #curtain .cu-chain{background-position:60% center;background-size:auto 112%}
+  #curtain .cu-scratch{background-size:560px 560px}
   #curtain .cu-mark{gap:clamp(7px,1.2vh,11px)}
-  #curtain .cu-frog{width:clamp(24px,4vh,32px)}
-  #curtain .cu-logo{width:min(62%,360px);max-height:22vh}
-  #curtain .cu-name{font-size:clamp(18px,4.8vw,27px)}
-  #curtain .cu-name.long{font-size:clamp(15px,4vw,21px)}
-  #curtain .cu-sub{font-size:8px;letter-spacing:.16em}
+  #curtain .cu-frog{width:clamp(23px,3.7vh,30px)}
+  #curtain .cu-logo{width:min(66vw,390px);max-height:21vh}
+  #curtain .cu-name{font-size:clamp(18px,4.8vw,29px)}
+  #curtain .cu-name.long{font-size:clamp(15px,4vw,22px)}
+  #curtain .cu-sub{font-size:8px;letter-spacing:.17em}
+}
+@media(prefers-reduced-motion:reduce){
+  #curtain .cu-mark{transition:none}
 }
