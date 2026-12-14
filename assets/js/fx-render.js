@@ -832,6 +832,7 @@ let pw = 0, ph = 0, fall = 1;
   };
 
   /* Portada → fondo cinematográfico */
+  let coverSeq = 0, coverTry = 0;
   FX.scene = {
     setCover(url) {
       if (!url) return;
@@ -841,9 +842,16 @@ let pw = 0, ph = 0, fall = 1;
         lastCoverImg = img;
         try { const t = accentFrom(img); for (const k in t) S.accT[k] = t[k]; } catch (e) {}
         if (!bg) { pendingCover = img; return; }
-        const had = !!bg.cur;
-        try { bg.setCover(img); } catch (e) { console.warn('[RONALL FX] portada:', e && e.message); return; }
-        if (had && FX.motion) FX.motion.beatChange();
+        const my = ++coverSeq; coverTry = 0;
+        const apply = () => {
+          if (my !== coverSeq) return;                                   // llegó una portada más nueva: esta se descarta
+          if (bg.cur && S.mix < 0.8 && ++coverTry < 40) { setTimeout(apply, 60); return; }   // espera a que termine casi el fundido anterior
+          coverTry = 0;
+          const had = !!bg.cur;
+          try { bg.setCover(img); } catch (e) { console.warn('[RONALL FX] portada:', e && e.message); return; }
+          if (had && FX.motion) FX.motion.beatChange();
+        };
+        apply();
       };
       img.src = url;
     }

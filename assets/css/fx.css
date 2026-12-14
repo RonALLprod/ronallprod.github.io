@@ -390,3 +390,6 @@ html body h1.out.swap .l,html body h1.out .l{animation:ronOut .16s ease-out forw
 
 /* rendimiento en PC: sin backdrop-filter en la barra, el dock ni el reproductor (se recalculaba en cada frame sobre el fondo animado). Fondo sólido translúcido en su lugar */
 html.fx-on:not(#_):not(#__) :is(.rail,.dock,.mini){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:rgba(9,9,12,.8)!important}
+
+/* licencias y detalle: mismo fundido que los datos del beat */
+#lics,#ldet{transition:opacity .4s cubic-bezier(.22,1,.36,1)}

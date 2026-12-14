@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://kwmofbiiwvpojtkvlmxz.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/kosmos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G24"><link rel="stylesheet" href="assets/css/clean.css?v=G24"><link rel="stylesheet" href="assets/css/fx.css?v=G25">
+<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G24"><link rel="stylesheet" href="assets/css/clean.css?v=G24"><link rel="stylesheet" href="assets/css/fx.css?v=G26">
 <script>window.__FXV="FX10"</script>
 <script src="assets/js/fx-core.js?v=G24"></script>
 
-<script defer src="assets/js/fx-motion.js?v=G26"></script><script defer src="assets/js/fx-audio.js?v=G24"></script><script defer src="assets/js/fx-render.js?v=G26"></script>
+<script defer src="assets/js/fx-motion.js?v=G26"></script><script defer src="assets/js/fx-audio.js?v=G24"></script><script defer src="assets/js/fx-render.js?v=G27"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 20 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
@@ -1071,7 +1071,7 @@ const paintBuy = k => {
   refresh(k);
 };
 const renderLics = () => { lui = R.licUI(cur, $('#lics'), paintBuy); };
-let selScene = false, fzT = 0;
+let selScene = false, fzT = 0, swT = 0;
 function select(b, o = {}) {
   if (!b) return;
   const changed = !cur || cur.id !== b.id;
@@ -1083,7 +1083,7 @@ function select(b, o = {}) {
       if (fg && fg.animate && window.__sel1) {
         const from = getComputedStyle(fg).opacity;
         if (fg._sw) fg._sw.cancel();
-        fg._sw = fg.animate([{ opacity: from }, { opacity: 0, offset: .08 }, { opacity: 0, offset: .65 }, { opacity: 1 }], { duration: 2200, easing: 'ease-in-out' });
+        fg._sw = fg.animate([{ opacity: from }, { opacity: 0, offset: .07 }, { opacity: 0, offset: .58 }, { opacity: 1 }], { duration: 1800, easing: 'ease-in-out' });
       } }
     im.alt = 'Portada de ' + b.name;
     { const src = b.cover || b.thumb, pre = new Image(); pre.src = src;
@@ -1098,14 +1098,18 @@ function select(b, o = {}) {
         setTimeout(() => old.remove(), 900);
       };
       if (im.getAttribute('src') && pre.decode) pre.decode().then(put, put); else put(); }
-    if (selScene) setTimeout(() => { if (cur && cur.id === b.id) U.scene(b.thumb || b.cover); }, 480); else { selScene = true; U.scene(b.thumb || b.cover); }
+    if (selScene) setTimeout(() => { if (cur && cur.id === b.id) U.scene(b.thumb || b.cover); }, 200); else { selScene = true; U.scene(b.thumb || b.cover); }
     const swapInfo = () => {
       $('#ty').textContent = b.type || b.genre || 'Instrumental';
       $('#meta').innerHTML = [b.genre, b.bpm && b.bpm + ' BPM', b.key, b.duration && R.fmt(b.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
       $('#tgs').innerHTML = SHOW_TAGS ? tagsOf(b).slice(0, 6).map(x => `<button type="button" data-t="${esc(x)}">#${esc(x)}</button>`).join('') : '';
     };
-    if (window.__sel1) { const els = [$('#ty'), $('#meta'), $('#tgs')]; els.forEach(e => e && e.classList.add('sw-out')); setTimeout(() => { if (cur && cur.id === b.id) swapInfo(); els.forEach(e => e && e.classList.remove('sw-out')); }, 170); } else { swapInfo(); window.__sel1 = 1; }
-    renderLics();
+    if (window.__sel1) {
+      const els = [$('#ty'), $('#meta'), $('#tgs'), $('#lics'), $('#ldet')].filter(Boolean);
+      els.forEach(e => e.classList.add('sw-out'));
+      clearTimeout(swT);
+      swT = setTimeout(() => { if (cur && cur.id === b.id) { swapInfo(); renderLics(); } els.forEach(e => e.classList.remove('sw-out')); }, 170);
+    } else { swapInfo(); renderLics(); window.__sel1 = 1; }
   }
   $('#sold').hidden = !b.exclusiveSold;
   sync(); syncCardStates();
