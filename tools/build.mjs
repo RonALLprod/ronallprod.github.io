@@ -76,9 +76,11 @@ let home = fs.readFileSync(R + '/index.html', 'utf8')
   .replace(/(<meta (?:name|property)="(?:og:|twitter:)?title" content=")[^"]*/g, `$1${esc(HT)}`)
   .replace(/(<meta (?:name|property)="(?:og:|twitter:)?description" content=")[^"]*/g, `$1${esc(HD)}`)
   .replace(/<script type="application\/ld\+json">\{"@context": ?"https:\/\/schema.org", ?"@type": ?"ItemList".*?<\/script>/, ld(list));
-const block = `<!--seo--><div class="wrap"><h2 class="sec-h">Beats e instrumentales de ${esc(S.brand.name)}</h2><p>${live.map(b => `<a style="color:inherit;display:inline-block;margin:0 16px 8px 0" href="beats/${slugOf(b)}/">${esc(b.name)}, ${esc(styleOf(b))}</a>`).join('')}<a style="color:inherit" href="beats/">Ver todos los beats</a></p></div><!--/seo-->`;
-home = home.includes('<!--seo-->') ? home.replace(/<!--seo-->.*?<!--\/seo-->/s, () => block)
-  : home.replace('<div class="marq" id="marq"', () => block + '\n  <div class="marq" id="marq"');
+// Enlaces rastreables en el pie de la portada, en letra pequeña
+const block = `<!--seo-->${live.map(b => `<a href="beats/${slugOf(b)}/">${esc(b.name)}</a>`).join('')}<a href="beats/">Todos los beats</a><!--/seo-->`;
+home = home.replace(/[ \t]*<!--seo-->.*?<!--\/seo-->\n?/s, '');
+// Siempre el primer pie (el de la portada), tenga o no estilo de una pasada anterior
+home = home.replace(/<footer class="foot"[^>]*>/, () => '<footer class="foot" style="flex-wrap:wrap">' + block);
 fs.writeFileSync(R + '/index.html', home);
 
 const today = new Date().toISOString().slice(0, 10);
