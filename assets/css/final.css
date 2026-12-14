@@ -191,3 +191,13 @@ html:has(.dd.open) #fx-glow{opacity:0!important}
 
 /* Que la cinta de beats no se lea a través del reproductor */
 html body .mini.glass:not(#_a):not(#_b):not(#_c){background:#0b0b0d!important}
+
+/* Botón de licencias: camuflaje rojo con bloom que sale del botón (solo las manchas rojas emiten luz) */
+html body #openLicenses.license-launch:not(#_a):not(#_b){overflow:visible!important;isolation:isolate;border:0!important;
+ background:url(../img/camo-red.jpg) center/240px repeat!important;box-shadow:0 0 22px 2px #ff101899,0 0 54px 8px #ff001455!important}
+html body #openLicenses.license-launch:not(#_a):not(#_b)::before{content:""!important;display:block!important;position:absolute!important;inset:-24px!important;width:auto!important;height:auto!important;z-index:1;pointer-events:none;
+ background:url(../img/camo-glow.png) center/240px repeat!important;filter:blur(14px) saturate(1.8) brightness(1.3)!important;mix-blend-mode:screen;opacity:.95!important;transform:none!important;border-radius:24px;animation:camoBloom 3.2s ease-in-out infinite alternate!important}
+html body #openLicenses.license-launch:not(#_a):not(#_b)::after{display:none!important}
+html body #openLicenses.license-launch>*{position:relative;z-index:2;text-shadow:0 1px 3px #000,0 0 10px #000}
+@keyframes camoBloom{from{opacity:.6}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html body #openLicenses::before{animation:none!important}}
