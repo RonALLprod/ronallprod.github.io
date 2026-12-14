@@ -20,6 +20,8 @@
     { sel: '.license-window-head,.license-window .sec-h,.license-window .lic,.license-window .buy,.license-window .window-close', cam: -0.16, drift: 3.2, shake: 0.72, pend: 0.24, origin: '50% 50%' },
     { sel: '.license-window .window-heading p,.license-window .tot,.license-window .ldet,.license-window .buy .btn', cam: 0.12, drift: 2.8, shake: 0.48, pend: 0.16, origin: '50% 50%' },
     { sel: '#openLicenses,#bp-openLicenses', cam: 0.2, drift: 3.4, shake: 0.78, pend: 0.36, origin: '50% 50%' },
+    { sel: '#ttl,#bp-ttl', cam: -0.55, drift: 3, shake: 1.2, pend: -0.45, origin: '50% -120%' },
+    { sel: '.info .meta,.info .tgs', cam: -0.28, drift: 2.5, shake: 1 },
     { sel: '.buy', cam: 0.22, drift: 3, shake: 0.8 },
     { sel: '.marq', cam: 0.35, drift: 0, shake: 0.5 },
     { sel: '.h2,.sec-h,.bc-b h3,.tot,.license-window h2', cam: -0.2, drift: 2.5, shake: 1.1 },
@@ -87,7 +89,7 @@
     }
   }
   const target = { x: 0, y: 0 };
-  let calm = 0;
+  let wvT = 0, wvEls = [], wvV = '', swellT = 1, calm = 0;
   const gOut = [];
   let punch = 0, pa = 0, pv = 0, side = 1;   // golpe instantáneo y péndulo (ángulo, velocidad)
 
@@ -139,8 +141,9 @@
       zoomS.v += 1.5 * s * cfg.zoom * m; tsS.v += 30 * cfg.ramp * m;
       M.hit({ s: 1, hz: 42, len: 0.8 }, 1);
     },
-    /* Cambio de beat: fundido breve del fondo; el título y la interfaz permanecen estables. */
+    /* Cambio de beat: corte "de edit": quemado de exposición + empujón de zoom + entrada del título */
     beatChange() {
+      // solo fundido del fondo: sin marea de brillo, sin rampa de velocidad, sin golpes
       S.mix = 0;
     },
     tilt(el) {
@@ -159,6 +162,7 @@
       for (const o of gOut) { o.el.style.translate = ''; o.el.style.rotate = ''; o.el.style.willChange = ''; }
       gOut.length = 0; gPrev.clear(); gEls = [];
       for (const a of arts) { a.el.style.transform = ''; } arts.clear();
+      for (const e of wvEls) { e.style.removeProperty('--wa'); e.style.removeProperty('--wk'); }
     },
 
     update(dt) {
@@ -217,10 +221,11 @@
       }
       // envolventes de golpe
       S.flash *= Math.exp(-dt / 0.24); S.kick *= Math.exp(-dt / kickRel);
-      S.pop *= Math.exp(-dt / 0.30);
-      S.titleE *= Math.exp(-dt / 0.95);
-      // Smoothstep in the renderer now completes the background crossfade in ~580 ms.
-      if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 0.58);
+      S.pop *= Math.exp(-dt / 0.30); S.titleE *= Math.exp(-dt / 0.95);
+      if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / 1.9);
+      // ondulación del título: la amplitud respira con el beat
+      wvT -= dt; if (wvT <= 0) { wvT = 0.5; wvEls = Array.from(D.querySelectorAll('#ttl,#bp-ttl')); }
+      if (wvEls.length) { const v = (0.11 + S.titleE * 0.08 + S.kick * 0.07).toFixed(3) + 'em'; if (v !== wvV) { wvV = v; const k = (S.kick * 0.5 + S.titleE * 0.4).toFixed(3); for (const e of wvEls) { e.style.setProperty('--wa', v); e.style.setProperty('--wk', k); } } }
 
       // ── DOM: portada con inclinación 3D + paralaje ──
       for (const a of arts) {

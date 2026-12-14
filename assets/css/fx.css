@@ -317,7 +317,7 @@ html:not(#_):not(#__):not(#___) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2,.sec-h,.li
 /* ── transiciones de beat suaves ── */
 .art-x{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover;pointer-events:none;z-index:0}
 html body .art img.swap{animation:none!important}
-html body .art img.xin{animation:artX 1s cubic-bezier(.4,0,.2,1) both!important;position:relative;z-index:1}
+html body .art img.xin{animation:artXn .8s cubic-bezier(.4,0,.2,1) both!important;position:relative;z-index:1}
 @keyframes artX{from{opacity:0}to{opacity:1}}
 #ty,#meta,#tgs{transition:opacity .38s ease}
 .sw-out{opacity:0!important;transition:opacity .19s ease!important}
@@ -334,10 +334,6 @@ html:not(.rm):not(#_) body .view.leave{animation:cvOut .24s cubic-bezier(.4,0,.6
 html:not(.rm):not(#_) body .view.enter .st{animation:cvRise .6s cubic-bezier(.22,1,.36,1) both!important;animation-delay:calc(var(--i,0)*50ms + 120ms)!important}
 html:not(.rm):not(#_) body .view.enter :is(.chip,.fr,.sbx,.foot,.tgs button,.meta span,.priv,.ctc .btn){animation:cvRise .5s cubic-bezier(.22,1,.36,1) .2s both!important}
 
-/* título: textura degradada oscura de abajo hacia arriba (sobre cada letra, sin tocar el glow ni las sombras) */
-html body :is(#ttl,#bp-ttl) .l{position:relative}
-html body :is(#ttl,#bp-ttl) .l::after{content:attr(data-c);position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;white-space:pre;color:transparent;text-shadow:none!important;
-  background:linear-gradient(to top,rgba(var(--ac-d2),.7) 0%,rgba(var(--ac-d),.42) 34%,rgba(var(--ac-d),.12) 62%,transparent 84%);-webkit-background-clip:text;background-clip:text}
 
 /* sombras más fuertes en todo: tokens por altura */
 html:not(#_):not(#__):not(#___):not(#____){
@@ -349,5 +345,36 @@ html:not(#_):not(#__):not(#___):not(#____) :is(.rail,.dock,.mini,.drawer,.licens
 html:not(#_):not(#__):not(#___):not(#____) :is(.btn,.ib,.cartb,.chip,.seg,.sbx,.play,.cnt,.tk img,.window-close){box-shadow:var(--e1)!important}
 html:not(#_):not(#__):not(#___):not(#____) .license-launch.btn{box-shadow:var(--e1),0 0 26px -10px rgba(var(--ac),.5)!important}
 html:not(#_):not(#__):not(#___):not(#____) :is(.btn.fill,.lic.on,.lic.sel,.cnt){box-shadow:var(--e1),0 0 20px rgba(var(--ac),.3)!important}
-html:not(#_):not(#__):not(#___):not(#____) :is(#ttl,#bp-ttl,#ttl *,#bp-ttl *,.h2,.sec-h,.license-window h2){text-shadow:0 2px 2px rgba(0,0,0,calc(.88*var(--sh,1))),0 6px 12px rgba(0,0,0,calc(.82*var(--sh,1))),0 14px 28px rgba(0,0,0,calc(.72*var(--sh,1))),0 28px 54px rgba(0,0,0,calc(.55*var(--sh,1)))!important}
+html:not(#_):not(#__):not(#___):not(#____) :is(#ttl,#bp-ttl,.h2,.sec-h,.license-window h2){text-shadow:0 2px 2px rgba(0,0,0,calc(.88*var(--sh,1))),0 6px 12px rgba(0,0,0,calc(.82*var(--sh,1))),0 14px 28px rgba(0,0,0,calc(.72*var(--sh,1))),0 28px 54px rgba(0,0,0,calc(.55*var(--sh,1)))!important}
 html:not(#_):not(#__):not(#___):not(#____) :is(.bc-b h3,.tot,.lbl,.kicker,.meta span,.tgs button,.tgs a,.lnk,.bc-pr,p,.bc-b p){text-shadow:0 1px 2px rgba(0,0,0,calc(.85*var(--sh,1))),0 4px 12px rgba(0,0,0,calc(.7*var(--sh,1))),0 10px 24px rgba(0,0,0,calc(.45*var(--sh,1)))!important}
+
+
+/* ═════════ Título: texto claro + sombras oscuras visibles · entrada simple ═════════ */
+@keyframes artXn{from{opacity:0}to{opacity:1}}
+/* base oscura suave de abajo hacia arriba detrás del título: da contraste para que las sombras se vean */
+html body :is(#ttl,#bp-ttl){position:relative;isolation:isolate}
+html body :is(#ttl,#bp-ttl)::before{content:"";position:absolute;z-index:-2;inset:-.05em -.3em -.4em;pointer-events:none;border-radius:.5em;
+  background:linear-gradient(0deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.34) 45%,rgba(0,0,0,0) 90%);filter:blur(16px)}
+/* letra: el texto real queda invisible; encima va una copia con degradado claro (algo más gris abajo) y detrás otra con la sombra.
+   El degradado vive en un pseudo-elemento propio con padding generoso: los trazos largos de la fuente quedan dentro y la sombra nunca lo tapa */
+html body :is(#ttl,#bp-ttl) .l{position:relative;isolation:isolate;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important}
+html body :is(#ttl,#bp-ttl) .l::after{content:attr(data-c);position:absolute;z-index:1;left:-.1em;top:-.7em;padding:.7em .1em;white-space:pre;pointer-events:none;color:transparent;text-shadow:none!important;
+  background:linear-gradient(0deg,#b9b0b3 0%,#c8c0c3 30%,#e9e5e6 50%,#fff 70%,#fff 100%);-webkit-background-clip:text;background-clip:text}
+html body :is(#ttl,#bp-ttl) .l::before{content:attr(data-c);position:absolute;z-index:0;left:0;top:0;white-space:pre;pointer-events:none;color:transparent;
+  text-shadow:0 2px 1px rgba(0,0,0,.95),0 5px 6px rgba(0,0,0,.9),0 10px 14px rgba(0,0,0,.85),0 20px 28px rgba(0,0,0,.8),0 36px 54px rgba(0,0,0,.65)}
+html body :is(#ttl,#bp-ttl) .l.hot{text-shadow:none!important}
+
+/* entrada y salida de letras: solo opacidad + subida corta (sin blur, giro ni escala) */
+@keyframes ronLetter{from{opacity:0;transform:translate3d(0,.2em,0)}to{opacity:1;transform:none}}
+@keyframes ronOut{to{opacity:0}}
+html body h1.swap .l{animation:
+  ronLetter .6s cubic-bezier(.22,1,.36,1) calc(var(--i)*16ms + 40ms) backwards,
+  ronSway 7s ease-in-out calc(var(--i)*-.55s) infinite alternate,
+  ronWave 2.6s ease-in-out calc(var(--i)*-.17s) infinite!important}
+html.lite body h1.swap .l{animation:ronLetter .6s cubic-bezier(.22,1,.36,1) calc(var(--i)*16ms + 40ms) backwards!important}
+html.rm body h1.swap .l{animation:none!important}
+html body h1.out.swap .l,html body h1.out .l{animation:ronOut .16s ease-out forwards!important}
+
+/* datos del beat: mismas curvas y tiempos que el resto */
+#ty,#meta,#tgs{transition:opacity .4s cubic-bezier(.22,1,.36,1)}
+.sw-out{opacity:0!important;transition:opacity .16s ease-out!important}

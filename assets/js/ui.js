@@ -33,7 +33,7 @@
       requestAnimationFrame(() => { if (el._ronLettersSeq === seq) el.classList.add('swap'); });
     };
     const fontReady = D.fonts && D.fonts.load ? D.fonts.load('400 64px Kosmos').catch(() => []) : Promise.resolve();
-    Promise.all([Promise.resolve(fontReady), new Promise(r => setTimeout(r, had ? 230 : 0))]).then(render);
+    Promise.all([Promise.resolve(fontReady), new Promise(r => setTimeout(r, had ? 170 : 0))]).then(render);
   }
 
   function count(el, to, o = {}) {

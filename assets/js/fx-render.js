@@ -318,6 +318,7 @@ void main(){
      chrome:true → fuera del escenario (rail, barra, dock), sin recorte; rs:true → tamaño tomado del rectángulo (escalas) */
   const RULES = [
     { sel: '.art img:not(.art-x)', mode: 0, gain: 1.15, react: 'img' },
+    { sel: '#ttl,#bp-ttl', mode: 2, gain: 0.5, react: 'title', follow: true },
     { sel: '.view .h2,.sec-h', mode: 2, gain: 0.42, react: 'title' },
     { sel: '.license-window h2,.license-window .window-mark span,.license-window .window-foot span', mode: 2, gain: 0.54, react: 'title' },
     { sel: '.license-window .ln,.license-window .lp,.license-window .lf,.license-window .ld', mode: 2, gain: 0.36, react: 'ui' },
@@ -415,10 +416,14 @@ void main(){
               Math.round(r.width * 2) + ',' + Math.round(r.height * 2) + ',' + c.opacity + ';';
           }
           const ch = c.textTransform === 'uppercase' ? n.data[i].toUpperCase() : n.data[i];
+          if (follow) {   // el glow sigue el degradado de la letra: pleno arriba, algo más tenue abajo
+            const gt = (r.top - er.top) * h / er.height, gh = Math.max(1, r.height * h / er.height), gr = x.createLinearGradient(0, gt, 0, gt + gh);
+            gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,.62)'); x.fillStyle = gr;
+          }
           x.fillText(ch, px, py);
         }
       }
-      x.globalAlpha = 1;
+      x.globalAlpha = 1; x.fillStyle = '#fff';
       if (follow) el.style.rotate = turn;
       const key = [raw, w, h, cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing, follow ? sig : ''].join('|');
       if (it.tex && it.key === key) return it.tex;
@@ -570,7 +575,7 @@ void main(){
           if (tex && it.lt && tex !== it.lt) { it.pt = it.lt; it.xf = 0; }  // portada nueva: fundido cruzado del glow
           if (tex) it.lt = tex;
           if (!tex) continue;
-          if (it.pt) { it.xf = Math.min(1, (it.xf || 0) + dt / 1.0); if (it.xf >= 1) it.pt = null; }
+          if (it.pt) { it.xf = Math.min(1, (it.xf || 0) + dt / 0.8); if (it.xf >= 1) it.pt = null; }
           const sv = this.sty(it, el);
           let bw = parseFloat(sv.borderTopLeftRadius) || 0;
           if (!bw) bw = parseFloat(sv.pRadius) || 0;
