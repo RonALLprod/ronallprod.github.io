@@ -35,7 +35,7 @@ window.SITE = {
 
   licenses: {
     basic: {
-      name: "BASIC", price: 17, was: 20, exclusive: false,
+      name: "BASIC", price: 20, exclusive: false,
       desc: "Licencia no exclusiva para empezar.",
       formats: ["MP3"],
       limit: "Uso limitado",
