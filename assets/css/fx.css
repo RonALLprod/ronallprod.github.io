@@ -355,13 +355,21 @@ html:not(#_):not(#__):not(#___):not(#____) :is(.bc-b h3,.tot,.lbl,.kicker,.meta 
 html body :is(#ttl,#bp-ttl){position:relative;isolation:isolate}
 html body :is(#ttl,#bp-ttl)::before{content:"";position:absolute;z-index:-2;inset:-.05em -.3em -.4em;pointer-events:none;border-radius:.5em;
   background:linear-gradient(0deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.34) 45%,rgba(0,0,0,0) 90%);filter:blur(16px)}
-/* letra: el texto real queda invisible; encima va una copia con degradado claro (algo más gris abajo) y detrás otra con la sombra.
-   El degradado vive en un pseudo-elemento propio con padding generoso: los trazos largos de la fuente quedan dentro y la sombra nunca lo tapa */
+/* letra: el texto real queda invisible; encima va una copia con acabado cromado y detrás otra con borde y sombras.
+   Cada capa es un pseudo-elemento con padding generoso (los trazos largos de la fuente quedan dentro) y la sombra nunca tapa el relleno */
 html body :is(#ttl,#bp-ttl) .l{position:relative;isolation:isolate;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important}
+/* relleno: cielo claro arriba, línea de horizonte oscura al centro y reflejo tenue abajo (cromo) + un destello que recorre las letras */
 html body :is(#ttl,#bp-ttl) .l::after{content:attr(data-c);position:absolute;z-index:1;left:-.1em;top:-.7em;padding:.7em .1em;white-space:pre;pointer-events:none;color:transparent;text-shadow:none!important;
-  background:linear-gradient(0deg,#6f6367 0%,#8d8185 30%,#d3cccf 50%,#fff 70%,#fff 100%);background:linear-gradient(0deg,color-mix(in srgb,rgb(var(--ac-d2)) 38%,#4f4549) 0%,color-mix(in srgb,rgb(var(--ac-d2)) 16%,#7f7478) 30%,#cfc9cb 50%,#fff 70%,#fff 100%);-webkit-background-clip:text;background-clip:text}
-html body :is(#ttl,#bp-ttl) .l::before{content:attr(data-c);position:absolute;z-index:0;left:0;top:0;white-space:pre;pointer-events:none;color:transparent;
-  text-shadow:0 2px 1px rgba(0,0,0,.95),0 5px 6px rgba(0,0,0,.9),0 10px 14px rgba(0,0,0,.85),0 20px 28px rgba(0,0,0,.8),0 36px 54px rgba(0,0,0,.65),0 14px 40px rgba(var(--ac),.24)}
+  background:
+    linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 130% 0/260% 100% no-repeat,
+    linear-gradient(0deg,#2d2428 0%,#4d4348 30%,#b9b0b4 44%,#6a5f64 49.5%,#eeebec 52%,#fff 70%,#fff 100%);
+  -webkit-background-clip:text;background-clip:text;
+  animation:ronShine 7s cubic-bezier(.4,0,.2,1) calc(var(--i)*70ms + 2.5s) infinite}
+@keyframes ronShine{0%{background-position:130% 0,0 0}18%,100%{background-position:-40% 0,0 0}}
+html.rm body :is(#ttl,#bp-ttl) .l::after,html.lite body :is(#ttl,#bp-ttl) .l::after{animation:none}
+/* borde fino claro + filo de color del beat bajo la letra + sombras oscuras en capas */
+html body :is(#ttl,#bp-ttl) .l::before{content:attr(data-c);position:absolute;z-index:0;left:0;top:0;white-space:pre;pointer-events:none;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.3);
+  text-shadow:0 1px 0 rgba(var(--ac-l),.55),0 2px 1px rgba(0,0,0,.95),0 5px 6px rgba(0,0,0,.9),0 10px 14px rgba(0,0,0,.85),0 20px 28px rgba(0,0,0,.8),0 36px 54px rgba(0,0,0,.65),0 14px 40px rgba(var(--ac),.24)}
 html body :is(#ttl,#bp-ttl) .l.hot{text-shadow:none!important}
 
 /* entrada y salida de letras: solo opacidad + subida corta (sin blur, giro ni escala) */
