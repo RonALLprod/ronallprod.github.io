@@ -5,3 +5,6 @@ html body .license-layer.is-open .license-window-head,html body .license-layer.i
 html body .license-layer.is-open .license-window-body :is(.sec-h,.lic,.buy,.tot,.lic .ln,.lic .lp,.lic .lf,.lic .ld,.buy .trust){animation:none!important;translate:0 0!important;transform:none!important}
 html body .license-layer.is-open .license-window-body{animation:lrFade .32s ease-out both!important}
 @keyframes lrFade{from{opacity:0}}
+/* el brillo del postprocesado entra y sale con fundido (antes se cortaba en seco al abrir licencias) */
+#fx-glow{transition:opacity .45s ease!important}
+html body.license-window-open #fx-glow{opacity:1!important;visibility:visible!important;transition:opacity .45s ease!important}

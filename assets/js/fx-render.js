@@ -534,7 +534,7 @@ void main(){
       // el glow se retira rápido al empezar un cambio de sección y vuelve despacio cuando la nueva ya se asentó: nunca queda superpuesto
       if (!(this.tick % 3)) { this._trans = root.classList.contains('vt') || root.classList.contains('cu-run') || !!D.querySelector('.view.leave'); this._modal = D.querySelector('.license-layer:not([hidden]),.drawer.on'); }
       const trans = !!this._trans, bsw = root.classList.contains('bsw');
-      this.gm += ((trans ? 0 : 1) - this.gm) * (1 - Math.exp(-dt * (trans ? 18 : 5)));
+      this.gm += ((trans ? 0.3 : 1) - this.gm) * (1 - Math.exp(-dt * (trans ? 6 : 3.2)));
       const modal = this._modal || null;
       const zi = modal ? 240 : ''; if (this.zi !== zi) { this.zi = zi; this.c.style.zIndex = zi; }
       if (modal !== this.lastModal) { this.lastModal = modal; this.snap = 4; this.scan(true); }

@@ -1,8 +1,10 @@
 /* RONALL · telón entre beats: placa lisa que solo anima transform/opacity (sin filtros ni clip-path animados). */
 #curtain{position:fixed;z-index:92;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict}
 #curtain.on{visibility:visible;pointer-events:auto}
-#curtain .cu-sheet{position:absolute;inset:0 -12% 0 -12%;background:#050506;transform:translate3d(105%,0,0) skewX(-7deg);will-change:transform;backface-visibility:hidden}
-#curtain .cu-tex{position:absolute;inset:0;background:var(--ch) center/cover no-repeat;opacity:.22}
+#curtain .cu-sheet{position:absolute;inset:0 -12% 0 -12%;background:linear-gradient(100deg,#050506,#0d0d10 55%,#050506);transform:translate3d(105%,0,0) skewX(-7deg);will-change:transform;backface-visibility:hidden}
+#curtain .cu-s0{background:rgb(var(--ac,207,23,37));filter:none}
+#curtain .cu-s0 .cu-edge{display:none}
+#curtain .cu-tex{position:absolute;inset:0;background:var(--ch) center/cover no-repeat;opacity:.3}
 #curtain .cu-edge{position:absolute;top:0;bottom:0;left:0;width:3px;background:rgb(var(--ac-l,236,52,64));box-shadow:0 0 18px 2px rgba(var(--ac,207,23,37),.7)}
 #curtain .cu-mark{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(10px,2vh,18px);text-align:center;padding:0 6%}
 #curtain .cu-logo{width:min(50%,440px);max-height:34vh;object-fit:contain;opacity:0;will-change:transform,opacity}

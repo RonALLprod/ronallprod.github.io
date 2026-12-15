@@ -23,17 +23,17 @@
   const cache = {};
   const preload = f => cache[f] || (cache[f] = new Promise(r => { const i = new Image(); i.decoding = 'async'; i.onload = i.onerror = () => r(i); i.src = BASE + f; }));
 
-  let el, sheet, mark, logo, nameEl, subEl, rule, busy = false, queued = null;
+  let el, sheet, back, mark, logo, nameEl, subEl, rule, busy = false, queued = null;
 
   function build() {
     if (el) return;
     el = D.createElement('div'); el.id = 'curtain'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML =
-      '<div class="cu-sheet"><i class="cu-tex"></i><i class="cu-edge"></i></div>' +
+      '<div class="cu-sheet cu-s0"><i class="cu-edge"></i></div><div class="cu-sheet"><i class="cu-tex"></i><i class="cu-edge"></i></div>' +
       '<div class="cu-mark"><img class="cu-logo" alt="" decoding="async"><b class="cu-name"></b><i class="cu-rule"></i><small class="cu-sub"></small></div>';
     D.body.appendChild(el);
     const q = s => el.querySelector(s);
-    sheet = q('.cu-sheet'); mark = q('.cu-mark'); logo = q('.cu-logo'); nameEl = q('.cu-name'); subEl = q('.cu-sub'); rule = q('.cu-rule');
+    sheet = q('.cu-sheet:not(.cu-s0)'); back = q('.cu-s0'); mark = q('.cu-mark'); logo = q('.cu-logo'); nameEl = q('.cu-name'); subEl = q('.cu-sub'); rule = q('.cu-rule');
     logo.src = BASE + CFG.files.logo;
     el.style.setProperty('--ch', `url("${BASE + CFG.files.chain}")`);
   }
@@ -73,7 +73,9 @@
 
       const T = CFG.cover + CFG.hold + CFG.exit, X = p => `translate3d(${p}%,0,0)`;
       // 1 · la placa cubre; las capas internas van a otras velocidades (paralaje) durante todo el recorrido
-      const cover = A(sheet, [{ transform: X(100) }, { transform: X(0) }], { duration: CFG.cover, easing: SWEEP });
+      const SK = p => `translate3d(${p}%,0,0) skewX(-7deg)`;
+      A(back, [{ transform: SK(105) }, { transform: SK(0) }], { duration: CFG.cover, easing: SWEEP });
+      const cover = A(sheet, [{ transform: SK(105) }, { transform: SK(0) }], { duration: CFG.cover, delay: 90, easing: SWEEP });
       // 2 · marca: logo cromado, nombre y una línea del color del beat
       const m0 = CFG.cover * 0.62;
       A(logo, [{ opacity: 0, transform: 'scale(1.12)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 560, delay: m0, easing: OUT });
@@ -91,7 +93,8 @@
       // 5 · la placa sigue hacia la izquierda y deja ver el beat nuevo
       root.classList.remove('cu-run');
       const outs = [];
-      outs.push(A(sheet, [{ transform: X(0) }, { transform: X(-100) }], { duration: CFG.exit, easing: SWEEP }));
+      outs.push(A(sheet, [{ transform: SK(0) }, { transform: SK(-108) }], { duration: CFG.exit, easing: SWEEP }));
+      outs.push(A(back, [{ transform: SK(0) }, { transform: SK(-108) }], { duration: CFG.exit, delay: 90, easing: SWEEP }));
       outs.push(A(mark, [{ opacity: 1, transform: 'translate3d(0,0,0)' }, { opacity: 0, transform: 'translate3d(-5%,0,0)' }], { duration: CFG.exit * 0.5, easing: 'cubic-bezier(.5,0,.9,.4)' }));
       await Promise.all(outs.map(fin));
     } catch (e) { console.warn('[curtain]', e); try { swap(); } catch (e2) {} }
