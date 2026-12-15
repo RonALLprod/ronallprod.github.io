@@ -1,0 +1,11 @@
+/* texturas de la marca: marfil con transparencia, encima del panel y sin bloquear clics */
+ron-tx{position:absolute;inset:0;display:block;pointer-events:none;border-radius:inherit;z-index:4;background-repeat:no-repeat;background-position:center;background-size:cover}
+ron-tx.tx-plastic{background-image:url(../img/brand/ov-plastic.webp);opacity:.2}
+ron-tx.tx-streaks{background-image:url(../img/brand/ov-streaks.webp);opacity:.22}
+ron-tx.tx-chains{background-image:url(../img/brand/ov-chains.webp);opacity:.16}
+ron-tx.tx-crack{background-image:url(../img/brand/ov-crack.webp);background-size:100% 100%;opacity:.55}
+ron-tx.tx-dust{background-image:url(../img/brand/ov-dust.webp);background-size:520px;background-repeat:repeat;opacity:.3}
+ron-tx.tx-halftone{background-image:url(../img/brand/ov-halftone.webp);opacity:.14}
+ron-tx.tx-scratch{background-image:url(../img/brand/ov-scratch.webp);opacity:.3}
+ron-tx.tx-police{background-image:url(../img/brand/ov-police.webp);opacity:.18}
+@media (prefers-contrast:more){ron-tx{display:none}}
