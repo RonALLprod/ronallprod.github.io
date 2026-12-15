@@ -12,3 +12,5 @@
 #curtain .cu-name span{display:inline-block;opacity:0;will-change:transform,opacity}
 #curtain .cu-rule{display:block;width:min(40%,220px);height:2px;transform:scaleX(0);transform-origin:left;opacity:0;background:linear-gradient(90deg,rgb(var(--ac-l,236,52,64)),transparent)}
 #curtain .cu-sub{display:block;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.75);opacity:0}
+#curtain .cu-trail{position:absolute;top:0;bottom:0;right:100%;width:55%;transform-origin:100% 50%;opacity:0;background:linear-gradient(270deg,rgba(var(--ac,207,23,37),.55),rgba(var(--ac,207,23,37),0));will-change:transform,opacity}
+#curtain .cu-s0 .cu-trail{background:linear-gradient(270deg,rgba(255,255,255,.18),transparent)}

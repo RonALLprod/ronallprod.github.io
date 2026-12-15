@@ -1,6 +1,5 @@
 /* Panel de licencias: sin grano animado ni texturas encima del contenido; una sola entrada suave. */
 html body .license-layer .license-window::before,html body .license-layer.is-open .license-window::before{content:none!important;display:none!important;animation:none!important}
-html body .license-layer.is-open .license-window{background:#0b0b0c url(../img/brand/ov-plastic.webp) center/560px!important;background-blend-mode:soft-light}
 html body .license-layer.is-open .license-window-head,html body .license-layer.is-open .window-heading :is(h2,p),html body .license-layer.is-open .window-close,
 html body .license-layer.is-open .license-window-body :is(.sec-h,.lic,.buy,.tot,.lic .ln,.lic .lp,.lic .lf,.lic .ld,.buy .trust){animation:none!important;translate:0 0!important;transform:none!important}
 html body .license-layer.is-open .license-window-body{animation:lrFade .32s ease-out both!important}
@@ -8,3 +7,7 @@ html body .license-layer.is-open .license-window-body{animation:lrFade .32s ease
 /* el brillo del postprocesado entra y sale con fundido (antes se cortaba en seco al abrir licencias) */
 #fx-glow{transition:opacity .45s ease!important}
 html body.license-window-open #fx-glow{opacity:1!important;visibility:visible!important;transition:opacity .45s ease!important}
+/* legibilidad: el postprocesado casi no se ve sobre el panel y el fondo es sólido */
+html body.license-window-open #fx-glow{opacity:.1!important}
+html body .license-layer.is-open .license-backdrop{background:rgba(0,0,0,.96)!important}
+html body .license-layer.is-open .license-window{background:#0a0a0b!important}
