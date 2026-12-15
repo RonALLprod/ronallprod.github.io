@@ -2,8 +2,7 @@
 (() => {
   'use strict';
   const D = document;
-  const MAP = [['.rail', 'plastic'], ['.dock', 'streaks'], ['.mini', 'streaks'], ['.drawer', 'chains'], ['.license-window', 'crack'],
-    ['.license-window', 'dust'], ['.buy', 'halftone'], ['#v-home .art', 'crack'], ['.bc .bc-i', 'scratch'], ['.priv', 'police'],
+  const MAP = [['.rail', 'plastic'], ['.dock', 'streaks'], ['.mini', 'streaks'], ['.drawer', 'chains'], ['#v-home .art', 'crack'], ['.bc .bc-i', 'scratch'], ['.priv', 'police'],
     ['#v-contacto .wrap', 'chains']];
   const paint = () => {
     for (const [sel, t] of MAP) for (const el of D.querySelectorAll(sel)) {

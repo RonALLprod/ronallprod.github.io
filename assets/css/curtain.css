@@ -1,30 +1,12 @@
-/* RONALL · transición entre beats (ver assets/js/curtain.js). Solo transform/opacity animan: todo va en el compositor. */
+/* RONALL · telón entre beats: placa lisa que solo anima transform/opacity (sin filtros ni clip-path animados). */
 #curtain{position:fixed;z-index:92;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict}
 #curtain.on{visibility:visible;pointer-events:auto}
-/* placa: más ancha que el área para cubrirla con la inclinación; los bordes son paralelogramos (clip-path estático) */
-#curtain .cu-sheet{position:absolute;top:0;bottom:0;left:-20%;width:140%;transform:translate3d(100%,0,0);will-change:transform}
-#curtain .cu-body{position:absolute;inset:0;overflow:hidden;background:#040405;clip-path:polygon(var(--sl,110px) 0,100% 0,calc(100% - var(--sl,110px)) 100%,0 100%)}
-#curtain .cu-body>i{position:absolute;display:block}
-#curtain .cu-base{inset:0;background:var(--b) center/720px}
-#curtain .cu-glow{inset:0;background:radial-gradient(46% 56% at 50% 50%,rgba(var(--ac,207,23,37),.28),transparent 72%)}
-#curtain .cu-lay{top:0;bottom:0;will-change:transform}
-#curtain .cu-chain{left:-30%;right:-30%;background:var(--ch) 0 0/auto 100% repeat-x;opacity:.5}
-#curtain .cu-dust{left:-14%;right:-14%;background:var(--du) 0 0/520px;opacity:.8}
-#curtain .cu-crack{inset:0;background:var(--cr) 0 0/100% 100%;opacity:.85}
-/* trama de puntos que se disuelve hacia adentro en cada borde */
-#curtain .cu-edge{top:0;bottom:0;width:15%;background:var(--ht) right center/auto 100% no-repeat;opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
-#curtain .cu-el{left:0;transform:scaleX(-1)}#curtain .cu-er{right:0}
-/* filo de luz del color del beat en cada borde (fuera del clip para que el brillo no se corte) */
-#curtain .cu-ln{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 9px rgba(var(--ac,207,23,37),.95)) drop-shadow(0 0 32px rgba(var(--ac,207,23,37),.5))}
-#curtain .cu-ln::before{content:"";position:absolute;inset:0;background:rgb(var(--ac-l,236,52,64))}
-#curtain .cu-l::before{clip-path:polygon(var(--sl,110px) 0,calc(var(--sl,110px) + 3px) 0,3px 100%,0 100%)}
-#curtain .cu-r::before{clip-path:polygon(calc(100% - 3px) 0,100% 0,calc(100% - var(--sl,110px)) 100%,calc(100% - var(--sl,110px) - 3px) 100%)}
-/* destello de corte */
-#curtain .cu-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(70% 60% at 50% 50%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%)}
-/* marca: un solo foco (logo cromado + nombre) */
-#curtain .cu-mark{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(10px,2vh,20px);text-align:center;padding:0 6%}
-#curtain .cu-logo{width:min(60%,560px);max-height:40vh;object-fit:contain;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 0 30px rgba(255,255,255,.2)) drop-shadow(0 10px 24px rgba(0,0,0,.85))}
-#curtain .cu-name{display:block;max-width:100%;font:400 clamp(18px,2.7vw,36px)/1.05 Kosmos,serif;letter-spacing:.08em;color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.9),0 10px 28px rgba(0,0,0,.8)}
+#curtain .cu-sheet{position:absolute;inset:0 -12% 0 -12%;background:#050506;transform:translate3d(105%,0,0) skewX(-7deg);will-change:transform;backface-visibility:hidden}
+#curtain .cu-tex{position:absolute;inset:0;background:var(--ch) center/cover no-repeat;opacity:.22}
+#curtain .cu-edge{position:absolute;top:0;bottom:0;left:0;width:3px;background:rgb(var(--ac-l,236,52,64));box-shadow:0 0 18px 2px rgba(var(--ac,207,23,37),.7)}
+#curtain .cu-mark{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(10px,2vh,18px);text-align:center;padding:0 6%}
+#curtain .cu-logo{width:min(50%,440px);max-height:34vh;object-fit:contain;opacity:0;will-change:transform,opacity}
+#curtain .cu-name{display:block;max-width:100%;font:400 clamp(18px,2.6vw,34px)/1.05 Kosmos,serif;letter-spacing:.08em;color:#fff}
 #curtain .cu-name span{display:inline-block;opacity:0;will-change:transform,opacity}
-#curtain .cu-rule{display:block;width:min(46%,260px);height:2px;transform:scaleX(0);transform-origin:left;opacity:0;background:linear-gradient(90deg,rgb(var(--ac-l,236,52,64)),rgba(var(--ac,207,23,37),0));box-shadow:0 0 14px rgba(var(--ac,207,23,37),.8)}
-#curtain .cu-sub{display:block;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.78);opacity:0}
+#curtain .cu-rule{display:block;width:min(40%,220px);height:2px;transform:scaleX(0);transform-origin:left;opacity:0;background:linear-gradient(90deg,rgb(var(--ac-l,236,52,64)),transparent)}
+#curtain .cu-sub{display:block;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.75);opacity:0}
