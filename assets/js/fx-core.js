@@ -108,29 +108,27 @@
 
   /* ── Calidad adaptativa ── */
   const TIERS = {
-    low:  { name: 'low',  bg: 0.54, glow: 0.38, levels: 2, glowLevels: 2, ca: 1, mb: 0 },
-    mid:  { name: 'mid',  bg: 0.72, glow: 0.50, levels: 3, glowLevels: 2, ca: 1, mb: 0 },
-    high: { name: 'high', bg: 0.88, glow: 0.62, levels: 4, glowLevels: 3, ca: 1, mb: 0 }
+    low:  { name: 'low',  bg: 0.40, glow: 0.38, levels: 4, fps: 30, ca: 1, mb: 0 },
+    mid:  { name: 'mid',  bg: 0.60, glow: 0.56, levels: 5, fps: 60, ca: 1, mb: 0 },
+    high: { name: 'high', bg: 0.82, glow: 0.80, levels: 6, fps: 144, ca: 1, mb: 0 }
   };
   const ORDER = ['low', 'mid', 'high'];
   const q = new URLSearchParams(location.search).get('fx');
   const touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
   const reduceOS = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let tierName = touch ? 'mid' : 'high', fixedTier = false;
+  let tierName = touch ? 'mid' : 'high';
   try {
     const c = navigator.connection || {};
     if (root.classList.contains('lite') || c.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) tierName = 'low';
     const forced = localStorage.getItem('ronFxTier');
-    if (forced && TIERS[forced]) { tierName = forced; fixedTier = true; }
+    if (forced && TIERS[forced]) tierName = forced;
   } catch (e) {}
-  if (q && TIERS[q]) { tierName = q; fixedTier = true; }
+  if (q && TIERS[q]) tierName = q;
 
   const Q = {
     tier: TIERS[tierName],
-    fixed: fixedTier,
     set(n) { if (!TIERS[n] || Q.tier.name === n) return; Q.tier = TIERS[n]; root.dataset.fxTier = n; if (FX.render) { if (FX.render.resize) FX.render.resize(); else if (FX.render.rebuild) FX.render.rebuild(); } },
-    down() { const i = ORDER.indexOf(Q.tier.name); if (i > 0) { Q.set(ORDER[i - 1]); return true; } return false; },
-    up() { const i = ORDER.indexOf(Q.tier.name); if (i < ORDER.length - 1) { Q.set(ORDER[i + 1]); return true; } return false; }
+    down() { const i = ORDER.indexOf(Q.tier.name); if (i > 0) { Q.set(ORDER[i - 1]); return true; } return false; }
   };
   root.dataset.fxTier = tierName;
 
@@ -159,56 +157,36 @@
   };
 
   /* ── Bucle principal ── */
-  let last = 0, running = false, ema = 16.67, emaWork = 0;
-  let refreshMs = 16.67, pressure = 0, headroom = 0, t0run = 0, cool = 0;
+  let last = 0, acc = 0, running = false, ema = 16, emaWork = 8, slow = 0, t0run = 0, cool = 0;
   const frame = ts => {
     if (!running) return;
     requestAnimationFrame(frame);
     if (D.hidden) { last = 0; return; }
-    if (!last) { last = ts; return; }
-
-    const raw = Math.max(0.001, (ts - last) / 1000);
-    last = ts;
-    const dt = Math.min(raw, 0.05);
+    if (!last) last = ts;
+    const raw = (ts - last) / 1000; let dt = raw; last = ts;
+    if (dt <= 0) return;
+    acc += dt;
+    // tope de ~60 fps también en pantallas de 120/144 Hz: el postprocesado no gana nada por encima y el coste se multiplica
+    const step = (1 / Q.tier.fps) * 0.9;   // sigue la frecuencia real del monitor (hasta 144 Hz)
+    if (acc < step) return;
+    dt = Math.min(acc, 1 / 20); acc = 0;
     const t0 = performance.now();
-
     S.dt = dt; S.t += dt;
     for (const m of FX.mods) { try { if (m.update) m.update(dt); } catch (e) { fail(m, e); } }
     for (const m of FX.mods) { try { if (m.draw) m.draw(dt); } catch (e) { fail(m, e); } }
-
     const ms = performance.now() - t0;
-    emaWork = emaWork ? lerp(emaWork, ms, 0.12) : ms;
-    ema = lerp(ema, raw * 1000, 0.08);
-
-    // Detecta el refresco nativo solo cuando llega un frame más rápido.
-    // Una caída de rendimiento nunca se interpreta como una pantalla lenta.
-    if (raw * 1000 < refreshMs * 0.92)
-      refreshMs = Math.max(4.2, lerp(refreshMs, raw * 1000, 0.18));
-
+    emaWork = lerp(emaWork, ms, 0.10);
+    if (raw < 0.12) ema = lerp(ema, raw * 1000, 0.04);
+    else slow = Math.max(0, slow - 3);
     const now = performance.now();
     if (!t0run) t0run = now;
-    const budget = Math.max(5.5, refreshMs - 1.25);
-    const missed = raw * 1000 > refreshMs * 1.38;
-    if (!Q.fixed && D.readyState === 'complete' && now - t0run > 3500 && now > cool) {
-      if (ms > budget * 0.90 || missed) {
-        pressure += raw;
-        headroom = 0;
-      } else {
-        pressure = Math.max(0, pressure - raw * 1.8);
-        if (ms < budget * 0.68 && raw * 1000 < refreshMs * 1.18) headroom += raw;
-        else headroom = 0;
-      }
-
-      if (pressure > 1.25 && Q.down()) {
-        pressure = 0; headroom = 0; cool = now + 8500;
-      } else if (headroom > 6 && Q.up()) {
-        pressure = 0; headroom = 0; cool = now + 9000;
-      }
+    const budget = Q.tier.name === 'high' ? 9 : Q.tier.name === 'mid' ? 14 : 22;
+    if (D.readyState === 'complete' && now - t0run > 5000 && now > cool) {
+      if (emaWork > budget || ema > (Q.tier.name === 'high' ? 25 : 38)) {
+        if (++slow > 85) { slow = 0; cool = now + 7000; Q.down(); }
+      } else slow = Math.max(0, slow - 2);
     }
-
-    FX.fps = 1000 / ema;
-    FX.ms = ms;
-    FX.frameBudget = budget;
+    FX.fps = 1000 / ema; FX.ms = ms;
   };
   const failed = new Set();
   function fail(m, e) {

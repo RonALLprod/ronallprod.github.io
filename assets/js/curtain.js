@@ -1,352 +1,121 @@
-/* RONALL PROD · telón texturizado */
+/* RONALL · telón de transición entre beats
+   Cubre el área de contenido (no toca la barra izquierda ni los paneles de abajo), hace el cambio detrás y se abre.
+   Todo se anima con transform/opacity (Web Animations API → compositor): aunque el hilo principal se ocupe con
+   la decodificación de la portada o las texturas, el telón no se traba y el trabajo pesado queda oculto.
+   Para cambiar recursos o tiempos: solo el objeto CFG de abajo (los archivos están en assets/img/brand/). */
 (() => {
   'use strict';
   const D = document, root = D.documentElement;
   const BASE = (root.dataset.root || '') + 'assets/img/brand/';
-  const ASSETS = {
-    plastic: 'tex-plastic.webp',
-    chains: 'tex-chains.webp',
-    halftone: 'tex-halftone.webp',
-    scratches: 'tex-scratch.webp',
-    logo: 'logo-chrome.webp',
-    frog: 'frog-line.webp'
+  const CFG = {
+    slats: 7,            // franjas del telón
+    close: 430,          // ms que tarda cada franja en bajar
+    stagger: 34,         // desfase entre franjas
+    hold: 340,           // ms con todo cubierto (aquí se hace el cambio)
+    open: 470,           // ms que tarda cada franja en irse
+    textures: ['tex-plastic.webp', 'tex-chains.webp', 'tex-halftone.webp', 'tex-streaks.webp'],
+    logo: 'logo-chrome.webp', frog: 'frog-line.webp', pendant: 'pendant.webp', scratch: 'tex-scratch.webp'
   };
-  const OS_REDUCED = (() => {
-    try { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
-    catch (e) { return false; }
-  })();
-  const CFG = Object.freeze(OS_REDUCED
-    ? { slats: 5, close: 230, stagger: 12, hold: 120, open: 250 }
-    : { slats: 5, close: 390, stagger: 28, hold: 250, open: 430 });
-  const IN = 'cubic-bezier(.70,0,.20,1)';
-  const OUT = 'cubic-bezier(.16,1,.3,1)';
-  const OPEN = 'cubic-bezier(.65,0,.25,1)';
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const finished = animation => animation.finished.catch(() => {});
-  const cache = new Map();
+  const IN = 'cubic-bezier(.7,0,.2,1)', OUT = 'cubic-bezier(.16,1,.3,1)', OPEN = 'cubic-bezier(.65,0,.25,1)';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const fin = a => a.finished.catch(() => {});
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const cache = {};
+  const preload = f => cache[f] || (cache[f] = new Promise(r => { const i = new Image(); i.decoding = 'async'; i.onload = i.onerror = () => r(i); i.src = BASE + f; }));
 
-  function preload(file) {
-    if (cache.has(file)) return cache.get(file);
-    const promise = new Promise(resolve => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = img.onerror = () => resolve(img);
-      img.src = BASE + file;
-    });
-    cache.set(file, promise);
-    return promise;
-  }
-
-  let el = null, stage = null, slats = [], bgEl = null, scEl = null, lines = [];
-  let frog = null, logo = null, nameEl = null, subEl = null;
-  let busy = false, queued = null;
+  let el, stage, slats, bgEl, scEl, lines, frog, logo, nameEl, subEl, busy = false, queued = null, lastTex = -1;
 
   function build() {
     if (el) return;
-    el = D.createElement('div');
-    el.id = 'curtain';
-    el.setAttribute('aria-hidden', 'true');
-
-    const wrap = D.createElement('div');
-    wrap.className = 'cu-st';
-    for (let i = 0; i < CFG.slats; i++) {
-      const slat = D.createElement('i');
-      slat.className = 'cu-s';
-      slat.style.setProperty('--x', ((i / (CFG.slats - 1)) * 100).toFixed(3) + '%');
-      wrap.appendChild(slat);
-    }
-
-    bgEl = D.createElement('div');
-    bgEl.className = 'cu-bg';
-    scEl = D.createElement('div');
-    scEl.className = 'cu-sc';
-
-    el.append(wrap, bgEl, scEl);
-
-    for (let i = 0; i < 2; i++) {
-      const line = D.createElement('i');
-      line.className = 'cu-ln';
-      el.appendChild(line);
-      lines.push(line);
-    }
-
-    const mark = D.createElement('div');
-    mark.className = 'cu-mark';
-
-    frog = D.createElement('img');
-    frog.className = 'cu-frog';
-    frog.alt = '';
-    frog.decoding = 'async';
-
-    logo = D.createElement('img');
-    logo.className = 'cu-logo';
-    logo.alt = '';
-    logo.decoding = 'async';
-
-    nameEl = D.createElement('b');
-    nameEl.className = 'cu-name';
-
-    subEl = D.createElement('small');
-    subEl.className = 'cu-sub';
-
-    mark.append(frog, logo, nameEl, subEl);
-    el.appendChild(mark);
-    D.body.appendChild(el);
-
-    stage = wrap;
-    slats = Array.from(wrap.querySelectorAll('.cu-s'));
-
-    frog.src = BASE + ASSETS.frog;
-    logo.src = BASE + ASSETS.logo;
-
-    el.style.setProperty('--tx', 'url("' + BASE + ASSETS.plastic + '")');
-    el.style.setProperty('--chain', 'url("' + BASE + ASSETS.chains + '")');
-    el.style.setProperty('--half', 'url("' + BASE + ASSETS.halftone + '")');
-    el.style.setProperty('--scr', 'url("' + BASE + ASSETS.scratches + '")');
+    el = D.createElement('div'); el.id = 'curtain'; el.setAttribute('aria-hidden', 'true');
+    let h = '<div class="cu-st">';
+    for (let i = 0; i < CFG.slats; i++) h += `<i class="cu-s" style="--k:${(i / (CFG.slats - 1)).toFixed(3)}"></i>`;
+    h += '</div><div class="cu-bg"></div><div class="cu-sc"></div><i class="cu-ln"></i><i class="cu-ln"></i><i class="cu-ln"></i>' +
+      '<div class="cu-mark"><img class="cu-frog" alt="" decoding="async"><img class="cu-logo" alt="" decoding="async"><b class="cu-name"></b><small class="cu-sub"></small></div>';
+    el.innerHTML = h; D.body.appendChild(el);
+    stage = el.querySelector('.cu-st'); slats = [...el.querySelectorAll('.cu-s')]; bgEl = el.querySelector('.cu-bg'); scEl = el.querySelector('.cu-sc');
+    lines = [...el.querySelectorAll('.cu-ln')]; frog = el.querySelector('.cu-frog'); logo = el.querySelector('.cu-logo');
+    nameEl = el.querySelector('.cu-name'); subEl = el.querySelector('.cu-sub');
+    frog.src = BASE + CFG.frog; logo.src = BASE + CFG.logo;
+    el.style.setProperty('--pend', `url("${BASE + CFG.pendant}")`); el.style.setProperty('--scr', `url("${BASE + CFG.scratch}")`);
   }
 
+  /* área libre: todo menos la barra izquierda (o la superior en móvil) y los paneles de abajo (reproductor y dock) */
   function measure() {
-    if (!el) return;
-    const vw = innerWidth, vh = innerHeight;
-    let left = 0, top = 0, bottom = vh;
-
+    const vw = innerWidth, vh = innerHeight; let L = 0, T = 0, bot = vh;
     const rail = D.querySelector('.rail');
-    if (rail) {
-      const r = rail.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0 && getComputedStyle(rail).display !== 'none') {
-        if (r.height > vh * 0.5 && r.width < vw * 0.5) left = Math.round(r.right);
-        else if (r.top < vh * 0.3) top = Math.round(r.bottom);
-      }
+    if (rail) { const r = rail.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { if (r.height > vh * 0.5 && r.width < vw * 0.5) L = Math.round(r.right); else if (r.top < vh * 0.3) T = Math.round(r.bottom); } }
+    for (const e of [D.querySelector('.mini'), D.getElementById('dock')]) {
+      if (!e) continue; const r = e.getBoundingClientRect();
+      if (r.height > 0 && r.top > vh * 0.4 && r.bottom > 0 && getComputedStyle(e).display !== 'none') bot = Math.min(bot, Math.round(r.top));
     }
-
-    for (const node of [D.querySelector('.mini'), D.getElementById('dock')]) {
-      if (!node) continue;
-      const r = node.getBoundingClientRect();
-      if (r.height > 0 && r.top > vh * 0.4 && r.bottom > 0 &&
-          getComputedStyle(node).display !== 'none') {
-        bottom = Math.min(bottom, Math.round(r.top));
-      }
-    }
-
-    el.style.left = left + 'px';
-    el.style.top = top + 'px';
-    el.style.right = '0px';
-    el.style.bottom = Math.max(0, vh - bottom) + 'px';
+    el.style.left = L + 'px'; el.style.top = T + 'px'; el.style.right = '0px'; el.style.bottom = Math.max(0, vh - bot) + 'px';
   }
 
-  function setMark(info, alreadyCovered) {
-    const title = String(info && info.name || '').trim().toUpperCase();
-    nameEl.textContent = '';
-    for (const char of title) {
-      const span = D.createElement('span');
-      span.textContent = char === ' ' ? '\u00a0' : char;
-      if (alreadyCovered) span.style.opacity = '1';
-      nameEl.appendChild(span);
-    }
-    nameEl.classList.toggle('long', title.length > 22);
-    subEl.textContent = String(info && info.sub || '').trim();
-  }
+  function pickTex() { let i; do { i = Math.floor(Math.random() * CFG.textures.length); } while (i === lastTex && CFG.textures.length > 1); lastTex = i; return CFG.textures[i]; }
 
   async function play(info, swap) {
-    if (busy) {
-      queued = { info, swap };
-      return;
-    }
+    if (busy) { queued = { info, swap }; return; }       // clics seguidos: manda el último cuando todo esté cubierto
     busy = true;
-
-    const animations = [];
-    let swapped = false, cleaned = false;
-
-    const animate = (node, frames, options) => {
-      const animation = node.animate(frames, Object.assign({ fill: 'both' }, options));
-      animations.push(animation);
-      return animation;
-    };
-
-    const applySwap = async fn => {
-      if (swapped) return;
-      swapped = true;
-      if (typeof fn !== 'function') return;
-      let result;
-      try { result = fn(); }
-      catch (error) {
-        console.warn('[RONALL curtain] content swap:', error);
-        return;
-      }
-      if (result && typeof result.then === 'function') {
-        await Promise.race([
-          result.catch(error => console.warn('[RONALL curtain] content ready:', error)),
-          wait(1100)
-        ]);
-      }
-    };
-
+    const anims = [];
+    const A = (node, kf, opt) => { const a = node.animate(kf, Object.assign({ fill: 'both' }, opt)); anims.push(a); return a; };
+    let done = false;
     const cleanup = () => {
-      if (cleaned) return;
-      cleaned = true;
-      for (const animation of animations) {
-        try { animation.cancel(); } catch (e) {}
-      }
-      if (el) el.classList.remove('on');
-      root.classList.remove('cu-run');
-      busy = false;
+      if (done) return; done = true;
+      anims.forEach(a => { try { a.cancel(); } catch (e) {} });
+      if (el) el.classList.remove('on'); root.classList.remove('cu-run'); busy = false;
+      if (queued) { const q = queued; queued = null; play(q.info, q.swap); }
     };
-
+    const guard = setTimeout(cleanup, 7000);
     try {
-      build();
-      measure();
-      setMark(info, false);
-      el.classList.add('on');
-      root.classList.add('cu-run');
+      build(); measure();
+      const tex = pickTex(); stage.style.setProperty('--tx', `url("${BASE + tex}")`);
+      const name = String(info.name || '').toUpperCase();
+      nameEl.innerHTML = [...name].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
+      subEl.textContent = info.sub || '';
+      el.classList.add('on'); root.classList.add('cu-run');
+      // la portada nueva se descarga y decodifica mientras cae el telón
+      [info.cover, info.thumb].filter(Boolean).forEach(u => { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); });
+      preload(tex); preload(CFG.logo);
 
-      // Use one continuous material across all five panels; the CSS maps each slat to its slice.
-      Object.values(ASSETS).forEach(preload);
-      const top = 'translate3d(0,-101%,0)';
-      const closed = 'translate3d(0,0,0)';
-      const bottom = 'translate3d(0,101%,0)';
-      const n = slats.length;
+      const Z = 'translate3d(0,-101%,0)', Y = 'translate3d(0,0,0)', B = 'translate3d(0,101%,0)', n = slats.length;
+      const closing = slats.map((s, i) => A(s, [{ transform: Z }, { transform: Y }], { duration: CFG.close, delay: i * CFG.stagger, easing: IN }));
+      A(bgEl, [{ opacity: 0, transform: 'scale(1.22)' }, { opacity: 0.5, transform: 'scale(1)' }], { duration: 950, delay: 220, easing: OUT });
+      A(scEl, [{ opacity: 0, transform: 'translate3d(0,0,0)' }, { opacity: 0.5, transform: 'translate3d(-36px,26px,0)' }], { duration: 1300, delay: 100, easing: 'linear' });
+      lines.forEach((ln, i) => A(ln, [{ opacity: 0, transform: 'translate3d(115%,0,0)' }, { opacity: 0.95, offset: 0.2 }, { opacity: 0, transform: 'translate3d(-115%,0,0)' }], { duration: 640, delay: 230 + i * 90, easing: 'cubic-bezier(.3,0,.1,1)' }));
+      A(logo, [{ opacity: 0, transform: 'scale(1.28)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 640, delay: 300, easing: OUT });
+      A(frog, [{ opacity: 0, transform: 'translate3d(0,16px,0)' }, { opacity: 0.9, transform: 'translate3d(0,0,0)' }], { duration: 520, delay: 400, easing: OUT });
+      [...nameEl.children].forEach((s, i) => A(s, [{ opacity: 0, transform: 'translate3d(0,.6em,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 480, delay: 470 + i * 22, easing: OUT }));
+      A(subEl, [{ opacity: 0 }, { opacity: 0.8 }], { duration: 420, delay: 640 });
+      await Promise.all(closing.map(fin));                // todo cubierto
 
-      const closeAnims = slats.map((slat, i) =>
-        animate(slat, [{ transform: top }, { transform: closed }], {
-          duration: CFG.close,
-          delay: i * CFG.stagger,
-          easing: IN
-        })
-      );
-
-      animate(bgEl, [
-        { opacity: 0, transform: 'scale(1.06)' },
-        { opacity: 0.34, transform: 'scale(1)' }
-      ], { duration: 760, delay: 130, easing: OUT });
-
-      animate(scEl, [
-        { opacity: 0, transform: 'translate3d(0,0,0)' },
-        { opacity: 0.14, transform: 'translate3d(-8px,4px,0)' }
-      ], { duration: 900, delay: 100, easing: 'linear' });
-
-      lines.forEach((line, i) => animate(line, [
-        { opacity: 0, transform: 'translate3d(105%,0,0)' },
-        { opacity: 0.52, offset: 0.24 },
-        { opacity: 0, transform: 'translate3d(-105%,0,0)' }
-      ], {
-        duration: 540,
-        delay: 180 + i * 110,
-        easing: 'cubic-bezier(.3,0,.1,1)'
-      }));
-
-      animate(logo, [
-        { opacity: 0, transform: 'scale(1.08)' },
-        { opacity: 1, transform: 'scale(1)' }
-      ], { duration: 520, delay: 230, easing: OUT });
-
-      animate(frog, [
-        { opacity: 0, transform: 'translate3d(0,8px,0)' },
-        { opacity: 0.68, transform: 'translate3d(0,0,0)' }
-      ], { duration: 430, delay: 300, easing: OUT });
-
-      [...nameEl.children].forEach((span, i) => animate(span, [
-        { opacity: 0, transform: 'translate3d(0,.35em,0)' },
-        { opacity: 1, transform: 'translate3d(0,0,0)' }
-      ], { duration: 390, delay: 350 + i * 15, easing: OUT }));
-
-      animate(subEl, [{ opacity: 0 }, { opacity: 0.66 }], {
-        duration: 340,
-        delay: 500,
-        easing: OUT
-      });
-
-      await Promise.race([
-        Promise.all(closeAnims.map(finished)),
-        wait(CFG.close + CFG.stagger * (n - 1) + 700)
-      ]);
-
-      if (queued) {
-        info = queued.info;
-        swap = queued.swap;
-        queued = null;
-        setMark(info, true);
-      }
-
-      await applySwap(swap);
+      // aquí se cambia la pantalla de verdad (portada, título, datos, fondo, acento): nadie lo ve
+      let run = swap; if (queued) { run = queued.swap; queued = null; }
+      let ready; try { ready = run(); } catch (e) { console.warn('[curtain]', e); }
+      await Promise.race([Promise.resolve(ready).catch(() => {}), wait(900)]);
       await wait(CFG.hold);
 
+      // se abre: el glow vuelve ya, la marca se retira y las franjas salen en sentido contrario
       root.classList.remove('cu-run');
-      const opening = [];
-
-      opening.push(animate(logo, [
-        { opacity: 1, transform: 'scale(1)' },
-        { opacity: 0, transform: 'scale(.96)' }
-      ], { duration: 320, easing: 'cubic-bezier(.5,0,.8,.3)' }));
-
-      opening.push(animate(frog, [
-        { opacity: 0.68 },
-        { opacity: 0 }
-      ], { duration: 250 }));
-
-      opening.push(animate(nameEl, [
-        { opacity: 1, transform: 'translate3d(0,0,0)' },
-        { opacity: 0, transform: 'translate3d(0,-8px,0)' }
-      ], { duration: 280 }));
-
-      opening.push(animate(subEl, [
-        { opacity: 0.66 },
-        { opacity: 0 }
-      ], { duration: 230 }));
-
-      opening.push(animate(bgEl, [
-        { opacity: 0.34 },
-        { opacity: 0 }
-      ], { duration: 400, delay: 40 }));
-
-      opening.push(animate(scEl, [
-        { opacity: 0.14 },
-        { opacity: 0 }
-      ], { duration: 400, delay: 40 }));
-
-      slats.forEach((slat, i) => opening.push(animate(slat, [
-        { transform: closed },
-        { transform: bottom }
-      ], {
-        duration: CFG.open,
-        delay: 70 + (n - 1 - i) * CFG.stagger,
-        easing: OPEN
-      })));
-
-      await Promise.race([
-        Promise.all(opening.map(finished)),
-        wait(CFG.open + CFG.stagger * (n - 1) + 700)
-      ]);
-    } catch (error) {
-      console.warn('[RONALL curtain] transition fallback:', error);
-      if (!swapped) await applySwap(swap);
-    } finally {
-      cleanup();
-      const next = queued;
-      queued = null;
-      if (next) void play(next.info, next.swap);
-    }
+      const outs = [];
+      outs.push(A(logo, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 380, easing: 'cubic-bezier(.5,0,.8,.3)' }));
+      outs.push(A(frog, [{ opacity: 0.9 }, { opacity: 0 }], { duration: 300 }));
+      outs.push(A(nameEl, [{ opacity: 1, transform: 'translate3d(0,0,0)' }, { opacity: 0, transform: 'translate3d(0,-14px,0)' }], { duration: 320 }));
+      outs.push(A(subEl, [{ opacity: 0.8 }, { opacity: 0 }], { duration: 260 }));
+      outs.push(A(bgEl, [{ opacity: 0.5 }, { opacity: 0 }], { duration: 520, delay: 80 }));
+      outs.push(A(scEl, [{ opacity: 0.5 }, { opacity: 0 }], { duration: 520, delay: 80 }));
+      slats.forEach((s, i) => outs.push(A(s, [{ transform: Y }, { transform: B }], { duration: CFG.open, delay: 120 + (n - 1 - i) * CFG.stagger, easing: OPEN })));
+      await Promise.all(outs.map(fin));
+    } catch (e) { console.warn('[curtain]', e); try { swap(); } catch (e2) {} }
+    clearTimeout(guard); cleanup();
   }
 
-  function ok() {
-    return !!(D.body && Element.prototype.animate && !D.hidden &&
-      !root.classList.contains('rm') && !(window.FX && FX.reduce));
-  }
+  const ok = () => !!(D.body && Element.prototype.animate) && !D.hidden && !root.classList.contains('rm') && !(window.FX && FX.reduce);
+  window.CURT = { play, ok, CFG };
 
-  window.CURT = { play, ok, CFG, get busy() { return busy; } };
-
-  addEventListener('resize', () => {
-    if (busy) measure();
-  }, { passive: true });
-
-  addEventListener('load', () => {
-    setTimeout(() => {
-      try {
-        if (navigator.connection && navigator.connection.saveData) return;
-      } catch (e) {}
-      Object.values(ASSETS).forEach(preload);
-      try {
-        if (D.fonts && D.fonts.load) D.fonts.load('400 32px Kosmos').catch(() => {});
-      } catch (e) {}
-    }, 650);
-  }, { once: true });
+  // precarga de recursos de la marca cuando la página ya terminó de cargar (para que el primer telón no espere red)
+  addEventListener('load', () => setTimeout(() => {
+    try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {}
+    [CFG.logo, CFG.frog, CFG.pendant, CFG.scratch, ...CFG.textures].forEach(preload);
+  }, 2500), { once: true });
 })();

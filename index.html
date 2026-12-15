@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-root="" data-build="V101.0"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="es" data-root="" data-build="V94.2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RONALL PROD | Beats e instrumentales: Trap, Detroit y Type Beats</title>
 <meta name="description" content="Beats de RONALL PROD: trap latino, Detroit trap y YN Jay type beats. Escucha y compra tu licencia online.">
 <link rel="canonical" href="https://ronallprod.github.io/"><meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -8,17 +8,17 @@
 <link rel="preconnect" href="https://kwmofbiiwvpojtkvlmxz.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/kosmos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G30"><link rel="stylesheet" href="assets/css/clean.css?v=G30"><link rel="stylesheet" href="assets/css/fx.css?v=R95"><link rel="stylesheet" href="assets/css/curtain.css?v=R99">
-<script>window.__FXV="FX11"</script>
-<script src="assets/js/fx-core.js?v=FX12"></script>
+<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G30"><link rel="stylesheet" href="assets/css/clean.css?v=G30"><link rel="stylesheet" href="assets/css/fx.css?v=G30"><link rel="stylesheet" href="assets/css/curtain.css?v=C1">
+<script>window.__FXV="FX10"</script>
+<script src="assets/js/fx-core.js?v=G30"></script>
 
-<script defer src="assets/js/fx-motion.js?v=G30"></script><script defer src="assets/js/fx-audio.js?v=G30"></script><script defer src="assets/js/fx-render.js?v=FX12"></script><script defer src="assets/js/curtain.js?v=R99"></script>
+<script defer src="assets/js/fx-motion.js?v=G30"></script><script defer src="assets/js/fx-audio.js?v=G30"></script><script defer src="assets/js/fx-render.js?v=G30"></script><script defer src="assets/js/curtain.js?v=C1"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 20 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
-</script><link rel="stylesheet" href="assets/css/final.css?v=R97">
+</script><link rel="stylesheet" href="assets/css/final.css?v=22">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":"LUCERO DEL ALBA","url":"https://ronallprod.github.io/beats/lucero-del-alba/"},{"@type":"ListItem","position":2,"name":"LA CAMA VACÍA","url":"https://ronallprod.github.io/beats/la-cama-vacia/"},{"@type":"ListItem","position":3,"name":"CLICK CLACK","url":"https://ronallprod.github.io/beats/click-clack/"},{"@type":"ListItem","position":4,"name":"CAMBIO DE PAREJA","url":"https://ronallprod.github.io/beats/cambio-de-pareja/"}]}</script>
 </head>
 <body>
@@ -1049,35 +1049,11 @@ $('#f-q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() 
 $('#f-clr').onclick = () => setQ('', true);
 $('#f-sort').onchange = e => { st.sort = e.target.value; draw(); };
 $('#seg').onclick = e => { const b = e.target.closest('[data-view]'); if (!b) return; st.view = b.dataset.view; LS.set('ron_view', st.view); draw(); };
-function runBeatSelection(b, autoplay) {
-  if (!b) return null;
-  const needsHome = curView !== 'home';
-  const changed = !cur || cur.id !== b.id;
-  const apply = () => {
-    const ready = select(b, { noHash: true, behind: true });
-    if (needsHome) show('home', { first: true, push: false });
-    if (autoplay && !isPlaying(b)) P.play(b, view.length ? view : beats);
-    return ready;
-  };
-  if ((needsHome || changed) && curtainOK()) {
-    try {
-      CURT.play(beatInfo(b), apply);
-      return 'curtain';
-    } catch (error) {
-      console.warn('[RONALL] telón no disponible; cambio directo:', error);
-    }
-  }
-  const via = select(b, { noHash: true, instant: true, behind: needsHome });
-  if (needsHome) show('home');
-  if (autoplay && !isPlaying(b)) P.play(b, view.length ? view : beats);
-  return via;
-}
-function playBeatCard(b) { return runBeatSelection(b, true); }
 const onCard = e => {
   if (e.target.closest('[data-reset]')) { st.g = ''; setQ(''); return; }
   const c = e.target.closest('.bc'); if (!c) return; const b = beats.find(x => x.id === c.dataset.id); if (!b) return;
-  if (e.target.closest('[data-pl]')) playBeatCard(b);
-  else goBeat(b, true);
+  if (e.target.closest('[data-pl]')) { select(b, { noHash: true }); P.play(b, view.length ? view : beats); }
+  else { select(b, { noHash: true }); show('home'); if (!isPlaying(b)) P.play(b, view.length ? view : beats); }
 };
 [grid, more].forEach(g => {
   g.addEventListener('click', onCard);
@@ -1111,7 +1087,7 @@ function visuals(b, inst) {
   clearTimeout(swT);
   if (inst) {
     // con el telón cerrado: todo cambia de golpe y limpio (el telón ya lo cubre)
-    U.letters($('#ttl'), b.name, { instant: true, delay: 470 });
+    U.letters($('#ttl'), b.name, { instant: true, delay: 300 });
     im.alt = 'Portada de ' + b.name;
     const src = b.cover || b.thumb, pre = new Image(); pre.src = src;
     const decoded = (pre.decode ? pre.decode() : Promise.resolve()).catch(() => {});
@@ -1142,22 +1118,15 @@ function visuals(b, inst) {
     swT = setTimeout(() => { if (cur && cur.id === b.id) { swapInfo(b); renderLics(); } els.forEach(e => e.classList.remove('sw-out')); }, 170);
   } else { swapInfo(b); renderLics(); window.__sel1 = 1; }
 }
-const beatInfo = b => ({
-  name: b.name,
-  sub: [b.genre || b.type, b.bpm && b.bpm + ' BPM', b.key].filter(Boolean).join(' · '),
-  cover: b.cover, thumb: b.thumb
-});
-const curtainOK = () => !!(window.CURT && typeof CURT.ok === 'function' && CURT.ok());
 function select(b, o = {}) {
-  if (!b) return null;
+  if (!b) return;
   const changed = !cur || cur.id !== b.id;
   cur = b;
-  let via = null;
   if (changed) {
-    if (o.behind) via = visuals(b, true);
-    else if (!o.instant && curtainOK() && curView === 'home') {
-      via = 'curtain';
-      CURT.play(beatInfo(b), () => (cur && cur.id === b.id) ? visuals(b, true) : null);
+    if (window.__sel1 && !o.instant && curView === 'home' && window.CURT && CURT.ok()) {
+      // cambio de beat con telón: la pantalla de verdad cambia cuando todo está cubierto
+      CURT.play({ name: b.name, sub: [b.genre || b.type, b.bpm && b.bpm + ' BPM', b.key].filter(Boolean).join(' · '), cover: b.cover, thumb: b.thumb },
+        () => (cur && cur.id === b.id) ? visuals(b, true) : null);
     } else visuals(b, false);
   }
   $('#sold').hidden = !b.exclusiveSold;
@@ -1170,10 +1139,7 @@ function select(b, o = {}) {
   }
   if (!o.noHash) { try { history.replaceState(null, '', '/?beat=' + encodeURIComponent(b.slug)); } catch (e) {} }
   if (o.scroll) vEl('home').scrollTo({ top: 0, behavior: 'smooth' });
-  return via;
 }
-function goBeat(b, autoplay) { return runBeatSelection(b, autoplay); }
-
 $('#tgs').onclick = e => { const x = e.target.closest('[data-t]'); if (!x) return; setQ(x.dataset.t); show('catalogo'); };
 cplay.onclick = () => { if (cur) { U.vib(10); P.play(cur, view.length ? view : beats); } };
 add.onclick = () => { const k = lui && lui.value; if (!k || !cur) return; U.vib(12); R.Cart.has(cur.id, k) ? R.openCart() : R.Cart.add(cur, k, im); };
@@ -1181,7 +1147,7 @@ buy.onclick = () => { const k = lui && lui.value; if (!k || !cur) return; R.trac
 R.Cart.ev.addEventListener('change', () => refresh(lui && lui.value));
 $('#b-cp').onclick = () => cur && R.copy(R.beatUrl(cur), 'Enlace copiado');
 $('#b-sh').onclick = () => cur && R.share(cur);
-$('#mtk').onclick = () => { const b = P.cur; if (!b) return; const x = beats.find(v => v.id === b.id); if (x) goBeat(x, false); };
+$('#mtk').onclick = () => { const b = P.cur; if (!b) return; const x = beats.find(v => v.id === b.id); if (x) { if (!cur || cur.id !== x.id) select(x, { noHash: true }); show('home'); } };
 
 function sync() {
   const on = !!(cur && isPlaying(cur));
@@ -1197,8 +1163,8 @@ P.ev.addEventListener('load', e => {
   const x = beats.find(v => v.id === e.detail.id);
   if (!x || (cur && cur.id === x.id)) return;
   root.classList.add('fz'); clearTimeout(fzT); fzT = setTimeout(() => root.classList.remove('fz'), 460);
-  const via = select(x, { noHash: curView !== 'home' });
-  if (!U.reduce && via !== 'curtain') for (const el of D.querySelectorAll('#v-home .art-w, #v-home .info')) el.animate([{ opacity: 0, transform: 'translateX(26px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  select(x, { noHash: curView !== 'home' });
+  if (!U.reduce) for (const el of D.querySelectorAll('#v-home .art-w, #v-home .info')) el.animate([{ opacity: 0, transform: 'translateX(26px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 });
 /* anterior / siguiente junto al play de la portada */
 for (const [id, dir, icon, label] of [['hpv', -1, 'prev', 'Beat anterior'], ['hnx', 1, 'next', 'Beat siguiente']]) {
@@ -1269,7 +1235,7 @@ if (beats.length) {
   let h0 = location.hash.slice(1); try { h0 = decodeURIComponent(h0); } catch (e) {}
   if (!h0) h0 = new URLSearchParams(location.search).get('beat') || '';
   if (!h0) { const pm0 = /\/beats\/([^\/]+)\/?$/.exec(location.pathname); if (pm0) h0 = pm0[1]; }
-  select(beats.find(b => b.slug === h0 || b.id === h0) || beats[0], { noHash: true, instant: true });
+  select(beats.find(b => b.slug === h0 || b.id === h0) || beats[0], { noHash: true });
 } else { U.letters($('#ttl'), 'RONALL PROD'); $('.acts').hidden = true; }
 route(true);
 /* suena de una; si el navegador bloquea el audio, arranca con el primer toque o tecla */
