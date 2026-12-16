@@ -380,7 +380,7 @@ void main(){
       // de cada letra animada. El resto del texto conserva una caché más amplia.
       const follow = !!it.r.follow;
       const tnow = performance.now();
-      if (follow) { if (it.tex && it.key && this.snap <= 0 && tnow - (it.tb || 0) < 34) return it.tex; it.tb = tnow; }   // el título se hornea a ~30 Hz, no a cada frame del monitor
+      if (follow) { if (it.tex && it.key && this.snap <= 0 && tnow - (it.tb || 0) < 50) return it.tex; it.tb = tnow; }   // el título se hornea a ~20 Hz, no a cada frame del monitor
       else if (it.tex && it.key && this.snap <= 0 && (this.tick + ((it.seed * 7) | 0)) % 6) return it.tex;
       const el = it.el, w = el.offsetWidth, h = el.offsetHeight;
       if (w < 4 || h < 4) return null;
