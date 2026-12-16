@@ -11,10 +11,8 @@ const live = cat.beats.filter(b => b.visibility === 'public' && b.active !== fal
 
 fs.writeFileSync(R + '/data/beats.public.json', JSON.stringify({ beats: live }));
 const bd = R + '/beats';
-fs.mkdirSync(bd, { recursive: true });
-for (const d of fs.readdirSync(bd)) {
-  if (!live.some(b => b.slug === d)) fs.rmSync(path.join(bd, d), { recursive: true, force: true });
-}
+// Páginas de beats individuales desactivadas: cada beat se abre en la portada con /?beat=slug
+fs.rmSync(bd, { recursive: true, force: true });
 
 const jpg = p => { const j = p.replace(/\.webp$/, '.jpg'); return fs.existsSync(R + '/' + j) ? j : p; };
 const slugOf = b => b.slug || b.id;
@@ -42,7 +40,7 @@ const page = ({ title, desc, url, img, type, data, body }) => `<!doctype html>
 <style>${CSS}</style>${data.map(ld).join('')}</head><body><div class="bg" style="background-image:url('${img}')"></div>
 <header><a href="${S.url}/">${esc(S.brand.name)}</a><a href="${S.url}/beats/">Todos los beats</a></header><main>${body}</main></body></html>`;
 
-for (const b of live) {
+for (const b of []) {
   const url = `${S.url}/beats/${slugOf(b)}/`, img = `${S.url}/${jpg(b.cover)}`, buy = `${S.url}/?beat=${encodeURIComponent(slugOf(b))}`;
   const desc = `Escucha ${b.name}, ${styleOf(b)}${specs(b) ? ' a ' + specs(b) : ''} de ${S.brand.name}. Beat con licencias desde ${S.currency} ${price(b)}.`;
   const others = live.filter(x => x !== b).slice(0, 8);
@@ -61,9 +59,9 @@ for (const b of live) {
   }));
 }
 
-const list = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: live.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: `${S.url}/beats/${slugOf(b)}/` })) };
+const list = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: live.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: `${S.url}/?beat=${encodeURIComponent(slugOf(b))}` })) };
 const styles = [...new Set(live.flatMap(b => [b.type, b.genre]).filter(Boolean))].join(', ');
-fs.writeFileSync(bd + '/index.html', page({
+if (false) fs.writeFileSync(bd + '/index.html', page({
   title: `Beats e instrumentales: ${styles} | ${S.brand.name}`, desc: `Catálogo de beats de ${S.brand.name}: ${styles}. Escucha y compra tu licencia.`,
   url: S.url + '/beats/', img: S.url + '/og.jpg', type: 'website', data: [list],
   body: `<h1>Beats</h1><p>Instrumentales de ${esc(S.brand.name)}: ${esc(styles)}. Elige uno para escucharlo.</p><div class="g">${live.map(card).join('')}</div>`
@@ -77,13 +75,13 @@ let home = fs.readFileSync(R + '/index.html', 'utf8')
   .replace(/(<meta (?:name|property)="(?:og:|twitter:)?description" content=")[^"]*/g, `$1${esc(HD)}`)
   .replace(/<script type="application\/ld\+json">\{"@context": ?"https:\/\/schema.org", ?"@type": ?"ItemList".*?<\/script>/, ld(list));
 // Enlaces rastreables en el pie de la portada, en letra pequeña
-const block = `<!--seo-->${live.map(b => `<a href="beats/${slugOf(b)}/">${esc(b.name)}</a>`).join('')}<a href="beats/">Todos los beats</a><!--/seo-->`;
+const block = '';
 home = home.replace(/[ \t]*<!--seo-->.*?<!--\/seo-->\n?/s, '');
 // Siempre el primer pie (el de la portada), tenga o no estilo de una pasada anterior
 home = home.replace(/<footer class="foot"[^>]*>/, () => '<footer class="foot" style="flex-wrap:wrap">' + block);
 fs.writeFileSync(R + '/index.html', home);
 
 const today = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(R + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n<url><loc>${S.url}/</loc><lastmod>${today}</lastmod></url>\n<url><loc>${S.url}/beats/</loc><lastmod>${today}</lastmod></url>\n${live.map(b => `<url><loc>${S.url}/beats/${slugOf(b)}/</loc><lastmod>${b.created || today}</lastmod><image:image><image:loc>${S.url}/${jpg(b.cover)}</image:loc></image:image></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(R + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${S.url}/</loc><lastmod>${today}</lastmod></url>\n</urlset>\n`);
 fs.writeFileSync(R + '/robots.txt', `User-agent: *\nAllow: /\nDisallow: /private.html\nDisallow: /panel.html\nSitemap: ${S.url}/sitemap.xml\n`);
-console.log(`OK · ${live.length} beat(s) con página propia:`, live.map(b => `${S.url}/beats/${b.slug}/`).join('\n  '));
+console.log(`OK · ${live.length} beat(s) en el catálogo (sin páginas aparte)`);

@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const _nf=new Intl.NumberFormat('en-US',{style:'currency',currency:S.currency,maximumFractionDigits:0});
 const money=n=>_nf.format(n);
 const fmt=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')};
-const beatUrl=b=>`${S.url}/beats/${b.slug}/`;
+const beatUrl=b=>`${S.url}/?beat=${encodeURIComponent(b.slug)}`;
 const price=(b,k)=>(b.prices&&b.prices[k]!=null?b.prices[k]:S.licenses[k].price);
 const was=(b,k)=>{const L=S.licenses[k];return L&&L.was&&!(b.prices&&b.prices[k]!=null)&&L.was>price(b,k)?L.was:null};
 const avail=(b,k)=>b.licenses.includes(k)&&!(S.licenses[k].exclusive&&b.exclusiveSold);

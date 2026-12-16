@@ -208,7 +208,7 @@ function select(b, o = {}) {
   $('#ty').textContent = b.type || 'Beat';
   $('#meta').innerHTML = [b.genre, b.bpm && b.bpm + ' BPM', b.key, b.duration && R.fmt(b.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
   $('#tgs').innerHTML = SHOW_TAGS ? tagsOf(b).slice(0, 6).map(x => `<button type="button" data-t="${esc(x)}">#${esc(x)}</button>`).join('') : '';
-  $('#b-pg').href = `beats/${b.slug}/`; $('#sold').hidden = !b.exclusiveSold;
+  if ($('#b-pg')) $('#b-pg').hidden = true; $('#sold').hidden = !b.exclusiveSold;
   renderLics(); sync(); drawMore();
   $$('.bc').forEach(c => c.classList.toggle('sel', c.dataset.id === b.id));
   if (!o.noHash) { try { history.replaceState(null, '', '#' + b.slug); } catch (e) {} }
