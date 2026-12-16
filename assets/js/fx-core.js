@@ -108,9 +108,9 @@
 
   /* ── Calidad adaptativa ── */
   const TIERS = {
-    low:  { name: 'low',  bg: 0.34, glow: 0.32, levels: 4, fps: 30, ca: 1, mb: 0 },
-    mid:  { name: 'mid',  bg: 0.56, glow: 0.5, levels: 5, fps: 45, ca: 1, mb: 0 },
-    high: { name: 'high', bg: 0.74, glow: 0.68, levels: 6, fps: 60, ca: 1, mb: 0 }
+    low:  { name: 'low',  bg: 0.32, glow: 0.30, levels: 4, fps: 30, ca: 1, mb: 0 },
+    mid:  { name: 'mid',  bg: 0.42, glow: 0.38, levels: 4, fps: 60, ca: 1, mb: 0 },
+    high: { name: 'high', bg: 0.52, glow: 0.46, levels: 5, fps: 60, ca: 1, mb: 0 }
   };
   const ORDER = ['low', 'mid', 'high'];
   const q = new URLSearchParams(location.search).get('fx');
