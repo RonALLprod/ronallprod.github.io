@@ -193,9 +193,9 @@ html:has(.dd.open) #fx-glow{opacity:0!important}
 html body .mini.glass:not(#_a):not(#_b):not(#_c){background:#0b0b0d!important}
 
 /* Conversor de moneda */
-.px{font-family:"T Lostar",var(--num,Acidic),sans-serif;font-weight:400;display:inline-flex;flex-direction:column;align-items:inherit;line-height:1}
-.px .pu{font:600 .38em/1 system-ui,sans-serif;letter-spacing:.04em;opacity:.45;margin-top:.5em}
-.cartb .px,.ci-p .px,.bc-pr .px{flex-direction:row;align-items:baseline;gap:.5em}.ci-p .px .pu,.bc-pr .px .pu{margin:0;font-size:.55em}
+.px{font-family:"T Cloister",Georgia,serif;font-weight:400;display:inline-flex;flex-direction:column;align-items:inherit;line-height:1}
+.px .pu{font:400 .5em/1 "T Cloister",Georgia,serif;letter-spacing:.03em;opacity:.5;margin-top:.45em}
+.cartb .px,.ci-p .px,.bc-pr .px{flex-direction:row;align-items:baseline;gap:.5em}.ci-p .px .pu,.bc-pr .px .pu{margin:0;font-size:.6em}
 .window-tools{display:flex;align-items:center;gap:10px}
 .curb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:99px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;font:800 12px/1 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
 .curb:hover{background:#ffffff22}.fl{width:22px;height:15px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0006}
