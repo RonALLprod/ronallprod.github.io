@@ -11,7 +11,7 @@ html body .license-layer.is-open .license-backdrop{background:rgba(0,0,0,.92)!im
 @media(max-width:760px){#v-home .hero .art-w{width:min(76vw,38dvh);margin-bottom:26px}#v-home .hero .info{width:100%}#v-home .info .kicker,#v-home .info h1{text-align:center;justify-content:center}}
 /* licencias sin postprocesado */
 html body.license-window-open #fx-glow{opacity:0!important;visibility:hidden!important;transition:none!important}
-html body .license-window,html body .license-window *{text-shadow:none!important;filter:none!important;mix-blend-mode:normal!important}
+html body .license-window,html body .license-window *:not(.blurin){text-shadow:none!important;filter:none!important;mix-blend-mode:normal!important}
 .license-layer.is-open .lic,.license-layer.is-open .buy{animation:rin .45s cubic-bezier(.2,.8,.2,1) backwards}
 .license-layer.is-open .lic:nth-child(2){animation-delay:50ms}.license-layer.is-open .lic:nth-child(3){animation-delay:100ms}.license-layer.is-open .lic:nth-child(4){animation-delay:150ms}.license-layer.is-open .buy{animation-delay:90ms}
 /* cambio de sección: solo transform y opacidad (sin blur) */
@@ -203,3 +203,9 @@ html body .mini.glass:not(#_a):not(#_b):not(#_c){background:#0b0b0d!important}
 #curm button{display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
 #curm button span{opacity:.5;font-size:.85em}#curm button:hover,#curm button.on{background:#ff10181f}#curm button.on b{color:#ff4a52}
 #curm p{margin:6px 12px 4px;font-size:11px;opacity:.45}
+
+/* Desenfoque del precio al cambiar de licencia */
+@keyframes priceBlur{0%{filter:blur(var(--b,7px));opacity:.3;transform:scale(var(--s,1.04))}60%{opacity:1}100%{filter:blur(0);opacity:1;transform:none}}
+html body .license-window .blurin.blurin.blurin{animation:priceBlur .6s cubic-bezier(.2,.8,.2,1) both!important;transform-origin:left center;--b:7px;--s:1.04}
+html body .license-window .blurin.up.blurin.blurin{--b:16px;--s:1.14;animation-duration:.75s!important}
+@media (prefers-reduced-motion:reduce){html body .license-window .blurin{animation:none!important}}

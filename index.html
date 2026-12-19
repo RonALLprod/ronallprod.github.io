@@ -18,7 +18,7 @@
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
-</script><link rel="stylesheet" href="assets/css/final.css?v=30">
+</script><link rel="stylesheet" href="assets/css/final.css?v=31">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":"LUCERO DEL ALBA","url":"https://ronallprod.github.io/?beat=lucero-del-alba"},{"@type":"ListItem","position":2,"name":"LA CAMA VACÍA","url":"https://ronallprod.github.io/?beat=la-cama-vacia"},{"@type":"ListItem","position":3,"name":"CLICK CLACK","url":"https://ronallprod.github.io/?beat=click-clack"},{"@type":"ListItem","position":4,"name":"CAMBIO DE PAREJA","url":"https://ronallprod.github.io/?beat=cambio-de-pareja"}]}</script>
 <link rel="stylesheet" href="assets/css/textures.css?v=T2"><link rel="stylesheet" href="assets/css/license-remaster.css?v=L5"></head>
 <body>
@@ -411,6 +411,10 @@ window.RON={S,$,$$,esc,money,moneyH,CUR,flag,setCur,getCur:()=>cur,fmt,beatUrl,p
     if (!el) return;
     const money = window.RON ? RON.money : (n => '$' + n), from = el._v ?? 0;
     el._v = to; cancelAnimationFrame(el._r);
+    if (from && from !== to && !reduce && el.closest('.license-window')) {   // el precio se desenfoca y se enfoca al cambiar (más fuerte si sube)
+      el.classList.remove('blurin', 'up'); void el.offsetWidth; el.classList.add('blurin'); el.classList.toggle('up', to > from);
+      clearTimeout(el._bt); el._bt = setTimeout(() => el.classList.remove('blurin', 'up'), 800);
+    }
     if (reduce || from === to) { el.innerHTML = RON.moneyH(to); return; }
     const t0 = performance.now(), dur = o.dur || 620;
     const f = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.innerHTML = RON.moneyH(Math.round(from + (to - from) * e)); if (k < 1) el._r = requestAnimationFrame(f); };
