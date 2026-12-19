@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://kwmofbiiwvpojtkvlmxz.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/kosmos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G30"><link rel="stylesheet" href="assets/css/clean.css?v=G30"><link rel="stylesheet" href="assets/css/fx.css?v=G31">
+<link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G30"><link rel="stylesheet" href="assets/css/clean.css?v=G30"><link rel="stylesheet" href="assets/css/fx.css?v=G35">
 <script>window.__FXV="FX10"</script>
 <script src="assets/js/fx-core.js?v=G32"></script>
 
-<script defer src="assets/js/fx-motion.js?v=G30"></script><script defer src="assets/js/fx-audio.js?v=G30"></script><script defer src="assets/js/fx-render.js?v=G34"></script>
+<script defer src="assets/js/fx-motion.js?v=G30"></script><script defer src="assets/js/fx-audio.js?v=G30"></script><script defer src="assets/js/fx-render.js?v=G34"></script><script defer src="assets/js/curtain.js?v=C7"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 35 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
@@ -1152,7 +1152,7 @@ function visuals(b, inst) {
   } else { swapInfo(b); renderLics(); window.__sel1 = 1; }
 }
 const beatInfo = b => ({ name: b.name, sub: [b.genre || b.type, b.bpm && b.bpm + ' BPM', b.key].filter(Boolean).join(' · '), cover: b.cover, thumb: b.thumb });
-const curtainOK = () => false;   // telón retirado
+const curtainOK = () => !!(window.__sel1 && window.CURT && CURT.ok());
 let selRet = null;
 function select(b, o = {}) {
   if (!b) return null;
