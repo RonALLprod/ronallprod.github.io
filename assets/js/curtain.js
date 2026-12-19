@@ -9,10 +9,10 @@
   const D = document, root = D.documentElement;
   const BASE = new URL((root.dataset.root || '') + 'assets/video/', D.baseURI).href;
   const CFG = {
-    rate: 2,          // velocidad del video (2 = el video de 3,5 s dura 1,75 s)
+    rate: 1,          // el video ya viene a velocidad final (1,77 s, 60 fps): sin playbackRate, que era lo que lo hacía saltar
     dark: 0.96,       // opacidad del oscurecido (1 = negro total)
     darkIn: 190,      // ms en oscurecer
-    lightAt: 2.05,    // segundo del video (a velocidad 1) en que empieza a aclarar: cuando el logo ya va de salida
+    lightAt: 1.02,    // segundo del video en que empieza a aclarar: el logo ya va de salida y termina de salir con la pantalla clara
     lightOut: 420,    // ms en aclarar
     swapMax: 900      // ms máximos esperando a que el beat nuevo esté listo
   };
@@ -25,10 +25,11 @@
     veil = D.createElement('div'); veil.id = 'curtain-veil'; veil.setAttribute('aria-hidden', 'true');
     vid = D.createElement('video'); vid.id = 'curtain-vid'; vid.setAttribute('aria-hidden', 'true'); vid.tabIndex = -1;
     vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.preload = 'auto'; vid.disablePictureInPicture = true; vid.setAttribute('muted', '');
-    for (const [f, t] of [['telon.webm', 'video/webm; codecs="vp9"'], ['telon.mp4', 'video/mp4']]) {
+    for (const [f, t] of [['telon2.webm', 'video/webm; codecs="vp9"'], ['telon2.mp4', 'video/mp4']]) {
       const s = D.createElement('source'); s.src = BASE + f; s.type = t; vid.appendChild(s);
     }
     vid.addEventListener('canplaythrough', () => { ready = true; }, { once: true });
+    vid.addEventListener('loadeddata', () => { try { vid.currentTime = 0.001; } catch (e) {} }, { once: true });
     vid.addEventListener('error', () => { failed = true; }, true);
     D.body.append(veil, vid);
     try { vid.load(); } catch (e) {}
@@ -55,12 +56,14 @@
     const guard = setTimeout(cleanup, 8000);
     try {
       build();
-      let withLogo = ready && !failed;
+      if (!ready && !failed) await Promise.race([new Promise(res => vid.addEventListener('canplay', res, { once: true })), wait(450)]);
+      let withLogo = !failed && vid.readyState >= 3;
       veil.classList.add('on'); root.classList.add('cu-run');
       if (withLogo) {
         try { vid.currentTime = 0; vid.playbackRate = CFG.rate; vid.classList.add('on'); const p = vid.play(); if (p && p.catch) await p.catch(() => { withLogo = false; vid.classList.remove('on'); }); }
         catch (e) { withLogo = false; vid.classList.remove('on'); }
       }
+      if (withLogo && vid.requestVideoFrameCallback) await Promise.race([new Promise(res => vid.requestVideoFrameCallback(res)), wait(220)]);
       // 1 · todo se oscurece
       await fin(A(veil, [{ opacity: 0 }, { opacity: CFG.dark }], { duration: CFG.darkIn, easing: 'cubic-bezier(.4,0,.2,1)' }));
       // 2 · con todo cubierto se cambia la pantalla de verdad: nadie lo ve
@@ -70,6 +73,7 @@
       // 3 · el logo hace su recorrido; cuando va de salida la pantalla se aclara
       if (withLogo) await untilTime(CFG.lightAt, CFG.rate); else await wait(160);
       await fin(A(veil, [{ opacity: CFG.dark }, { opacity: 0 }], { duration: CFG.lightOut, easing: 'cubic-bezier(.3,0,.2,1)' }));
+      if (withLogo && !vid.ended) await new Promise(res => { const t = setTimeout(res, 1500); vid.addEventListener('ended', () => { clearTimeout(t); res(); }, { once: true }); });
     } catch (e) { console.warn('[curtain]', e); try { swap(); } catch (e2) {} }
     clearTimeout(guard); cleanup();
   }
