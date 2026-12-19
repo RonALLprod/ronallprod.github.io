@@ -542,7 +542,8 @@ void main(){
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(this.emit.p);
       const U = this.emit.U;
-      if (root.classList.contains('license-window-open')) { this.snap = Math.max(this.snap, 2); if (this.shown) { this.c.style.visibility = 'hidden'; this.shown = false; } return; }   // panel de licencias: sin glow
+      if (root.classList.contains('license-window-open') || D.querySelector('.license-layer:not([hidden])')) {   // también mientras el panel se va: nada del panel brilla al cerrar
+        this.snap = Math.max(this.snap, 2); if (this.shown) { this.c.style.visibility = 'hidden'; this.shown = false; } return; }   // panel de licencias: sin glow
       gl.uniform2f(U.uView, vw, vh);
       let drawn = 0;
       const dt = S.dt;

@@ -12,7 +12,7 @@
 <script>window.__FXV="FX10"</script>
 <script src="assets/js/fx-core.js?v=G32"></script>
 
-<script defer src="assets/js/fx-motion.js?v=G30"></script><script defer src="assets/js/fx-audio.js?v=G30"></script><script defer src="assets/js/fx-render.js?v=G33"></script>
+<script defer src="assets/js/fx-motion.js?v=G30"></script><script defer src="assets/js/fx-audio.js?v=G30"></script><script defer src="assets/js/fx-render.js?v=G34"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 35 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
@@ -1331,7 +1331,7 @@ function closeWindow(){
  if(!isOpen)return;isOpen=false;layer.classList.remove('is-open');layer.setAttribute('aria-hidden','true');
  root.classList.remove('license-window-open');body.classList.remove('license-window-open');D.body.style.overflow='';if(window.FX?.motion?.refresh)FX.motion.refresh();
  { const fg=D.getElementById('fx-glow'); // el brillo del panel no se queda flotando: espera a que el panel se vaya y vuelve con fundido
-   if(fg&&fg.animate){ if(fg._cl)fg._cl.cancel(); fg._cl=fg.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:1300,easing:'ease-out'}); } }
+   if(fg&&fg.animate){ if(fg._cl)fg._cl.cancel(); fg._cl=fg.animate([{opacity:0},{opacity:0,offset:.66},{opacity:1}],{duration:1400,easing:'ease-out'}); } }
  closeTimer=setTimeout(()=>{if(!isOpen)layer.hidden=true},720);
  if(returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true});
 }
