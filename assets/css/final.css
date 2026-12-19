@@ -193,12 +193,13 @@ html:has(.dd.open) #fx-glow{opacity:0!important}
 html body .mini.glass:not(#_a):not(#_b):not(#_c){background:#0b0b0d!important}
 
 /* Conversor de moneda */
-.px .pc{font-size:.6em;font-weight:700;letter-spacing:.06em;opacity:.8;margin-left:.3em;position:static;background:none;padding:0;box-shadow:none}
-.px .pu{opacity:.45;font-size:.6em;font-weight:600;margin-left:.55em;white-space:nowrap}
-.curb{width:auto!important;min-width:48px;padding:0 12px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff}
-#curm{position:fixed;z-index:400;min-width:190px;padding:8px;border-radius:18px;background:#0d0b10f2;border:1px solid #ffffff22;box-shadow:0 20px 60px #000c,0 0 30px #ff101833;backdrop-filter:blur(14px)}
-#curm button{display:flex;gap:12px;align-items:baseline;width:100%;padding:11px 14px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
-#curm button span{opacity:.55;font-size:.85em}#curm button:hover,#curm button.on{background:#ff10181f}#curm button.on b{color:#ff4a52}
-#curm p{margin:6px 14px 4px;font-size:11px;opacity:.45}
-@media (max-width:640px){.curb{min-width:38px!important;width:38px!important;padding:0!important;font-size:9.5px!important;letter-spacing:.02em}.rail-act{gap:6px!important}}
-@media (max-width:640px){.rail .brand b{font-size:12px!important;letter-spacing:0!important}.rail .brand{gap:6px!important;min-width:0}.rail-act .ib{width:38px!important;height:38px!important;min-width:0!important}.rail-act .cartb{padding:0 10px!important}}
+.px{font-family:"T Lostar",var(--num,Acidic),sans-serif;font-weight:400;display:inline-flex;flex-direction:column;align-items:inherit;line-height:1}
+.px .pu{font:600 .38em/1 system-ui,sans-serif;letter-spacing:.04em;opacity:.45;margin-top:.5em}
+.cartb .px,.ci-p .px,.bc-pr .px{flex-direction:row;align-items:baseline;gap:.5em}.ci-p .px .pu,.bc-pr .px .pu{margin:0;font-size:.55em}
+.window-tools{display:flex;align-items:center;gap:10px}
+.curb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:99px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;font:800 12px/1 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
+.curb:hover{background:#ffffff22}.fl{width:22px;height:15px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0006}
+#curm{position:fixed;z-index:500;min-width:200px;padding:8px;border-radius:18px;background:#0d0b10f7;border:1px solid #ffffff22;box-shadow:0 20px 60px #000c,0 0 30px #ff101833}
+#curm button{display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+#curm button span{opacity:.5;font-size:.85em}#curm button:hover,#curm button.on{background:#ff10181f}#curm button.on b{color:#ff4a52}
+#curm p{margin:6px 12px 4px;font-size:11px;opacity:.45}

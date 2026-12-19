@@ -18,7 +18,7 @@
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
-</script><link rel="stylesheet" href="assets/css/final.css?v=25">
+</script><link rel="stylesheet" href="assets/css/final.css?v=26">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":"LUCERO DEL ALBA","url":"https://ronallprod.github.io/?beat=lucero-del-alba"},{"@type":"ListItem","position":2,"name":"LA CAMA VACÍA","url":"https://ronallprod.github.io/?beat=la-cama-vacia"},{"@type":"ListItem","position":3,"name":"CLICK CLACK","url":"https://ronallprod.github.io/?beat=click-clack"},{"@type":"ListItem","position":4,"name":"CAMBIO DE PAREJA","url":"https://ronallprod.github.io/?beat=cambio-de-pareja"}]}</script>
 <link rel="stylesheet" href="assets/css/textures.css?v=T2"><link rel="stylesheet" href="assets/css/license-remaster.css?v=L5"></head>
 <body>
@@ -38,7 +38,6 @@ window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function()
  </nav>
  <span class="sp"></span>
  <div class="rail-act">
-  <button class="ib curb" id="curb" aria-label="Cambiar moneda" aria-haspopup="true">USD</button>
   <button class="ib srch" id="tsearch" data-i="search" data-s="18" aria-label="Buscar (atajo: /)"></button>
   <button class="cartb" id="cartb" aria-label="Carrito"><span data-i="cart" data-s="18"></span><span class="cl">Carrito</span><span class="cnt">0</span></button>
  </div>
@@ -165,9 +164,11 @@ let cur=CUR[_ls('ron_cur')]?_ls('ron_cur'):_tz();
 try{const f=JSON.parse(_ls('ron_fx')||'null');if(f&&f.r)for(const k in f.r)if(CUR[k]&&!CUR[k].fixed&&k!=='USD')CUR[k].r=f.r[k];
   if(!f||Date.now()-f.t>432e5)fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){const r={};for(const k in CUR)if(j.rates[k])r[k]=j.rates[k];_ls('ron_fx',JSON.stringify({t:Date.now(),r}));for(const k in r)if(!CUR[k].fixed&&k!=='USD')CUR[k].r=r[k];_px()}}).catch(()=>{})}catch(e){}
 const conv=u=>{const c=CUR[cur];if(cur==='USD')return u;const v=u*(c.fixed||c.r);return Math.max(c.st,Math.round(v/c.st)*c.st)};
-const _px_in=u=>cur==='USD'?`$${u.toLocaleString('en-US')}`:`${CUR[cur].s}${conv(u).toLocaleString(CUR[cur].l)} <span class="pc">${cur}</span><small class="pu">US$${u.toLocaleString('en-US')}</small>`;
+const _F={USD:'<path fill="#fff" d="M0 0h24v16H0z"/><path fill="#c8102e" d="M0 0h24v2.3H0zm0 4.6h24v2.3H0zm0 4.6h24v2.3H0zm0 4.6h24V16H0z"/><path fill="#1f3a7a" d="M0 0h11v9.2H0z"/>',COP:'<path fill="#fcd116" d="M0 0h24v8H0z"/><path fill="#003893" d="M0 8h24v4H0z"/><path fill="#ce1126" d="M0 12h24v4H0z"/>',MXN:'<path fill="#006847" d="M0 0h8v16H0z"/><path fill="#fff" d="M8 0h8v16H8z"/><path fill="#ce1126" d="M16 0h8v16h-8z"/><circle cx="12" cy="8" r="2" fill="#9c6b30"/>',EUR:'<path fill="#003399" d="M0 0h24v16H0z"/>'+[...Array(12)].map((_,i)=>`<circle cx="${12+5*Math.sin(i*Math.PI/6)}" cy="${8-5*Math.cos(i*Math.PI/6)}" r=".9" fill="#fc0"/>`).join(''),ARS:'<path fill="#74acdf" d="M0 0h24v16H0z"/><path fill="#fff" d="M0 5.3h24v5.4H0z"/><circle cx="12" cy="8" r="1.8" fill="#f6b40e"/>',CLP:'<path fill="#fff" d="M0 0h24v8H0z"/><path fill="#d52b1e" d="M0 8h24v8H0z"/><path fill="#0039a6" d="M0 0h8v8H0z"/><circle cx="4" cy="4" r="1.6" fill="#fff"/>',PEN:'<path fill="#d91023" d="M0 0h8v16H0zm16 0h8v16h-8z"/><path fill="#fff" d="M8 0h8v16H8z"/>',BRL:'<path fill="#009b3a" d="M0 0h24v16H0z"/><path fill="#fedf00" d="M12 2 22 8 12 14 2 8z"/><circle cx="12" cy="8" r="3.4" fill="#002776"/>'};
+const flag=k=>`<svg class="fl" viewBox="0 0 24 16" aria-hidden="true">${_F[k]}</svg>`;
+const _px_in=u=>cur==='USD'?`$${u.toLocaleString('en-US')}`:`${CUR[cur].s}${conv(u).toLocaleString(CUR[cur].l)}<small class="pu">US$${u.toLocaleString('en-US')}</small>`;
 const moneyH=u=>`<span class="px" data-u="${u}">${_px_in(u)}</span>`;
-function _px(){D.querySelectorAll('.px[data-u]').forEach(e=>{e.innerHTML=_px_in(+e.dataset.u)});const b=D.getElementById('curb');if(b)b.textContent=cur}
+function _px(){D.querySelectorAll('.px[data-u]').forEach(e=>{e.innerHTML=_px_in(+e.dataset.u)});const b=D.getElementById('curb');if(b)b.innerHTML=flag(cur)+'<span>'+cur+'</span>'}
 function setCur(k){if(!CUR[k])return;cur=k;_ls('ron_cur',k);_px();D.dispatchEvent(new CustomEvent('ron:cur',{detail:k}))}
 const fmt=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')};
 const beatUrl=b=>`${S.url}/?beat=${encodeURIComponent(b.slug)}`;
@@ -341,7 +342,7 @@ const track=(()=>{
  return send;
 })();
 
-window.RON={S,$,$$,esc,money,moneyH,CUR,setCur,getCur:()=>cur,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waRequest,waNumDisplay,svg,toast,copy,share,rpc,track,P,Cart,sold,openCart,closeCart,accent,boot};
+window.RON={S,$,$$,esc,money,moneyH,CUR,flag,setCur,getCur:()=>cur,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waRequest,waNumDisplay,svg,toast,copy,share,rpc,track,P,Cart,sold,openCart,closeCart,accent,boot};
 })();
 
 ;
@@ -1300,7 +1301,7 @@ layer.innerHTML=
 '<section class="license-window glass" role="dialog" aria-modal="true" aria-labelledby="licenseWindowTitle" tabindex="-1">'+
 '<header class="license-window-head"><div class="window-mark"><span class="window-led"></span><span>RONALL PROD / LICENSE SELECTOR</span></div>'+
 '<div class="window-heading"><div><h2 id="licenseWindowTitle">Elige tu licencia</h2><p id="licenseWindowBeat">Selecciona cómo quieres usar este beat.</p></div>'+
-'<button type="button" class="window-close" data-window-close aria-label="Cerrar">×</button></div></header>'+
+'<div class="window-tools"><button type="button" class="curb" id="curb" aria-label="Cambiar moneda" aria-haspopup="true"></button><button type="button" class="window-close" data-window-close aria-label="Cerrar">×</button></div></div></header>'+
 '<div class="license-window-body"></div><div class="window-foot"><span>RONALL / BEAT STORE</span><span>LICENSING SYSTEM · 01</span></div></section>';
 D.body.appendChild(layer);
 const win=$('.license-window',layer),winBody=$('.license-window-body',layer);winBody.appendChild(panel);
@@ -1349,13 +1350,13 @@ setTimeout(rescue,9000)})();
 <script>/* medidor: abre la web con ?fps */
 if(/[?&]fps\b/.test(location.search)){const e=document.createElement('div');e.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:999;padding:4px 8px;border-radius:6px;background:#000d;color:#fff;font:12px monospace;pointer-events:none';document.body.appendChild(e);let n=0,w=0,l=performance.now(),t0=l;const f=t=>{n++;w=Math.max(w,t-l);l=t;if(t-t0>=1000){e.textContent=Math.round(n*1000/(t-t0))+' fps · peor '+Math.round(w)+' ms';n=0;w=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f)}</script>
 <script defer src="assets/js/textures.js?v=T3"></script><script>
-(()=>{const b=document.getElementById('curb');let m=null;
-function close(){if(m){m.remove();m=null;b.setAttribute('aria-expanded','false')}}
-function open(){if(m)return close();const R=window.RON;m=document.createElement('div');m.id='curm';m.setAttribute('role','menu');
-m.innerHTML=Object.keys(R.CUR).map(k=>`<button role="menuitem" data-k="${k}" class="${k===R.getCur()?'on':''}"><b>${k}</b><span>${R.CUR[k].n}</span></button>`).join('')+'<p>Solo referencia: el pago se hace en USD.</p>';
-document.body.appendChild(m);const r=b.getBoundingClientRect(),w=m.offsetWidth;m.style.top=Math.min(r.bottom+8,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';b.setAttribute('aria-expanded','true');
-m.onclick=e=>{const t=e.target.closest('[data-k]');if(t){R.setCur(t.dataset.k);close()}}}
-b.addEventListener('click',e=>{e.stopPropagation();open()});document.addEventListener('click',e=>{if(m&&!m.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-const t=setInterval(()=>{if(window.RON){clearInterval(t);b.textContent=RON.getCur()}},100)})();
+(()=>{let m=null;const bt=()=>document.getElementById('curb');
+function close(){if(m){m.remove();m=null;bt()&&bt().setAttribute('aria-expanded','false')}}
+function open(){const b=bt(),R=window.RON;if(m)return close();m=document.createElement('div');m.id='curm';m.setAttribute('role','menu');
+m.innerHTML=Object.keys(R.CUR).map(k=>`<button role="menuitem" data-k="${k}" class="${k===R.getCur()?'on':''}">${R.flag(k)}<b>${k}</b><span>${R.CUR[k].n}</span></button>`).join('')+'<p>Solo referencia: el pago es en USD.</p>';
+document.body.appendChild(m);const r=b.getBoundingClientRect(),w=m.offsetWidth;m.style.top=Math.min(r.bottom+8,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';b.setAttribute('aria-expanded','true')}
+document.addEventListener('click',e=>{const t=e.target.closest('#curm [data-k]');if(t){RON.setCur(t.dataset.k);return close()}if(e.target.closest('#curb')){e.stopPropagation();return open()}if(m&&!m.contains(e.target))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m){e.stopPropagation();close()}},true);
+const t=setInterval(()=>{if(window.RON&&bt()){clearInterval(t);RON.setCur(RON.getCur())}},150)})();
 </script>
 </body></html>
