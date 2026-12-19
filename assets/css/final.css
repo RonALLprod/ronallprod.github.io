@@ -198,7 +198,7 @@ html body .mini.glass:not(#_a):not(#_b):not(#_c){background:#0b0b0d!important}
 .cartb .px,.ci-p .px,.bc-pr .px{flex-direction:row;align-items:baseline;gap:.5em}.ci-p .px .pu,.bc-pr .px .pu{margin:0;font-size:.6em}
 .window-tools{display:flex;align-items:center;gap:10px}
 .curb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:99px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;font:800 12px/1 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
-.curb:hover{background:#ffffff22}.fl{width:22px;height:15px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0006}
+.curb:hover{background:#ffffff22}.cflag{width:22px;height:15px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0006}
 #curm{position:fixed;z-index:500;min-width:200px;padding:8px;border-radius:18px;background:#0d0b10f7;border:1px solid #ffffff22;box-shadow:0 20px 60px #000c,0 0 30px #ff101833}
 #curm button{display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
 #curm button span{opacity:.5;font-size:.85em}#curm button:hover,#curm button.on{background:#ff10181f}#curm button.on b{color:#ff4a52}
