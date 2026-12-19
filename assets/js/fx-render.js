@@ -397,50 +397,62 @@ void main(){
       const er = el.getBoundingClientRect();
       if (er.width < 1 || er.height < 1) { if (follow) el.style.rotate = turn; return null; }
       const sc = Math.min(follow ? 1.35 : 2, 1536 / w);
-      tcanvas.width = Math.ceil(w * sc); tcanvas.height = Math.ceil(h * sc);
+      const cw = Math.ceil(w * sc), chh = Math.ceil(h * sc);
       const x = tcanvas.getContext('2d');
-      x.setTransform(sc, 0, 0, sc, 0, 0); x.fillStyle = '#fff';
-      const range = D.createRange(), walk = D.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      // fase A: solo mide (rectángulos de cada letra). Si nada cambió desde el último horneado, no se dibuja ni se sube nada.
+      // La fuente y su ascendente se cachean por elemento: antes se recalculaban (y medían) letra por letra en cada cuadro.
+      const fcKey = cw + 'x' + chh;
+      if (!it.fc || it.fck !== fcKey || tnow - it.fct > 1000) { it.fc = new Map(); it.fck = fcKey; it.fct = tnow; }
+      const fc = it.fc, glyphs = [], range = D.createRange(), walk = D.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       let n, sig = '';
       while ((n = walk.nextNode())) {
         if (!n.data.trim()) continue;
-        const c = getComputedStyle(n.parentElement);
-        x.font = c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily;
-        const asc = x.measureText('Hg').fontBoundingBoxAscent || parseFloat(c.fontSize) * 0.85;
+        const par = n.parentElement; let f = fc.get(par);
+        const c = (follow || !f) ? getComputedStyle(par) : null;
+        if (!f) {
+          const font = c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily; x.font = font;
+          f = { font, asc: x.measureText('Hg').fontBoundingBoxAscent || parseFloat(c.fontSize) * 0.85, up: c.textTransform === 'uppercase' }; fc.set(par, f);
+        }
+        const alpha = follow ? parseFloat(c.opacity) : 1;
         for (let i = 0; i < n.data.length; i++) {
           if (!n.data[i].trim()) continue;
           range.setStart(n, i); range.setEnd(n, i + 1);
           const r = range.getBoundingClientRect();
           if (!r || !r.width || !r.height) continue;
-          const px = (r.left - er.left) * w / er.width;
-          const py = (r.top - er.top) * h / er.height + asc;
-          if (follow) {
-            const alpha = parseFloat(c.opacity);
-            x.globalAlpha = Number.isFinite(alpha) ? alpha : 1;
-            sig += Math.round(px * 2) + ',' + Math.round(py * 2) + ',' +
-              Math.round(r.width * 2) + ',' + Math.round(r.height * 2) + ',' + c.opacity + ';';
-          }
-          const ch = c.textTransform === 'uppercase' ? n.data[i].toUpperCase() : n.data[i];
-          if (follow) {   // el glow sigue el degradado de la letra: pleno arriba, algo más tenue abajo
-            const gt = (r.top - er.top) * h / er.height, gh = Math.max(1, r.height * h / er.height), gr = x.createLinearGradient(0, gt, 0, gt + gh);
-            gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,.62)'); x.fillStyle = gr;
-          }
-          x.fillText(ch, px, py);
+          const px = (r.left - er.left) * w / er.width, py = (r.top - er.top) * h / er.height + f.asc, a = Number.isFinite(alpha) ? alpha : 1;
+          if (follow) sig += Math.round(px * 2) + ',' + Math.round(py * 2) + ',' + Math.round(r.width * 2) + ',' + Math.round(r.height * 2) + ',' + a + ';';
+          glyphs.push({ ch: f.up ? n.data[i].toUpperCase() : n.data[i], px, py, a, f, gt: (r.top - er.top) * h / er.height, gh: Math.max(1, r.height * h / er.height) });
         }
       }
-      x.globalAlpha = 1; x.fillStyle = '#fff';
       if (follow) el.style.rotate = turn;
       const key = [raw, w, h, cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing, follow ? sig : ''].join('|');
       if (it.tex && it.key === key) return it.tex;
+      // fase B: dibujar. El lienzo solo se redimensiona si cambió el tamaño (asignar width reasigna memoria cada vez)
+      if (tcanvas.width !== cw || tcanvas.height !== chh) { tcanvas.width = cw; tcanvas.height = chh; }
+      else { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, chh); }
+      x.setTransform(sc, 0, 0, sc, 0, 0); x.fillStyle = '#fff';
+      let lastFont = '';
+      for (const g of glyphs) {
+        if (g.f.font !== lastFont) { x.font = lastFont = g.f.font; }
+        x.globalAlpha = g.a;
+        if (follow) {   // el glow sigue el degradado de la letra: pleno arriba, algo más tenue abajo
+          const gr = x.createLinearGradient(0, g.gt, 0, g.gt + g.gh);
+          gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,.62)'); x.fillStyle = gr;
+        }
+        x.fillText(g.ch, g.px, g.py);
+      }
+      x.globalAlpha = 1; x.fillStyle = '#fff';
+      const gl = this.gl;
       if (it.tex) {
-        const gl = this.gl;
         gl.bindTexture(gl.TEXTURE_2D, it.tex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, tcanvas);
+        // mismo tamaño: se rellena la textura existente en vez de reservar memoria nueva (evita tirones del driver)
+        if (it.tdw === cw && it.tdh === chh) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, tcanvas);
+        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, tcanvas);
         gl.generateMipmap(gl.TEXTURE_2D);
       } else it.tex = texAlpha(this.gl, tcanvas);
-      it.key = key; it.tw = w; it.th = h;
+      it.tdw = cw; it.tdh = chh; it.key = key; it.tw = w; it.th = h;
       return it.tex;
     }
 
@@ -690,7 +702,7 @@ let pw = 0, ph = 0, fall = 1;
   addEventListener('resize', () => { vw0 = innerWidth; vh0 = innerHeight; }, { passive: true });
   const dims = (scale) => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = clamp(Math.round(vw0 * scale * (0.75 + 0.25 * dpr)), 320, Q.tier.name === 'high' ? 1920 : 1400);
+    const W = clamp(Math.round(vw0 * scale * Q.res * (0.75 + 0.25 * dpr)), 320, Q.tier.name === 'high' ? 1920 : 1400);
     return [W, Math.max(180, Math.round(W * vh0 / Math.max(1, vw0)))];
   };
   function sizeAll() {

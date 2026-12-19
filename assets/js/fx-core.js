@@ -127,6 +127,8 @@
 
   const Q = {
     tier: TIERS[tierName],
+    res: 1,   // resolución dinámica: multiplica el tamaño del postprocesado (1 → .85 → .72) antes de bajar de nivel
+    setRes(r) { if (Q.res === r) return; Q.res = r; if (FX.render && FX.render.resize) FX.render.resize(); },
     set(n) { if (!TIERS[n] || Q.tier.name === n) return; Q.tier = TIERS[n]; root.dataset.fxTier = n; if (FX.render) { if (FX.render.resize) FX.render.resize(); else if (FX.render.rebuild) FX.render.rebuild(); } },
     down() { const i = ORDER.indexOf(Q.tier.name); if (i > 0) { Q.set(ORDER[i - 1]); return true; } return false; }
   };
@@ -157,7 +159,7 @@
   };
 
   /* ── Bucle principal ── */
-  let last = 0, acc = 0, running = false, ema = 16, emaWork = 8, slow = 0, t0run = 0, cool = 0;
+  let okSince = 0, last = 0, acc = 0, running = false, ema = 16, emaWork = 8, slow = 0, t0run = 0, cool = 0;
   const frame = ts => {
     if (!running) return;
     requestAnimationFrame(frame);
@@ -183,8 +185,12 @@
     const budget = Q.tier.name === 'high' ? 6 : Q.tier.name === 'mid' ? 10 : 18;
     if (D.readyState === 'complete' && now - t0run > 5000 && now > cool) {
       if (emaWork > budget || ema > (Q.tier.name === 'high' ? 25 : 38)) {
-        if (++slow > 85) { slow = 0; cool = now + 7000; Q.down(); }
-      } else slow = Math.max(0, slow - 2);
+        if (++slow > 85) { slow = 0; cool = now + 7000; okSince = 0; if (Q.res > 0.85) Q.setRes(0.85); else if (Q.res > 0.72) Q.setRes(0.72); else Q.down(); }
+      } else {
+        slow = Math.max(0, slow - 2);
+        // con holgura sostenida (20 s) la resolución sube un escalón: no se queda baja para siempre
+        if (emaWork < budget * 0.55 && ema < 20) { if (!okSince) okSince = now; else if (Q.res < 1 && now - okSince > 20000 && now > cool) { Q.setRes(Q.res < 0.8 ? 0.85 : 1); okSince = now; cool = now + 7000; } } else okSince = 0;
+      }
     }
     FX.fps = 1000 / ema; FX.ms = ms;
   };
