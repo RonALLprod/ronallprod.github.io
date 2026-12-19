@@ -35,7 +35,7 @@ window.SITE = {
 
   licenses: {
     basic: {
-      name: "BASIC", price: 20, exclusive: false,
+      name: "BASIC", price: 35, exclusive: false,
       desc: "Licencia no exclusiva para empezar.",
       formats: ["MP3"],
       limit: "Uso limitado",
@@ -45,7 +45,7 @@ window.SITE = {
       restrictions: ["No exclusiva: el beat puede licenciarse a otros artistas", "No se transfiere la titularidad de derechos de autor"]
     },
     premium: {
-      name: "PREMIUM", price: 30, exclusive: false, tag: "Más elegida",
+      name: "PREMIUM", price: 60, exclusive: false, tag: "Más elegida",
       desc: "Más formatos y más permisos que BASIC.",
       formats: ["MP3", "WAV"],
       limit: "Streaming limitado",
@@ -55,7 +55,7 @@ window.SITE = {
       restrictions: ["No exclusiva: el beat puede licenciarse a otros artistas", "No se transfiere la titularidad de derechos de autor"]
     },
     unlimited: {
-      name: "UNLIMITED", price: 60, exclusive: false,
+      name: "UNLIMITED", price: 120, exclusive: false,
       desc: "Permisos comerciales ampliados.",
       formats: ["MP3", "WAV", "STEMS"],
       limit: "Ilimitado",
@@ -65,7 +65,7 @@ window.SITE = {
       restrictions: ["No exclusiva: el beat puede licenciarse a otros artistas", "No se transfiere la titularidad de derechos de autor"]
     },
     exclusive: {
-      name: "EXCLUSIVE", price: 200, exclusive: true,
+      name: "EXCLUSIVE", price: 900, exclusive: true,
       desc: "Solo para ti: el beat se retira de la venta.",
       formats: ["MP3", "WAV", "STEMS"],
       limit: "Derechos exclusivos",

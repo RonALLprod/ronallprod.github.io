@@ -191,3 +191,14 @@ html:has(.dd.open) #fx-glow{opacity:0!important}
 
 /* Que la cinta de beats no se lea a través del reproductor */
 html body .mini.glass:not(#_a):not(#_b):not(#_c){background:#0b0b0d!important}
+
+/* Conversor de moneda */
+.px .pc{font-size:.6em;font-weight:700;letter-spacing:.06em;opacity:.8;margin-left:.3em;position:static;background:none;padding:0;box-shadow:none}
+.px .pu{opacity:.45;font-size:.6em;font-weight:600;margin-left:.55em;white-space:nowrap}
+.curb{width:auto!important;min-width:48px;padding:0 12px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff}
+#curm{position:fixed;z-index:400;min-width:190px;padding:8px;border-radius:18px;background:#0d0b10f2;border:1px solid #ffffff22;box-shadow:0 20px 60px #000c,0 0 30px #ff101833;backdrop-filter:blur(14px)}
+#curm button{display:flex;gap:12px;align-items:baseline;width:100%;padding:11px 14px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+#curm button span{opacity:.55;font-size:.85em}#curm button:hover,#curm button.on{background:#ff10181f}#curm button.on b{color:#ff4a52}
+#curm p{margin:6px 14px 4px;font-size:11px;opacity:.45}
+@media (max-width:640px){.curb{min-width:38px!important;width:38px!important;padding:0!important;font-size:9.5px!important;letter-spacing:.02em}.rail-act{gap:6px!important}}
+@media (max-width:640px){.rail .brand b{font-size:12px!important;letter-spacing:0!important}.rail .brand{gap:6px!important;min-width:0}.rail-act .ib{width:38px!important;height:38px!important;min-width:0!important}.rail-act .cartb{padding:0 10px!important}}

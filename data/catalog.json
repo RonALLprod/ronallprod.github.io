@@ -22,10 +22,10 @@
     "exclusive"
    ],
    "prices": {
-    "basic": 20,
-    "premium": 35,
-    "unlimited": 70,
-    "exclusive": 500
+    "basic": 35,
+    "premium": 60,
+    "unlimited": 120,
+    "exclusive": 900
    },
    "created": "2026-12-12",
    "tags": [
@@ -59,10 +59,10 @@
     "exclusive"
    ],
    "prices": {
-    "basic": 20,
-    "premium": 35,
-    "unlimited": 70,
-    "exclusive": 500
+    "basic": 35,
+    "premium": 60,
+    "unlimited": 120,
+    "exclusive": 900
    },
    "created": "2026-12-11",
    "tags": [
@@ -95,10 +95,10 @@
     "exclusive"
    ],
    "prices": {
-    "basic": 20,
-    "premium": 35,
-    "unlimited": 70,
-    "exclusive": 500
+    "basic": 35,
+    "premium": 60,
+    "unlimited": 120,
+    "exclusive": 900
    },
    "created": "2026-11-12",
    "tags": [
@@ -134,10 +134,10 @@
     "exclusive"
    ],
    "prices": {
-    "basic": 20,
-    "premium": 35,
-    "unlimited": 70,
-    "exclusive": 500
+    "basic": 35,
+    "premium": 60,
+    "unlimited": 120,
+    "exclusive": 900
    },
    "created": "2026-11-10",
    "tags": [

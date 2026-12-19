@@ -13,12 +13,12 @@
 <script src="assets/js/fx-core.js?v=G30"></script>
 
 <script defer src="assets/js/fx-motion.js?v=G30"></script><script defer src="assets/js/fx-audio.js?v=G30"></script><script defer src="assets/js/fx-render.js?v=G30"></script><script defer src="assets/js/curtain.js?v=C6"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 20 y compra desde el carrito."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 35 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
-</script><link rel="stylesheet" href="assets/css/final.css?v=22">
+</script><link rel="stylesheet" href="assets/css/final.css?v=25">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":"LUCERO DEL ALBA","url":"https://ronallprod.github.io/?beat=lucero-del-alba"},{"@type":"ListItem","position":2,"name":"LA CAMA VACÍA","url":"https://ronallprod.github.io/?beat=la-cama-vacia"},{"@type":"ListItem","position":3,"name":"CLICK CLACK","url":"https://ronallprod.github.io/?beat=click-clack"},{"@type":"ListItem","position":4,"name":"CAMBIO DE PAREJA","url":"https://ronallprod.github.io/?beat=cambio-de-pareja"}]}</script>
 <link rel="stylesheet" href="assets/css/textures.css?v=T2"><link rel="stylesheet" href="assets/css/license-remaster.css?v=L5"></head>
 <body>
@@ -38,6 +38,7 @@ window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function()
  </nav>
  <span class="sp"></span>
  <div class="rail-act">
+  <button class="ib curb" id="curb" aria-label="Cambiar moneda" aria-haspopup="true">USD</button>
   <button class="ib srch" id="tsearch" data-i="search" data-s="18" aria-label="Buscar (atajo: /)"></button>
   <button class="cartb" id="cartb" aria-label="Carrito"><span data-i="cart" data-s="18"></span><span class="cl">Carrito</span><span class="cnt">0</span></button>
  </div>
@@ -146,7 +147,7 @@ window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function()
 
 <script>
 </script>
-<script src="config/site-config.js?v=2"></script>
+<script src="config/site-config.js?v=3"></script>
 <script>
 if(!window.SITE)throw new Error("config");
 ;
@@ -156,6 +157,18 @@ const $=(s,r=D)=>r.querySelector(s),$$=(s,r=D)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const _nf=new Intl.NumberFormat('en-US',{style:'currency',currency:S.currency,maximumFractionDigits:0});
 const money=n=>_nf.format(n);
+/* ===== Conversor de moneda (solo visual: el cobro sigue siendo en USD) ===== */
+const CUR={USD:{n:'Dólar',s:'$',l:'en-US',st:1},COP:{n:'Colombia',s:'$',l:'es-CO',st:5000,fixed:120000/35},MXN:{n:'México',s:'$',l:'es-MX',st:10,r:18.3},EUR:{n:'Europa',s:'€',l:'de-DE',st:1,r:.86},ARS:{n:'Argentina',s:'$',l:'es-AR',st:1000,r:1450},CLP:{n:'Chile',s:'$',l:'es-CL',st:500,r:940},PEN:{n:'Perú',s:'S/',l:'es-PE',st:1,r:3.4},BRL:{n:'Brasil',s:'R$',l:'pt-BR',st:5,r:5.5}};
+const _ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const _tz=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}return/Bogota/.test(z)?'COP':/Mexico|Cancun|Monterrey|Tijuana/.test(z)?'MXN':/Lima/.test(z)?'PEN':/Santiago/.test(z)?'CLP':/Argentina|Buenos/.test(z)?'ARS':/Sao_Paulo|Brasil|Fortaleza|Manaus/.test(z)?'BRL':/^Europe\//.test(z)&&!/London/.test(z)?'EUR':'USD'};
+let cur=CUR[_ls('ron_cur')]?_ls('ron_cur'):_tz();
+try{const f=JSON.parse(_ls('ron_fx')||'null');if(f&&f.r)for(const k in f.r)if(CUR[k]&&!CUR[k].fixed&&k!=='USD')CUR[k].r=f.r[k];
+  if(!f||Date.now()-f.t>432e5)fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){const r={};for(const k in CUR)if(j.rates[k])r[k]=j.rates[k];_ls('ron_fx',JSON.stringify({t:Date.now(),r}));for(const k in r)if(!CUR[k].fixed&&k!=='USD')CUR[k].r=r[k];_px()}}).catch(()=>{})}catch(e){}
+const conv=u=>{const c=CUR[cur];if(cur==='USD')return u;const v=u*(c.fixed||c.r);return Math.max(c.st,Math.round(v/c.st)*c.st)};
+const _px_in=u=>cur==='USD'?`$${u.toLocaleString('en-US')}`:`${CUR[cur].s}${conv(u).toLocaleString(CUR[cur].l)} <span class="pc">${cur}</span><small class="pu">US$${u.toLocaleString('en-US')}</small>`;
+const moneyH=u=>`<span class="px" data-u="${u}">${_px_in(u)}</span>`;
+function _px(){D.querySelectorAll('.px[data-u]').forEach(e=>{e.innerHTML=_px_in(+e.dataset.u)});const b=D.getElementById('curb');if(b)b.textContent=cur}
+function setCur(k){if(!CUR[k])return;cur=k;_ls('ron_cur',k);_px();D.dispatchEvent(new CustomEvent('ron:cur',{detail:k}))}
 const fmt=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')};
 const beatUrl=b=>`${S.url}/?beat=${encodeURIComponent(b.slug)}`;
 const price=(b,k)=>(b.prices&&b.prices[k]!=null?b.prices[k]:S.licenses[k].price);
@@ -256,9 +269,9 @@ function closeCart(){const d=$('.drawer');if(!d)return;d.classList.remove('on');
 function bundleHint(){const n=Cart.items.length,t=Cart.nextTier(n);if(!t)return Cart.pct()?`<p class="bh on">Combo activo · ${Cart.pct()}% menos en tus licencias no exclusivas</p>`:'';const f=t[0]-n;return`<p class="bh">Añade ${f} beat${f>1?'s':''} más y ahorra <b>${t[1]}%</b> en tu compra</p>`}
 function drawerView(){
  const d=$('.drawer'),it=Cart.items,tot=Cart.total();
- const rows=it.map(i=>{const L=S.licenses[i.lic];return`<div class="ci"><img src="${ROOT}${esc(i.thumb)}" alt="" width="56" height="56"><div class="ci-t"><b>${esc(i.name)}</b><small>${L.name} · ${L.formats.join(' + ')}</small></div><div class="ci-p">${Cart.net(i)!==i.price?`<s class="was">${money(i.price)}</s>`:''}<span class="nv">${money(Cart.net(i))}</span><button class="rm" data-rm="${esc(i.id)}">Quitar</button></div></div>`}).join('');
+ const rows=it.map(i=>{const L=S.licenses[i.lic];return`<div class="ci"><img src="${ROOT}${esc(i.thumb)}" alt="" width="56" height="56"><div class="ci-t"><b>${esc(i.name)}</b><small>${L.name} · ${L.formats.join(' + ')}</small></div><div class="ci-p">${Cart.net(i)!==i.price?`<s class="was">${moneyH(i.price)}</s>`:''}<span class="nv">${moneyH(Cart.net(i))}</span><button class="rm" data-rm="${esc(i.id)}">Quitar</button></div></div>`}).join('');
  d.innerHTML=`<div class="dh"><h3>Carrito${it.length?` <span>${it.length}</span>`:''}</h3><button class="ib" id="dx" aria-label="Cerrar">${svg('x')}</button></div>`+(it.length
-  ?`<div class="db">${rows}${bundleHint()}</div><div class="df"><div class="tr"><span>Total</span><b>${money(tot)}</b></div><button class="btn fill block" id="nx">Pedir por WhatsApp</button></div>`
+  ?`<div class="db">${rows}${bundleHint()}</div><div class="df"><div class="tr"><span>Total</span><b>${moneyH(tot)}</b></div><button class="btn fill block" id="nx">Pedir por WhatsApp</button></div>`
   :`<div class="db"><div class="empty">${svg('cart',40)}<b>Tu carrito está vacío</b><p>Elige un beat y una licencia para empezar.</p><button class="btn" id="gob">Explorar beats</button></div></div>`);
  $('#dx').onclick=closeCart;
  const g=$('#gob');g&&(g.onclick=()=>{closeCart();const b=$('[data-go="catalogo"]');b&&b.click()});
@@ -328,7 +341,7 @@ const track=(()=>{
  return send;
 })();
 
-window.RON={S,$,$$,esc,money,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waRequest,waNumDisplay,svg,toast,copy,share,rpc,track,P,Cart,sold,openCart,closeCart,accent,boot};
+window.RON={S,$,$$,esc,money,moneyH,CUR,setCur,getCur:()=>cur,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waRequest,waNumDisplay,svg,toast,copy,share,rpc,track,P,Cart,sold,openCart,closeCart,accent,boot};
 })();
 
 ;
@@ -341,7 +354,7 @@ window.RON={S,$,$$,esc,money,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waR
  R.licUI=(beat,box,onChange)=>{let sel=beat.licenses.find(k=>R.avail(beat,k))||null;
   box.setAttribute('role','radiogroup');
   box.innerHTML=beat.licenses.map(k=>{const L=S.licenses[k],a=R.avail(beat,k);
-   return`<label class="lic ${a?'':'off'}" data-k="${k}"><input type="radio" name="lic-${R.esc(beat.id)}" value="${k}" ${a?'':'disabled'}>${L.tag&&a?`<em>${R.esc(L.tag)}</em>`:''}<span class="ln">${L.name}</span><span class="lpw"><span class="lp">${a?R.money(R.price(beat,k)):'—'}</span>${a&&R.was(beat,k)?`<s class="wp" aria-label="Antes ${R.money(R.was(beat,k))}">${R.money(R.was(beat,k))}</s>`:''}</span><span class="lf">${a?R.esc(L.formats.join(' + ')+(L.limit?' · '+L.limit:'')):'Vendida'}</span><span class="ld">${R.esc(L.desc)}</span></label>`}).join('');
+   return`<label class="lic ${a?'':'off'}" data-k="${k}"><input type="radio" name="lic-${R.esc(beat.id)}" value="${k}" ${a?'':'disabled'}>${L.tag&&a?`<em>${R.esc(L.tag)}</em>`:''}<span class="ln">${L.name}</span><span class="lpw"><span class="lp">${a?R.moneyH(R.price(beat,k)):'—'}</span>${a&&R.was(beat,k)?`<s class="wp" aria-label="Antes ${R.money(R.was(beat,k))}">${R.moneyH(R.was(beat,k))}</s>`:''}</span><span class="lf">${a?R.esc(L.formats.join(' + ')+(L.limit?' · '+L.limit:'')):'Vendida'}</span><span class="ld">${R.esc(L.desc)}</span></label>`}).join('');
   const paint=()=>R.$$('.lic',box).forEach(l=>{const on=l.dataset.k===sel;l.classList.toggle('sel',on);const i=l.querySelector('input');i.checked=on});
   const pick=k=>{sel=k;paint();onChange&&onChange(sel)};
   box.onclick=e=>{const l=e.target.closest('.lic');if(!l||l.classList.contains('off'))return;e.preventDefault();pick(l.dataset.k)};
@@ -394,9 +407,9 @@ window.RON={S,$,$$,esc,money,fmt,beatUrl,price,avail,fromPrice,was,wa,waInfo,waR
     if (!el) return;
     const money = window.RON ? RON.money : (n => '$' + n), from = el._v ?? 0;
     el._v = to; cancelAnimationFrame(el._r);
-    if (reduce || from === to) { el.textContent = money(to); return; }
+    if (reduce || from === to) { el.innerHTML = RON.moneyH(to); return; }
     const t0 = performance.now(), dur = o.dur || 620;
-    const f = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = money(Math.round(from + (to - from) * e)); if (k < 1) el._r = requestAnimationFrame(f); };
+    const f = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.innerHTML = RON.moneyH(Math.round(from + (to - from) * e)); if (k < 1) el._r = requestAnimationFrame(f); };
     el._r = requestAnimationFrame(f);
   }
 
@@ -1007,7 +1020,7 @@ const card = (b, i) => {
   const from = R.fromPrice(b), pl = isPlaying(b);
   return `<article class="bc${cur && cur.id === b.id ? ' sel' : ''}${pl ? ' playing' : ''}" data-id="${esc(b.id)}" tabindex="0" style="--i:${Math.min(i, 9)}" aria-label="${esc(b.name)}">
 <div class="bc-i"><img src="${esc(b.thumb || b.cover)}" alt="" width="640" height="640" loading="lazy" decoding="async"><span class="bc-ty">${esc(b.genre || b.type || 'Beat')}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button class="bc-pl" type="button" data-pl aria-label="${pl ? 'Pausar' : 'Reproducir'} ${esc(b.name)}">${pl ? pauseIc : playIc}</button></div>
-<div class="bc-b"><h3>${esc(b.name)}</h3><p>${sub(b)}</p><div class="bc-f"><span class="bc-pr">${from != null ? `<small>Desde</small>${money(from)}` : '<small>Vendido</small>'}</span><span class="bc-go">Abrir →</span></div></div></article>`;
+<div class="bc-b"><h3>${esc(b.name)}</h3><p>${sub(b)}</p><div class="bc-f"><span class="bc-pr">${from != null ? `<small>Desde</small>${RON.moneyH(from)}` : '<small>Vendido</small>'}</span><span class="bc-go">Abrir →</span></div></div></article>`;
 };
 function drawMore() {
   // El bloque "Más beats" queda fuera de la vista en este layout de una sola portada.
@@ -1077,7 +1090,7 @@ const refresh = k => {
 const paintBuy = k => {
   if (k) {
     U.count(tot, R.price(cur, k)); const L = S.licenses[k];
-    const lbl = `Licencia ${esc(L.name)} · ${L.formats.map(esc).join(' + ')}${R.was(cur, k) ? ` · <s class="wp">${money(R.was(cur, k))}</s>` : ''}`, bl = $('#b-lic');
+    const lbl = `Licencia ${esc(L.name)} · ${L.formats.map(esc).join(' + ')}${R.was(cur, k) ? ` · <s class="wp">${RON.moneyH(R.was(cur, k))}</s>` : ''}`, bl = $('#b-lic');
     if (bl._h !== lbl) { bl._h = lbl; bl.innerHTML = lbl; }
     const ld = $('#ldet'), lk = cur.id + '|' + k;
     if (ld._k !== lk) { ld._k = lk; ld.innerHTML = R.licDetails(k); ld.classList.remove('swapin'); requestAnimationFrame(() => ld.classList.add('swapin')); }
@@ -1335,4 +1348,14 @@ setTimeout(rescue,9000)})();
 </script>
 <script>/* medidor: abre la web con ?fps */
 if(/[?&]fps\b/.test(location.search)){const e=document.createElement('div');e.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:999;padding:4px 8px;border-radius:6px;background:#000d;color:#fff;font:12px monospace;pointer-events:none';document.body.appendChild(e);let n=0,w=0,l=performance.now(),t0=l;const f=t=>{n++;w=Math.max(w,t-l);l=t;if(t-t0>=1000){e.textContent=Math.round(n*1000/(t-t0))+' fps · peor '+Math.round(w)+' ms';n=0;w=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f)}</script>
-<script defer src="assets/js/textures.js?v=T3"></script></body></html>
+<script defer src="assets/js/textures.js?v=T3"></script><script>
+(()=>{const b=document.getElementById('curb');let m=null;
+function close(){if(m){m.remove();m=null;b.setAttribute('aria-expanded','false')}}
+function open(){if(m)return close();const R=window.RON;m=document.createElement('div');m.id='curm';m.setAttribute('role','menu');
+m.innerHTML=Object.keys(R.CUR).map(k=>`<button role="menuitem" data-k="${k}" class="${k===R.getCur()?'on':''}"><b>${k}</b><span>${R.CUR[k].n}</span></button>`).join('')+'<p>Solo referencia: el pago se hace en USD.</p>';
+document.body.appendChild(m);const r=b.getBoundingClientRect(),w=m.offsetWidth;m.style.top=Math.min(r.bottom+8,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';b.setAttribute('aria-expanded','true');
+m.onclick=e=>{const t=e.target.closest('[data-k]');if(t){R.setCur(t.dataset.k);close()}}}
+b.addEventListener('click',e=>{e.stopPropagation();open()});document.addEventListener('click',e=>{if(m&&!m.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const t=setInterval(()=>{if(window.RON){clearInterval(t);b.textContent=RON.getCur()}},100)})();
+</script>
+</body></html>
