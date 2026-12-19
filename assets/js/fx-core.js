@@ -110,7 +110,7 @@
   const TIERS = {
     low:  { name: 'low',  bg: 0.32, glow: 0.30, levels: 4, fps: 30, ca: 1, mb: 0 },
     mid:  { name: 'mid',  bg: 0.42, glow: 0.38, levels: 4, fps: 60, ca: 1, mb: 0 },
-    high: { name: 'high', bg: 0.52, glow: 0.46, levels: 5, fps: 60, ca: 1, mb: 0 }
+    high: { name: 'high', bg: 0.52, glow: 0.46, levels: 5, fps: 240, ca: 1, mb: 0 }   // PC: sin tope, sigue al monitor (60/120/144 Hz); con 60 en un monitor de 144 Hz solo salían ~48
   };
   const ORDER = ['low', 'mid', 'high'];
   const q = new URLSearchParams(location.search).get('fx');

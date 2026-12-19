@@ -10,15 +10,15 @@
 <link rel="preload" href="assets/fonts/acidic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/ronall.css?v=LOSTAR-DISPLAY-2026-11-29-V2"><link rel="stylesheet" href="assets/css/workspace.css?v=V72.1"><link rel="stylesheet" href="assets/css/identity.css?v=V71.0"><link rel="stylesheet" href="assets/css/epic.css?v=G30"><link rel="stylesheet" href="assets/css/clean.css?v=G30"><link rel="stylesheet" href="assets/css/fx.css?v=G30"><link rel="stylesheet" href="assets/css/curtain.css?v=C6">
 <script>window.__FXV="FX10"</script>
-<script src="assets/js/fx-core.js?v=G30"></script>
+<script src="assets/js/fx-core.js?v=G31"></script>
 
-<script defer src="assets/js/fx-motion.js?v=G30"></script><script defer src="assets/js/fx-audio.js?v=G30"></script><script defer src="assets/js/fx-render.js?v=G30"></script><script defer src="assets/js/curtain.js?v=C6"></script>
+<script defer src="assets/js/fx-motion.js?v=G30"></script><script defer src="assets/js/fx-audio.js?v=G30"></script><script defer src="assets/js/fx-render.js?v=G31"></script><script defer src="assets/js/curtain.js?v=C6"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RONALL PROD", "url": "https://ronallprod.github.io/", "inLanguage": "es", "description": "Tienda oficial de instrumentales de RONALL PROD. Escucha, elige tu licencia desde USD 35 y compra desde el carrito."}</script>
 <script>
 (function(){var d=document.documentElement;try{var bs=document.createElement('base');bs.href=new URL('./',location.href).href;document.head.insertBefore(bs,document.head.firstChild)}catch(e){}d.classList.add('js','booting');try{var rm=matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('ronMotion')==='off';window.__reduce=rm;if(rm)d.classList.add('rm')}catch(e){window.__reduce=false};setTimeout(function(){d.classList.remove('booting')},6000);
 try{var c=navigator.connection||{};if(c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=1))d.classList.add('lite')}catch(e){}})();
 window.__cat=fetch("data/beats.public.json",{cache:"no-cache"}).catch(function(){return null});
-</script><link rel="stylesheet" href="assets/css/final.css?v=28">
+</script><link rel="stylesheet" href="assets/css/final.css?v=29">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":"LUCERO DEL ALBA","url":"https://ronallprod.github.io/?beat=lucero-del-alba"},{"@type":"ListItem","position":2,"name":"LA CAMA VACÍA","url":"https://ronallprod.github.io/?beat=la-cama-vacia"},{"@type":"ListItem","position":3,"name":"CLICK CLACK","url":"https://ronallprod.github.io/?beat=click-clack"},{"@type":"ListItem","position":4,"name":"CAMBIO DE PAREJA","url":"https://ronallprod.github.io/?beat=cambio-de-pareja"}]}</script>
 <link rel="stylesheet" href="assets/css/textures.css?v=T2"><link rel="stylesheet" href="assets/css/license-remaster.css?v=L5"></head>
 <body>
@@ -1322,6 +1322,8 @@ function openWindow(){
 function closeWindow(){
  if(!isOpen)return;isOpen=false;layer.classList.remove('is-open');layer.setAttribute('aria-hidden','true');
  root.classList.remove('license-window-open');body.classList.remove('license-window-open');D.body.style.overflow='';if(window.FX?.motion?.refresh)FX.motion.refresh();
+ { const fg=D.getElementById('fx-glow'); // el brillo del panel no se queda flotando: espera a que el panel se vaya y vuelve con fundido
+   if(fg&&fg.animate){ if(fg._cl)fg._cl.cancel(); fg._cl=fg.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:1300,easing:'ease-out'}); } }
  closeTimer=setTimeout(()=>{if(!isOpen)layer.hidden=true},720);
  if(returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true});
 }
